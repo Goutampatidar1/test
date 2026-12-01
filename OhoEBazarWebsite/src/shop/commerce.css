@@ -14,10 +14,10 @@
 .catalogRefine select {
   max-width: 12rem;
   padding: 0.5rem 0.65rem;
-  border: 1px solid var(--rule);
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--bg-elev-1);
   border-radius: 5px;
-  color: var(--ink);
+  color: var(--text);
 }
 .catalogRefine button,
 .productFacts summary {
@@ -27,7 +27,7 @@
   margin-top: 1rem;
 }
 .productFacts details {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
   padding: 0.85rem 0;
 }
 .productFacts summary {
@@ -59,8 +59,8 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #fff1d6;
-  color: #4a2d03;
+  background: var(--bg-elev-1);
+  color: var(--marigold);
   padding: 0.85rem;
   border-radius: 8px;
 }
@@ -80,7 +80,7 @@
   padding: 0;
   border: 2px solid white;
   border-radius: 12px;
-  background: #fff9ef;
+  background: var(--bg);
   box-shadow: 0 8px 22px #0003;
   object-fit: contain;
   pointer-events: none;
@@ -108,9 +108,9 @@
   align-items: center;
   flex: 0 0 auto;
   padding: 8px 16px 8px 8px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fffdf8;
+  background: var(--bg);
 }
 .recentShelf img {
   width: 50px;
@@ -123,8 +123,8 @@
   max-width: none;
   max-height: none;
   border: 0;
-  background: #171512;
-  color: white;
+  background: var(--bg-elev-2);
+  color: var(--text);
   padding: 20px;
 }
 .fullProductPhoto img {
@@ -134,8 +134,8 @@
   object-fit: contain;
 }
 .fullProductPhoto button {
-  color: white;
-  border: 1px solid #aaa;
+  color: var(--text);
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: 9px 15px;
 }
@@ -144,8 +144,8 @@
 }
 .sellerShelf {
   padding: 28px var(--oho-gutter);
-  background: #211e19;
-  color: #fffaf0;
+  background: var(--bg-elev-2);
+  color: var(--text);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -164,7 +164,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #ffe2b6;
-  border-bottom: 1px solid #886c49;
+  color: var(--text);
+  border-bottom: 1px solid var(--text-muted);
   padding-block: 10px;
 }

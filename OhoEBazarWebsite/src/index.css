@@ -16,8 +16,8 @@
   --color-sun: #fde309;
   --color-brass: #c8952e;
 
-  --font-display: "Fraunces", "Noto Serif Devanagari", "Iowan Old Style", serif;
-  --font-sans: "Instrument Sans", "Noto Sans Devanagari", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Yatra One", Georgia, serif;
+  --font-sans: "Mukta", "Segoe UI", system-ui, sans-serif;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-quart: cubic-bezier(0.76, 0, 0.24, 1);

@@ -11,6 +11,24 @@ export default defineConfig({
     react(),
     tailwindcss(),
     {
+      // Preload the two most-used font files (body Latin 400, display Latin) by their hashed names.
+      name: "preload-fonts",
+      apply: "build",
+      transformIndexHtml: {
+        order: "post",
+        handler(_html, ctx) {
+          const files = Object.keys(ctx.bundle ?? {}).filter((f) =>
+            /(mukta-latin-400-normal|fraunces-latin-opsz-normal)[^/]*\.woff2$/.test(f),
+          );
+          return files.map((f) => ({
+            tag: "link",
+            attrs: { rel: "preload", as: "font", type: "font/woff2", href: "/" + f, crossorigin: "" },
+            injectTo: "head" as const,
+          }));
+        },
+      },
+    },
+    {
       name: "storefront-public-assets",
       apply: "build",
       writeBundle(options) {

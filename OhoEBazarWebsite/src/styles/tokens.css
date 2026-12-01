@@ -1,0 +1,124 @@
+/* Oho e-Bazaar design tokens: "Digital Bazaar, after dark". The single source of truth for colour,
+   type, spacing, radius, shadow and motion. Breakpoints (CSS variables cannot be used in media
+   queries): 360, 390, 768, 1024, 1280, 1440, 1920px. */
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fraunces/opsz-italic.css";
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/500.css";
+@import "@fontsource/mukta/600.css";
+@import "@fontsource/mukta/700.css";
+@import "@fontsource/yatra-one/400.css";
+
+:root {
+  color-scheme: dark;
+
+  /* Colour. Text pairs pass WCAG AA on --bg / --bg-elev-1 / --bg-elev-2. Vermilion is decorative or
+     large text only (3.4:1 on --bg). */
+  --bg: #141414;
+  --bg-elev-1: #1c1c1c;
+  --bg-elev-2: #242424;
+  --line: #2e2e2e;
+  --text: #f5f1ea;
+  --text-muted: #a8a29a;
+  --marigold: #f5a524;
+  --saffron: #ff7a1a;
+  --vermilion: #d7263d;
+  --brass: #c9a227;
+  --success: #2bb673;
+  --danger: #e5484d;
+  --on-accent: #141414;
+
+  /* Type. Latin display: Fraunces. Devanagari display: Yatra One. Body (both scripts): Mukta. */
+  --font-display: "Fraunces Variable", "Yatra One", Georgia, serif;
+  --font-display-hi: "Yatra One", "Fraunces Variable", serif;
+  --font-body: "Mukta", "Segoe UI", system-ui, sans-serif;
+  --text-12: 0.75rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-18: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-20: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-24: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-32: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --text-40: clamp(1.75rem, 1.45rem + 1.5vw, 2.5rem);
+  --text-56: clamp(2.25rem, 1.7rem + 2.6vw, 3.5rem);
+  --text-72: clamp(2.75rem, 1.9rem + 4vw, 4.5rem);
+  --text-96: clamp(3.25rem, 2rem + 6vw, 6rem);
+  --leading-body: 1.6;
+  --leading-heading: 1.1;
+  --tracking-caps: 0.08em;
+
+  /* Spacing: 8px grid. Use only these. */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-128: 128px;
+
+  /* Shape and depth */
+  --radius-6: 6px;
+  --radius-12: 12px;
+  --radius-20: 20px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-3: 0 24px 64px rgb(0 0 0 / 0.55);
+  --shadow-lantern: 0 0 0 1px rgb(245 165 36 / 0.18), 0 12px 48px rgb(245 165 36 / 0.22);
+
+  /* Layout */
+  --content-max: 1280px;
+  --gutter: 16px;
+  --grid-columns: 12;
+
+  /* Motion */
+  --dur-150: 150ms;
+  --dur-250: 250ms;
+  --dur-400: 400ms;
+  --dur-700: 700ms;
+  --dur-1200: 1200ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(0, 0.35 8%, 0.8 18%, 1.03 28%, 1.07 34%, 1.02 46%, 0.99 60%, 1);
+
+  /* Focus */
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--marigold);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: var(--leading-body);
+}
+
+/* Form controls do not inherit colour or font by default; on a dark theme that leaves black text. */
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(hi) h3 {
+  font-family: var(--font-display-hi);
+  /* Devanagari matras sit above the cap height; the extra leading keeps them from being clipped. */
+  line-height: 1.3;
+}
+
+:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}

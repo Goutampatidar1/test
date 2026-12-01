@@ -8,7 +8,7 @@
   gap: clamp(20px, 3.2vw, 48px);
 }
 .ohoGallery {
-  --gallery-ink: #30221a;
+  --gallery-ink: var(--text);
   --gallery-line: #ded1c0;
   color: var(--gallery-ink);
   min-width: 0;
@@ -19,7 +19,7 @@
   isolation: isolate;
   border: 1px solid var(--gallery-line);
   border-radius: 18px;
-  background: #eee6d9;
+  background: var(--bg-elev-1);
 }
 .ohoGallery-frame .detailPic,
 .ohoGallery-stage {
@@ -30,7 +30,7 @@
 }
 .ohoGallery-frame .detailPic {
   padding: 6%;
-  background: radial-gradient(ellipse at 35% 18%, #fffcf7, #f4ecdf 67%, #e9ddcc);
+  background: radial-gradient(ellipse at 35% 18%, var(--bg), var(--bg-elev-1) 67%, var(--bg-elev-1));
 }
 .ohoGallery-frame .detailPic img {
   min-height: 0;
@@ -38,8 +38,8 @@
 }
 .ohoGallery-frame .zoomTool,
 .ohoGallery-count {
-  border: 1px solid #d1c3af;
-  background: #fffaf2f5;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   color: var(--gallery-ink);
 }
 .ohoGallery-count {
@@ -74,14 +74,14 @@
   margin: 0;
   padding: 3px;
   gap: 0;
-  background: #eee5d8;
+  background: var(--bg-elev-1);
   border-radius: 24px;
 }
 .ohoGallery .ohoGallery-modes button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 38px;
+  min-height: 44px;
   border: 0;
   padding: .4rem .8rem;
   font-size: .85rem;
@@ -89,8 +89,8 @@
   line-height: 1.25;
 }
 .ohoGallery .ohoGallery-modes button[aria-pressed="true"] {
-  background: var(--gallery-ink);
-  color: #fffaf2;
+  background: var(--marigold);
+  color: var(--on-accent);
 }
 .ohoGallery-nav { gap: 3px; }
 .ohoGallery-nav button,
@@ -108,7 +108,7 @@
   place-items: center;
   overflow: hidden;
   perspective: 850px;
-  background: radial-gradient(ellipse at 28% 10%, #fef6df, #e6d2b7 62%, #bc997a);
+  background: radial-gradient(ellipse at 28% 10%, var(--bg), var(--bg-elev-1) 62%, var(--bg-elev-2));
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -119,7 +119,7 @@
   inset: 74% 12% auto;
   height: 15%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #543b2b68, #6b4b3217 47%, transparent 70%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--bg-elev-2) 41%, transparent), color-mix(in srgb, var(--bg-elev-2) 9%, transparent) 47%, transparent 70%);
   transform: rotate(-4deg);
 }
 .ohoGallery-stage .ohoGallery-print {
@@ -129,9 +129,9 @@
   overflow: hidden;
   transform-style: flat;
   transform: rotateX(5deg) rotateY(var(--oho-tilt)) rotateZ(-3deg);
-  border: 6px solid #fffcf7;
+  border: 6px solid var(--line);
   border-radius: 5px;
-  background: #fffcf7;
+  background: var(--bg);
   box-shadow: 2px 3px 0 #bfa990, 5px 14px 19px #3b251532;
   transition: transform .15s ease-out;
 }
@@ -169,22 +169,22 @@
   flex: 1;
   width: 0;
   height: 32px;
-  accent-color: #9d491d;
+  accent-color: var(--saffron);
 }
 .sheet .detail:has(.ohoGallery) .thumbs button {
   display: grid;
   padding: 3px;
   border-radius: 7px;
-  background: #fffaf2;
+  background: var(--bg);
 }
 .sheet .detail:has(.ohoGallery) .thumbs button[aria-pressed="true"] {
-  border-color: #9b4319;
-  box-shadow: inset 0 0 0 1px #9b4319;
+  border-color: var(--saffron);
+  box-shadow: inset 0 0 0 1px var(--saffron);
 }
 @media (max-width: 760px) {
   .sheet .detail:has(.ohoGallery) { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .ohoGallery-frame .detailPic, .ohoGallery-stage { aspect-ratio: 1.45; }
-  .ohoGallery .ohoGallery-modes button { min-height: 42px; }
+  .ohoGallery .ohoGallery-modes button { min-height: 44px; }
   .ohoGallery-nav button, .ohoGallery-adjust button { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {

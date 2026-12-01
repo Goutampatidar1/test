@@ -1,0 +1,37 @@
+.ds { max-width: var(--content-max); margin: 0 auto; padding: var(--space-64) var(--gutter); }
+.ds h1 { font: 500 var(--text-56) / var(--leading-heading) var(--font-display); margin: 0 0 var(--space-8); }
+.ds h2 { font: 500 var(--text-32) / var(--leading-heading) var(--font-display); margin: var(--space-64) 0 var(--space-24); }
+.ds h3 { font: 600 var(--text-20) / var(--leading-heading) var(--font-display); margin: var(--space-8) 0; }
+.ds-muted { color: var(--text-muted); }
+.ds-caps { font-size: var(--text-12); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
+.ds-display { font: 400 var(--text-56) / 1.3 var(--font-display-hi); margin: 0; color: var(--marigold); }
+.ds-display-latin { font: italic 500 var(--text-40) / var(--leading-heading) var(--font-display); margin: 0 0 var(--space-24); }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-16); }
+.ds-swatch { margin: 0; }
+.ds-swatch span { display: block; height: 72px; border-radius: var(--radius-12); border: 1px solid var(--line); }
+.ds-swatch figcaption { display: grid; font-size: var(--text-14); padding-top: var(--space-8); }
+.ds-swatch small { color: var(--text-muted); }
+.ds-space { display: grid; gap: var(--space-8); }
+.ds-space div { display: flex; align-items: center; gap: var(--space-12); font-size: var(--text-14); }
+.ds-space span { display: block; height: var(--space-16); background: var(--marigold); border-radius: var(--radius-6); }
+.ds-row { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; margin-bottom: var(--space-24); }
+.ds-tile { min-width: 140px; padding: var(--space-24); background: var(--bg-elev-1); border: 1px solid var(--line); border-radius: var(--radius-12); font-size: var(--text-14); }
+.ds-motion { transition: transform var(--ease-out-expo); }
+.ds-motion:hover { transform: translateY(calc(var(--space-8) * -1)); }
+.ds-btn { min-height: 44px; padding: 0 var(--space-24); border: 0; border-radius: var(--radius-pill); background: var(--marigold); color: var(--on-accent); font: 600 var(--text-16) var(--font-body); cursor: pointer; transition: transform var(--dur-150) var(--ease-out-expo), box-shadow var(--dur-250) var(--ease-out-expo); }
+.ds-btn:hover, .ds-btn[data-state="hover"] { box-shadow: var(--shadow-lantern); transform: translateY(-1px); }
+.ds-btn[data-state="focus"] { box-shadow: var(--focus-ring); }
+.ds-btn:disabled { background: var(--bg-elev-2); color: var(--text-muted); cursor: not-allowed; box-shadow: none; transform: none; }
+.ds-btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.ds-link { color: var(--text); text-decoration: none; background: linear-gradient(var(--marigold), var(--marigold)) 0 100% / 0 2px no-repeat; transition: background-size var(--dur-400) var(--ease-out-expo); padding-bottom: var(--space-4); }
+.ds-link:hover, .ds-link:focus-visible { background-size: 100% 2px; }
+.ds-input { min-height: 44px; padding: 0 var(--space-16); border: 1px solid var(--line); border-radius: var(--radius-12); background: var(--bg-elev-1); color: var(--text); font: var(--text-16) var(--font-body); }
+.ds-input::placeholder { color: var(--text-muted); }
+.ds-input:focus, .ds-input[data-state="focus"] { outline: none; border-color: var(--marigold); box-shadow: var(--focus-ring); }
+.ds-input[aria-invalid="true"] { border-color: var(--danger); }
+.ds-input:disabled { opacity: 0.5; }
+.ds-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-16); border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: var(--text-14); }
+.ds-chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.ds-card { width: 280px; padding: var(--space-12); background: var(--bg-elev-1); border: 1px solid var(--line); border-radius: var(--radius-20); }
+.ds-card-art { aspect-ratio: 1; border-radius: var(--radius-12); background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--marigold) 35%, transparent), var(--bg-elev-2) 70%); }
+.ds-badge { display: inline-block; padding: 0 var(--space-8); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); font-size: var(--text-12); }

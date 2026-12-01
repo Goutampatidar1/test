@@ -1,3 +1,4 @@
+import "./styles/tokens.css";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { productIdFromPath } from "./lib/store-routes";
@@ -8,7 +9,9 @@ const shopping = path === "/" || path === "/shop" || !!productIdFromPath(path);
 const Shop = lazy(() => import("./shop/Shop"));
 const Story = lazy(() => import("./App"));
 const NotFound = lazy(() => import("./NotFound"));
-const App = shopping ? Shop : path === "/story" ? Story : NotFound;
+// Dev-only style guide; the import is dropped from production builds.
+const DesignSystem = import.meta.env.DEV ? lazy(() => import("./pages/DesignSystem")) : NotFound;
+const App = shopping ? Shop : path === "/story" ? Story : path === "/design-system" ? DesignSystem : NotFound;
 document.documentElement.lang = path === "/story" ? "hi" : "en";
 if (!productIdFromPath(path) || !document.querySelector("#store-schema")) applyMetadata();
 window.addEventListener("oho-product", (e) => applyMetadata((e as CustomEvent<SeoProduct | null>).detail));

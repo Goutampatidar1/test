@@ -4,11 +4,11 @@
 .marketCinema::after{content:"";background:linear-gradient(90deg,rgba(15,10,7,.75),rgba(15,10,7,.06) 80%),linear-gradient(0deg,rgba(15,10,7,.7),transparent 65%);pointer-events:none}
 .cinemaText,.cinemaControls{position:absolute;z-index:1}
 .cinemaText{bottom:12%;left:max(5vw,calc((100vw - 1344px)/2));max-width:67%}
-.cinemaText>span{font:600 .8rem "Instrument Sans",sans-serif;letter-spacing:.16em}
-.cinemaText h2{color:#faf3e8;font:500 clamp(3.1rem,7vw,8rem)/1.04 "Fraunces","Noto Serif Devanagari",Georgia,serif;letter-spacing:-.05em;margin:16px 0 24px}
+.cinemaText>span{font:600 .8rem var(--font-body);letter-spacing:.16em}
+.cinemaText h2{color:#faf3e8;font:500 clamp(3.1rem,7vw,8rem)/1.04 var(--font-display);letter-spacing:-.05em;margin:16px 0 24px}
 .cinemaText em{display:block;color:#ff9440;font-weight:450}
 .cinemaText a,.cinemaControls button{display:inline-flex;align-items:center;justify-content:center;border-radius:99px;cursor:pointer}
-.cinemaText a{font:650 1rem "Instrument Sans","Noto Sans Devanagari",sans-serif;gap:10px;background:#fc7512;padding:14px 22px;color:#1b1008;text-decoration:none}
+.cinemaText a{font:650 1rem var(--font-body);gap:10px;background:#fc7512;padding:14px 22px;color:#1b1008;text-decoration:none}
 .cinemaControls{bottom:6%;right:5%;display:flex;gap:10px}
 .cinemaControls button{background:#150e0dbb;border:1px solid #ffffff80;color:white;width:46px;height:46px}
 .cinemaControls svg{width:18px}
