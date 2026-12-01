@@ -180,9 +180,9 @@ export function storefrontSeo(): Plugin {
           }
           return send(200, "text/html", page);
         }
-        const known = ["/", "/shop", "/shop/", "/story", "/story/"].includes(
-          route,
-        );
+        const known =
+          ["/", "/shop", "/shop/", "/story", "/story/", "/cart", "/checkout", "/account", "/orders", "/products"].includes(route) ||
+          /^\/(category|shop)\/[^/]+$/.test(route);
         return send(
           known ? 200 : 404,
           "text/html",

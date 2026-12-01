@@ -274,8 +274,14 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   const [token, setToken] = useState(
     () => sessionStorage.getItem("oho.shop.session") || "",
   );
+  // ?panel= opens a panel on arrival (/cart, /checkout, /account, /orders map here); signed-out visitors sign in first.
+  const entryPanel = (["bag", "checkout", "account", "history"] as const).find((p) => p === entry.get("panel"));
   const [panel, setPanel] = useState<Panel>(
-      initialProductId ? "product" : entry.get("panel") === "bag" ? "bag" : "",
+      initialProductId
+        ? "product"
+        : entryPanel && entryPanel !== "bag" && !sessionStorage.getItem("oho.shop.session")
+          ? "account"
+          : (entryPanel ?? ""),
     ),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -423,7 +429,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   const [trackingId, setTrackingId] = useState(""),
     [receipt, setReceipt] = useState(""),
     [orders, setOrders] = useState<HistoryRow[] | null>(null),
-    [afterSignIn, setAfterSignIn] = useState<"account" | "history" | "bag" | "product">("account"),
+    [afterSignIn, setAfterSignIn] = useState<"account" | "history" | "bag" | "product">(
+      entryPanel === "history" ? "history" : entryPanel === "checkout" ? "bag" : "account",
+    ),
     [replace, setReplace] = useState(false);
   const checkoutInFlight = useRef(false);
   const input = useRef<HTMLInputElement>(null);
