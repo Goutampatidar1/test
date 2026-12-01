@@ -26,6 +26,9 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # The brand story is now the home page. Fragments (#chapter) are kept by the browser.
+    RewriteRule ^story/?$ / [R=301,L]
+
     # Keep API, uploads, CMS pages, and legal pages out of the SPAs.
     # These rules require mod_proxy and mod_proxy_http.
     <IfModule mod_proxy.c>

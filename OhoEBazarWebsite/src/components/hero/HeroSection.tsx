@@ -161,7 +161,7 @@ export function HeroSection() {
             {t.hero.sub}
           </p>
           <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <MagneticButton href="/shop" icon={<ArrowRight className="size-4" />}>
+            <MagneticButton href="#catalog" onClick={go("#catalog")} icon={<ArrowRight className="size-4" />}>
               {t.hero.primary}
             </MagneticButton>
             <a
@@ -181,8 +181,8 @@ export function HeroSection() {
       <div data-hero-bottom className="frame pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden items-end justify-between pb-8 lg:flex">
         <a
           data-hero-fade
-          href="#categories"
-          onClick={go("#categories")}
+          href="#departments"
+          onClick={go("#departments")}
           className="pointer-events-auto group flex items-center gap-3 text-sm font-medium text-ivory/60 transition-colors hover:text-ivory"
         >
           <span className="relative grid size-11 place-items-center overflow-hidden rounded-full border border-ivory/20">

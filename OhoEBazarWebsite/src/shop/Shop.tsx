@@ -20,7 +20,6 @@ import {
   X,
 } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
-import Lenis from "lenis";
 import Checkout from "./Checkout";
 import ShopNavigation from "./ShopNavigation";
 import AccountProfile from "./AccountProfile";
@@ -270,21 +269,8 @@ const initialProductId =
 const snapshot = document.querySelector("#initial-catalog")?.textContent;
 const firstProducts: Product[] = snapshot ? JSON.parse(snapshot) : [];
 
-export default function Shop() {
-  // Smooth inertial scrolling (Lenis alone; the shop has no GSAP timelines to sync with).
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({
-      autoRaf: true,
-      duration: 1.15,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
-      anchors: true,
-      allowNestedScroll: true,
-      // Open dialogs (bag, product, filters) keep native scrolling so the page behind them stays put.
-      prevent: (node) => node.tagName === "DIALOG" && node.hasAttribute("open"),
-    });
-    return () => lenis.destroy();
-  }, []);
+/** The storefront. On the home page `intro` / `outro` carry the brand-story chapters around the catalog. */
+export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: ReactNode } = {}) {
   const [token, setToken] = useState(
     () => sessionStorage.getItem("oho.shop.session") || "",
   );
@@ -836,6 +822,7 @@ export default function Shop() {
           onBag={() => open("bag")}
         />
         <main>
+          {intro}
           <Hero
             products={featured}
             onProduct={inspect}
@@ -1208,6 +1195,7 @@ export default function Shop() {
               </div>
             </section>
           )}
+          {outro}
         </main>
         <footer className="marketFooter">
           <div className="footerIdentity">
@@ -1215,7 +1203,7 @@ export default function Shop() {
               <img src="/oho-logo.png" width="160" height="76" loading="lazy" alt="OHO E-Bazar" />
             </a>
             <p>Discover products from local sellers and shop them in one place.</p>
-            <a className="footerStory" href="/story">
+            <a className="footerStory" href="/#story">
               Our story <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>

@@ -159,7 +159,7 @@ export function Marquee({ items, speed = 40, className }: { items: ReactNode[]; 
     <div className={"motion-marquee " + (className ?? "")}>
       <div ref={track} className="motion-marquee-track">
         {items}
-        <span aria-hidden className="motion-marquee-copy">{items}</span>
+        <span aria-hidden inert className="motion-marquee-copy">{items}</span>
       </div>
     </div>
   );

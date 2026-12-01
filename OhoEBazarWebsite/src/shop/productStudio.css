@@ -1,3 +1,5 @@
+/* Layered below Tailwind utilities so story sections inside .store keep their classes. */
+@layer shop {
 ﻿/* Photo inspection shares the storefront's warm paper, ink and copper palette. */
 .sheet.large:has(.ohoGallery) {
   width: min(985px, 95vw);
@@ -189,4 +191,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ohoGallery *, .ohoGallery *::before, .ohoGallery *::after { transition: none !important; animation: none !important; }
+}
+
 }

@@ -1,3 +1,5 @@
+/* Layered below Tailwind utilities so story sections inside .store keep their classes. */
+@layer shop {
 .catalogRefine {
   display: flex;
   align-items: center;
@@ -167,4 +169,6 @@
   color: var(--text);
   border-bottom: 1px solid var(--text-muted);
   padding-block: 10px;
+}
+
 }

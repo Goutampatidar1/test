@@ -1,3 +1,4 @@
+@layer theme, base, reset, shop, components, utilities;
 /* Oho e-Bazaar design tokens: "Digital Bazaar, after dark". The single source of truth for colour,
    type, spacing, radius, shadow and motion. Breakpoints (CSS variables cannot be used in media
    queries): 360, 390, 768, 1024, 1280, 1440, 1920px. */
@@ -94,6 +95,7 @@
   }
 }
 
+@layer reset {
 html {
   background: var(--bg);
   color: var(--text);
@@ -121,4 +123,5 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--marigold);
   outline-offset: 2px;
+}
 }

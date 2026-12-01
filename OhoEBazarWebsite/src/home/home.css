@@ -1,0 +1,68 @@
+.homeMarquee {
+  padding: var(--space-24) 0;
+  border-block: 1px solid var(--line);
+  background: var(--bg);
+}
+.homeMarquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-48);
+  font: 500 var(--text-40) / var(--leading-heading) var(--font-display);
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.homeMarquee-item::after {
+  content: "";
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--marigold);
+  box-shadow: var(--shadow-lantern);
+}
+.homeMarquee-item:hover,
+.homeMarquee-item:focus-visible {
+  color: var(--marigold);
+}
+
+/* The story's daylight chapters, re-lit for the after-dark home. In them sand only paints backgrounds and
+   charcoal/ink/smoke only paint text; ivory is text over photos, so it stays light. */
+.homeAfterDark [data-nav="light"],
+.homeAfterDark .bg-sand {
+  --color-sand: var(--bg-elev-1);
+  --color-charcoal: var(--text);
+  --color-ink: var(--text);
+  --color-smoke: var(--text-muted);
+}
+.homeAfterDark #value {
+  background-color: var(--bg);
+}
+/* Cream pill buttons keep dark text on their light face. */
+.homeAfterDark .bg-ivory:not(#value) {
+  --color-charcoal: var(--on-accent);
+  --color-ink: var(--on-accent);
+}
+
+/* Header: overlays the hero (negative margin keeps it sticky in flow), solid with blur once scrolled,
+   slides away while scrolling down and returns on scroll up or when anything in it has focus. */
+.store .bar {
+  margin-bottom: calc(-1 * clamp(62px, 5.5vw, 76px));
+  transition:
+    transform var(--dur-400) var(--ease-out-expo),
+    background-color var(--dur-400) var(--ease-out-expo),
+    backdrop-filter var(--dur-400) var(--ease-out-expo);
+}
+.store .bar[data-top="false"] {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+.store .bar[data-top="true"] {
+  background: transparent;
+}
+.store .bar[data-hidden="true"]:not(:focus-within) {
+  transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .store .bar { transition: none; }
+  .store .bar[data-hidden="true"]:not(:focus-within) { transform: none; }
+}

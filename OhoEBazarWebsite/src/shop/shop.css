@@ -1,4 +1,6 @@
-@import "plyr/dist/plyr.css";
+@import "plyr/dist/plyr.css" layer(shop);
+/* Layered below Tailwind utilities so story sections inside .store keep their classes. */
+@layer shop {
 :root {
   font-family: var(--font-body);
   color: var(--text);
@@ -1520,3 +1522,5 @@ html.lenis { scroll-behavior: auto; }
 }
 @keyframes ohoRise { from { opacity: 0; transform: translateY(0.9em); filter: blur(6px); } }
 @keyframes ohoUnveil { from { clip-path: inset(24% 0 0 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
+
+}

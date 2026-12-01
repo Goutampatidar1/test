@@ -25,6 +25,30 @@ type Props = {
   onBag: () => void;
 };
 export default function ShopNavigation(p: Props) {
+  // Transparent over the hero (first 80px), hidden while scrolling down, shown again on scroll up.
+  const [chrome, setChrome] = useState({ top: true, hidden: false });
+  useEffect(() => {
+    let last = scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = scrollY;
+        const down = y > last + 4;
+        const up = y < last - 4;
+        if (down || up || y < 80) last = y;
+        setChrome((c) => {
+          const next = { top: y < 80, hidden: y < 240 ? false : down ? true : up ? false : c.hidden };
+          return next.top === c.top && next.hidden === c.hidden ? c : next;
+        });
+      });
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
   const [mode, setMode] = useState<"search" | "menu" | "">("");
   const [term, setTerm] = useState("");
   const [matches, setMatches] = useState<Product[]>([]);
@@ -108,7 +132,7 @@ export default function ShopNavigation(p: Props) {
       <a className="shopSkip" href="#catalog">
         Skip to products
       </a>
-      <header className="bar">
+      <header className="bar" data-top={chrome.top} data-hidden={chrome.hidden}>
         <a className="brand" href="/" aria-label="OHO E-Bazar home">
           <img src="/oho-logo.png" alt="OHO E-Bazar" width="80" height="42" />
         </a>
@@ -120,7 +144,7 @@ export default function ShopNavigation(p: Props) {
             Categories <ChevronDown size={13} />
           </button>
           <button onClick={p.onOrders}>My orders</button>
-          <a href="/story">Our story</a>
+          <a href="/#story">Our story</a>
         </nav>
         <div className="barTools">
           <button
@@ -317,7 +341,7 @@ export default function ShopNavigation(p: Props) {
                 >
                   My orders
                 </button>
-                <a href="/story">Our story · हमारी कहानी</a>
+                <a href="/#story">Our story · हमारी कहानी</a>
               </div>
             </>
           )}

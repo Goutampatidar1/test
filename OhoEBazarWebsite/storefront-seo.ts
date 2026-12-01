@@ -100,7 +100,7 @@ export function storefrontSeo(): Plugin {
         if (route === "/robots.txt")
           return send(200, "text/plain", "User-agent: *\nDisallow: /\n");
         if (route === "/sitemap.xml") {
-          const paths = ["/", "/story"];
+          const paths = ["/"];
           for (let page = 1; ; page++) {
             const result = await json(
               "/public/products?limit=100&page=" + page,

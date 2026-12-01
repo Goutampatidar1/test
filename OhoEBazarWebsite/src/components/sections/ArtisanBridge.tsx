@@ -131,7 +131,7 @@ export function ArtisanBridge() {
         className="pointer-events-none absolute inset-0 z-10"
         style={{
           background:
-            "linear-gradient(180deg,#e9dcc8 0%,rgba(233,220,200,0) 12%,rgba(233,220,200,0) 86%,#e9dcc8 100%)",
+            "linear-gradient(180deg,var(--color-sand) 0%,transparent 12%,transparent 86%,var(--color-sand) 100%)",
         }}
       />
 
