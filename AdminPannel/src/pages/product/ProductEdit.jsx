@@ -304,6 +304,7 @@ export function ProductEdit() {
     thumbnail: "",
     images: [],
     videos: [],
+    model3d: "",
     category: "",
     subCategory: "",
     moq: "1",
@@ -410,6 +411,7 @@ export function ProductEdit() {
           name: product.name || "",
           sku: product.sku || generateProductSku(),
           description: product.description || "",
+          model3d: product.model3d || "",
           thumbnail: product.thumbnail || "",
           images: Array.isArray(product.images) ? product.images.filter(Boolean) : [],
           videos: Array.isArray(product.videos) ? product.videos.filter(Boolean) : [],
@@ -791,6 +793,7 @@ export function ProductEdit() {
         attributeTitles: form.attributeTitles,
         images: Array.isArray(form.images) ? form.images.filter(Boolean) : [],
         videos: Array.isArray(form.videos) ? form.videos.filter(Boolean) : [],
+        model3d: String(form.model3d || "").trim(),
         adminApproved: true,
         status: form.status,
         role: productMeta.role || "Admin",
@@ -965,6 +968,24 @@ export function ProductEdit() {
               </div>
 
               <FormSectionTitle>Media</FormSectionTitle>
+              <div className="col-12">
+                <label htmlFor={fid("model3d")} className="form-label">
+                  3D model (.glb) — optional
+                </label>
+                <input
+                  id={fid("model3d")}
+                  className="form-control"
+                  type="text"
+                  inputMode="url"
+                  value={form.model3d}
+                  onChange={(e) => setForm((p) => ({ ...p, model3d: e.target.value }))}
+                  placeholder="/uploads/models/product-name.glb or https://…/model.glb"
+                  maxLength={500}
+                />
+                <div className="form-text">
+                  Shown as a rotatable 3D view (and &quot;View in your room&quot; on Android) on the website. Leave blank for photos only.
+                </div>
+              </div>
 
               <div className="col-12 col-lg-6">
                 <label htmlFor={fid("thumbnail")} className="form-label">

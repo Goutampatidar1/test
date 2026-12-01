@@ -158,3 +158,28 @@
 .store .sheet.large {
   margin-block: 5dvh auto;
 }
+
+/* Product 3D viewer */
+.productModel { margin: 0 0 var(--space-16); }
+.productModel-stage {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-12);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, var(--bg-elev-2), var(--bg) 75%);
+  touch-action: pan-y;
+}
+.productModel-stage canvas { position: relative; z-index: 1; }
+.productModel-poster {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; opacity: 0.35; filter: blur(6px);
+}
+.productModel figcaption {
+  display: flex; align-items: center; gap: var(--space-8);
+  padding-top: var(--space-8); color: var(--text-muted); font-size: var(--text-14);
+}
+.productModel-ar {
+  margin-left: auto; min-height: 44px; display: inline-flex; align-items: center;
+  padding: 0 var(--space-16); border-radius: var(--radius-pill);
+  background: var(--marigold); color: var(--on-accent); font-weight: 600; text-decoration: none;
+}

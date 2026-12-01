@@ -79,6 +79,8 @@ const productSchema = new mongoose.Schema(
     thumbnail: { type: String, required: true, trim: true },
     images: { type: [String], default: [] },
     videos: { type: [String], default: [] },
+    /** Optional binary glTF (.glb) for the storefront 3D viewer and AR. */
+    model3d: { type: String, default: "", trim: true },
     combinations: { type: [VariantCombinationSchema], default: [] },
     attributeTitles: { type: [mongoose.Schema.Types.ObjectId], ref: "AttributeTitle", default: [] },
     role: { type: String, enum: ALLOWED_ROLES, default: "Admin", trim: true },

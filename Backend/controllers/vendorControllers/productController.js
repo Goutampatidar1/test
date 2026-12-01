@@ -5,6 +5,7 @@ const SubCategory = require("../../models/other/subCategory");
 const ChildCategory = require("../../models/other/childCategory");
 const AttributeTitle = require("../../models/other/attributeTitle");
 const AppError = require("../../utils/AppError");
+const { normalizeModel3d } = require("../../utils/productModel3d");
 const { asyncHandler } = require("../../utils/asyncHandler");
 const { assertObjectId } = require("../../utils/assertObjectId");
 const { getPagination, searchFilter } = require("../../utils/listQuery");
@@ -1599,6 +1600,10 @@ exports.updateProduct = asyncHandler(async (req, res) => {
 
   if (Object.prototype.hasOwnProperty.call(req.body, "shortDescription")) {
     product.shortDescription = normalizeOptional(req.body.shortDescription) || "";
+  }
+
+  if (Object.prototype.hasOwnProperty.call(req.body, "model3d")) {
+    product.model3d = normalizeModel3d(req.body.model3d);
   }
 
   if (Object.prototype.hasOwnProperty.call(req.body, "subCategory") || Object.prototype.hasOwnProperty.call(req.body, "subCategoryId")) {

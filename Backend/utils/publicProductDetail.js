@@ -315,6 +315,7 @@ async function buildPublicProductDetail(productId, { userId, baseUrl }) {
     thumbnail: toAbsoluteUploadUrl(enrichedProduct.thumbnail, baseUrl),
     gallery,
     videos: (enrichedProduct.videos ?? []).map((video) => toAbsoluteUploadUrl(video, baseUrl)),
+    model3d: enrichedProduct.model3d ? toAbsoluteUploadUrl(enrichedProduct.model3d, baseUrl) : null,
     variantType: enrichedProduct.variantType,
     variants: variantData.variants,
     colors: variantData.colors,

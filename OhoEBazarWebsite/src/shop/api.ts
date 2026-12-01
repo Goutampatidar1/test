@@ -12,6 +12,8 @@ export type Variant = {
 };
 export type Product = PublicProduct & {
   sku?: string;
+  /** Optional binary glTF (.glb) for the 3D viewer. */
+  model3d?: string | null;
   description?: string;
   rating?: number | null;
   ratingCount?: number;

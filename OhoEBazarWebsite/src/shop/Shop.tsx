@@ -264,6 +264,8 @@ function Film() {
     </>
   );
 }
+// The 3D viewer (three.js) downloads only for products that have a .glb model.
+const ProductModel = lazy(() => import("./ProductModel"));
 const entry = new URLSearchParams(window.location.search);
 const initialProductId =
   productIdFromPath(location.pathname) || entry.get("product");
@@ -1272,6 +1274,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             {panel === "product" && product && (
               <div className="detail">
                 <div>
+                  {product.model3d && (
+                    <Suspense fallback={<p className="reviewsNote">Loading 3D view…</p>}>
+                      <ProductModel src={photo(product.model3d) || product.model3d} name={product.name} poster={images[0]} />
+                    </Suspense>
+                  )}
                   <ProductStudio
                     key={pid}
                     name={product.name}
