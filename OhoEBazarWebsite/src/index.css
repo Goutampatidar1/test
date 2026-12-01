@@ -9,9 +9,9 @@
   --color-ink: #221d18;
   --color-night: #0e0b09;
   --color-ember-night: #1a0e0a;
-  --color-smoke: #6d645b;
+  --color-smoke: #645b52;
   --color-oho: #fe7000;
-  --color-oho-deep: #c75400;
+  --color-oho-deep: #9c4000;
   --color-ember: #ff9a3c;
   --color-sun: #fde309;
   --color-brass: #c8952e;
@@ -186,6 +186,14 @@ html[lang="hi"] .eyebrow {
   display: inline-block;
   will-change: transform;
 }
+
+/* Keep the logo orange on button surfaces and use deeper ink for small text on paper. */
+.bg-oho.text-white { color: var(--color-night); }
+.bg-oho.text-white:hover { color: white; }
+[data-nav="light"] .eyebrow .text-oho,
+[data-nav="light"] [data-value-num] { color: var(--color-oho-deep); }
+[data-nav="light"] .eyebrow.opacity-60 { opacity: 1; }
+footer .eyebrow { color: #c2b6a6; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

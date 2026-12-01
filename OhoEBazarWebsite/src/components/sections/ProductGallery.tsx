@@ -6,6 +6,7 @@ import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useI18n } from "@/i18n/LanguageProvider";
 import { resolveMediaUrl } from "@/lib/api";
+import { productPath } from "@/lib/store-routes";
 import { formatINR } from "@/lib/format";
 import { gsap, useGsap } from "@/lib/gsap";
 import { categoryArt, isPlaceholder, productArt } from "@/lib/media";
@@ -21,22 +22,16 @@ const PLACEMENT = [
   { cell: "lg:col-span-4 lg:col-start-2 lg:-mt-[10vh]", ratio: "aspect-[4/5]", depth: 1, mask: "inset(0% 0% 0% 100% round 18px)" },
 ];
 
-/**
- * heroMode: the hero expansion always wants an art-directed editorial photo — even when the API
- * image is real — because a full-bleed product thumbnail rarely looks cinematic at 100vw.
- * Standard mode prefers the real API image and only falls back to art when it's missing.
- */
-function productImage(p: PublicProduct, heroMode = false) {
-  const api = p.image ?? p.thumbnail;
+function productImage(p: PublicProduct) {
+  const api = [p.thumbnail, p.image].find((src) => !isPlaceholder(src));
   const real = !isPlaceholder(api) ? resolveMediaUrl(api) : undefined;
   const art = productArt(p.name) ?? categoryArt(p.category?.name ?? "").photo;
-  if (heroMode) return { real: art ? undefined : real, art };
   return { real, art: real ? undefined : art };
 }
 
-function ProductVisual({ product, sizes, priority, heroMode = false }: { product: PublicProduct; sizes: string; priority?: boolean; heroMode?: boolean }) {
+function ProductVisual({ product, sizes, priority }: { product: PublicProduct; sizes: string; priority?: boolean }) {
   const { t } = useI18n();
-  const { real, art } = productImage(product, heroMode);
+  const { real, art } = productImage(product);
   if (real) return <RemoteImage src={real} alt={product.name} />;
   if (art) return <Photo name={art} alt={`${product.name} — ${t.products.representative}`} sizes={sizes} priority={priority} />;
   return (
@@ -46,9 +41,9 @@ function ProductVisual({ product, sizes, priority, heroMode = false }: { product
   );
 }
 
-function RepresentativeBadge({ product, className, heroMode }: { product: PublicProduct; className?: string; heroMode?: boolean }) {
+function RepresentativeBadge({ product, className }: { product: PublicProduct; className?: string }) {
   const { t } = useI18n();
-  if (!heroMode && !productImage(product).art) return null;
+  if (!productImage(product).art) return null;
   return (
     <span className={cn("rounded-full bg-ivory/85 px-3 py-1 text-[0.7rem] font-semibold text-charcoal/80 backdrop-blur", className)}>
       {t.products.representative}
@@ -73,13 +68,17 @@ function Price({ product, className }: { product: PublicProduct; className?: str
   );
 }
 
+function productUrl(product: PublicProduct) {
+  return product._id.startsWith("dev-") ? "/shop#catalog" : productPath(product);
+}
+
 function Caption({ product }: { product: PublicProduct }) {
   const { t, categoryName } = useI18n();
   return (
     <div className="mt-5 flex items-start justify-between gap-6">
       <div className="min-w-0">
         {product.category?.name && <p className="eyebrow text-oho-deep">{categoryName(product.category.name)}</p>}
-        <h3 className="mt-2 font-display text-[clamp(1.45rem,2.1vw,2rem)] leading-tight">{product.name}</h3>
+        <h3 className="mt-2 font-display text-[clamp(1.45rem,2.1vw,2rem)] leading-tight"><a href={productUrl(product)} className="underline decoration-oho/50 underline-offset-4">{product.name}</a></h3>
         {product.vendor?.name && (
           <p className="mt-1.5 text-sm text-smoke">
             {t.products.soldBy}: <span className="font-medium text-ink">{product.vendor.name}</span>
@@ -135,7 +134,7 @@ function ProductStage({ product, fixtures }: { product: PublicProduct; fixtures:
     <div ref={ref} className="relative h-[100svh] min-h-[640px] overflow-hidden">
       <div data-p-frame className="absolute inset-0 overflow-hidden bg-sand will-change-[clip-path]">
         <div data-p-inner className="absolute inset-0">
-          <ProductVisual product={product} sizes="100vw" heroMode />
+          <ProductVisual product={product} sizes="100vw" />
         </div>
         <div
           data-p-shade
@@ -155,7 +154,8 @@ function ProductStage({ product, fixtures }: { product: PublicProduct; fixtures:
         <div data-p-info className="mt-auto flex items-end justify-between gap-10 text-ivory">
           <div className="min-w-0">
             {product.category?.name && <p className="eyebrow text-ember">{categoryName(product.category.name)}</p>}
-            <h3 className="t-display mt-3">{product.name}</h3>
+            <h3 className="t-display mt-3"><a href={productUrl(product)}>{product.name}</a></h3>
+            <a href={productUrl(product)} className="mt-4 inline-flex rounded-full bg-oho px-5 py-2 font-medium text-night">{lang === "hi" ? "उत्पाद देखें" : "View product"}</a>
             {product.vendor?.name && (
               <p className="mt-3 text-ivory/70">
                 {t.products.soldBy}: <span className="font-medium text-ivory">{product.vendor.name}</span>
@@ -163,7 +163,7 @@ function ProductStage({ product, fixtures }: { product: PublicProduct; fixtures:
             )}
           </div>
           <div className="flex flex-col items-end gap-4">
-            <RepresentativeBadge product={product} heroMode />
+            <RepresentativeBadge product={product} />
             <Price product={product} className="text-[clamp(2.2rem,3.6vw,3.6rem)] leading-none" />
           </div>
         </div>

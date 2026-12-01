@@ -26,7 +26,8 @@ const SUPPORT: Portrait[] = [
 function VendorRow({ vendor, tone }: { vendor: PublicVendor; tone: "light" | "dark" }) {
   const { t, categoryName } = useI18n();
   const logo = !isPlaceholder(vendor.shopLogo) ? resolveMediaUrl(vendor.shopLogo) : undefined;
-  const initials = vendor.name
+  const shopName = vendor.businessName || vendor.name;
+  const initials = shopName
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0])
@@ -41,7 +42,7 @@ function VendorRow({ vendor, tone }: { vendor: PublicVendor; tone: "light" | "da
         {logo ? <RemoteImage src={logo} alt="" /> : initials}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-display text-lg">{vendor.businessName || vendor.name}</p>
+        <a href={`/shop?vendor=${encodeURIComponent(vendor._id)}#catalog`} className="font-display text-lg underline decoration-oho/50 underline-offset-4">{shopName}</a>
         <p className={cn("mt-0.5 flex flex-wrap items-center gap-x-3 text-sm", dark ? "text-ivory/60" : "text-smoke")}>
           {vendor.category?.name && <span>{categoryName(vendor.category.name)}</span>}
           {place && (
@@ -77,14 +78,14 @@ function PeopleInfo({ vendors, tone }: { vendors: PublicVendor[]; tone: "light" 
         </div>
       )}
       <MagneticButton
-        href={`${VENDOR_PANEL_URL}/vendor/register`}
-        target="_blank"
+        href={VENDOR_PANEL_URL ? `${VENDOR_PANEL_URL}/vendor/register` : "/shop#catalog"}
+        target={VENDOR_PANEL_URL ? "_blank" : undefined}
         rel="noopener"
         variant={dark ? "light" : "dark"}
         className="mt-8"
         icon={<ArrowUpRight className="size-4" />}
       >
-        {t.people.join}
+        {VENDOR_PANEL_URL ? t.people.join : t.hero.primary}
       </MagneticButton>
     </>
   );

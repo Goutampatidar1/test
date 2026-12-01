@@ -7,7 +7,6 @@ import { useI18n } from "@/i18n/LanguageProvider";
 import { gsap, useGsap } from "@/lib/gsap";
 import { photoSrc } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { SectionLabel } from "./SectionLabel";
 
 const COLS = 3;
 const ROWS = 2;
@@ -116,9 +115,7 @@ export function BrandStory() {
       <div ref={ref} className={cn("relative", animate && "h-[100svh] min-h-[640px]")}>
         <div className={cn("frame grid h-full grid-cols-1 items-center gap-y-12 lg:grid-cols-12 lg:gap-x-6", animate ? "" : "py-24 lg:py-36")}>
           <div className="relative z-10 lg:col-span-6">
-            <SectionLabel index={7} className="opacity-60">
-              {t.story.eyebrow}
-            </SectionLabel>
+            <p className="eyebrow opacity-60">{t.story.eyebrow}</p>
             <h2 id="story-title" aria-label={`${plain(t.story.line1)} ${plain(t.story.line2)}`} className={cn("mt-7", HEADLINE)}>
               <Words lines={t.story.line1} kind={animate ? "scatter" : "mask"} />
               <Words lines={t.story.line2} kind="mask" />

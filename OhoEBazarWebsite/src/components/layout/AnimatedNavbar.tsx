@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ShoppingBag, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { BrandLogo } from "@/components/brand/BrandMark";
 import { useI18n } from "@/i18n/LanguageProvider";
@@ -12,7 +12,6 @@ const LINKS = [
   { id: "categories", key: "categories" },
   { id: "products", key: "products" },
   { id: "sellers", key: "sellers" },
-  { id: "services", key: "services" },
   { id: "story", key: "story" },
 ] as const;
 
@@ -192,16 +191,16 @@ export function AnimatedNavbar() {
 
           <div className="flex items-center gap-2">
             <LanguageSwitch dark={onDark} className="hidden sm:flex" />
+            <a href="/shop?panel=bag" aria-label={lang === "hi" ? "शॉपिंग बैग" : "Shopping bag"} className="grid size-10 place-items-center rounded-full border border-current/25"><ShoppingBag className="size-4" /></a>
             <a
-              href="#categories"
-              onClick={go("categories")}
+              href="/shop"
               className={cn(
-                "hidden items-center gap-1.5 rounded-full px-4 py-2.5 text-[0.85rem] font-semibold transition-colors hover:bg-oho hover:text-white xl:inline-flex",
+                "inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[0.85rem] font-semibold transition-colors hover:bg-oho hover:text-white",
                 onDark ? "bg-ivory text-charcoal" : "bg-charcoal text-ivory",
               )}
             >
               {t.nav.cta}
-              <ArrowUpRight className="size-4" aria-hidden />
+              <ShoppingBag className="size-4" aria-hidden />
             </a>
             <button
               ref={menuButton}
@@ -273,12 +272,11 @@ export function AnimatedNavbar() {
             >
               <LanguageSwitch dark />
               <a
-                href="#categories"
-                onClick={go("categories")}
+                href="/shop"
                 className="inline-flex items-center gap-1.5 rounded-full bg-oho px-5 py-3 text-sm font-semibold text-white"
               >
                 {t.nav.cta}
-                <ArrowUpRight className="size-4" aria-hidden />
+                <ShoppingBag className="size-4" aria-hidden />
               </a>
             </motion.div>
           </motion.div>

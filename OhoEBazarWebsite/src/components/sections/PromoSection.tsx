@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/LanguageProvider";
 import { resolveMediaUrl } from "@/lib/api";
 import { gsap, useGsap } from "@/lib/gsap";
 import { isPlaceholder } from "@/lib/media";
+import { productPath } from "@/lib/store-routes";
 import type { PublicHotDeal } from "@/lib/types";
 import { SectionLabel } from "./SectionLabel";
 
@@ -123,9 +124,11 @@ export function PromoSection({ hotDeals }: { hotDeals: PublicHotDeal[] }) {
                       ) : (
                         <span className="size-2 shrink-0 rounded-full bg-oho/40" />
                       )}
-                      <span className="line-clamp-2 font-display text-[1.05rem] leading-snug transition-colors group-hover:text-ember">
-                        {d.name ?? d.title}
-                      </span>
+                      {d._id && d.name ? (
+                        <a href={productPath({ _id: d._id, name: d.name })} className="font-display text-[1.05rem] leading-snug underline decoration-oho/50 underline-offset-4 group-hover:text-ember">
+                          {d.name}
+                        </a>
+                      ) : <span>{d.title ?? d.name}</span>}
                     </li>
                   );
                 })}

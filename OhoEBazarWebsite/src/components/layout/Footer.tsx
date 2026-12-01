@@ -10,7 +10,6 @@ import { useSmoothScroll } from "./SmoothScroll";
 type FooterProps = {
   config: AppConfig | null;
   ecomCategories: PublicCategory[];
-  venueCategories: PublicCategory[];
 };
 
 const SOCIALS = ["facebook", "instagram", "twitter", "linkedin"] as const;
@@ -26,7 +25,7 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
 
 const linkClass = "transition-colors hover:text-oho focus-visible:text-oho";
 
-export function Footer({ config, ecomCategories, venueCategories }: FooterProps) {
+export function Footer({ config, ecomCategories }: FooterProps) {
   const { t, lang, categoryName } = useI18n();
   const { scrollTo } = useSmoothScroll();
   const brand = lang === "hi" ? "ओहो ई-बाज़ार" : "OHO E-Bazar";
@@ -53,7 +52,7 @@ export function Footer({ config, ecomCategories, venueCategories }: FooterProps)
             <FooterColumn title={t.footer.shop}>
               {ecomCategories.slice(0, 7).map((c) => (
                 <li key={c._id}>
-                  <a href="#categories" onClick={go("#categories")} className={linkClass}>
+                  <a href={c._id.startsWith("dev-") ? "/shop" : "/shop?category=" + encodeURIComponent(c._id)} className={linkClass}>
                     {categoryName(c.name)}
                   </a>
                 </li>
@@ -61,19 +60,8 @@ export function Footer({ config, ecomCategories, venueCategories }: FooterProps)
             </FooterColumn>
           )}
 
-          {venueCategories.length > 0 && (
-            <FooterColumn title={t.footer.services}>
-              {venueCategories.slice(0, 7).map((c) => (
-                <li key={c._id}>
-                  <a href="#services" onClick={go("#services")} className={linkClass}>
-                    {categoryName(c.name)}
-                  </a>
-                </li>
-              ))}
-            </FooterColumn>
-          )}
 
-          <FooterColumn title={t.footer.sellers}>
+          {VENDOR_PANEL_URL ? <FooterColumn title={t.footer.sellers}>
             <li>
               <a href={`${VENDOR_PANEL_URL}/vendor/login`} target="_blank" rel="noopener" className={linkClass}>
                 {t.footer.sellerLogin}
@@ -84,7 +72,12 @@ export function Footer({ config, ecomCategories, venueCategories }: FooterProps)
                 {t.footer.sellerRegister}
               </a>
             </li>
-          </FooterColumn>
+          </FooterColumn> : (
+            <FooterColumn title={lang === "hi" ? "आपके लिए" : "Your shopping"}>
+              <li><a href="/shop#catalog" className={linkClass}>{t.hero.primary}</a></li>
+              <li><a href="/shop?panel=bag" className={linkClass}>{lang === "hi" ? "मेरा शॉपिंग बैग" : "My shopping bag"}</a></li>
+            </FooterColumn>
+          )}
 
           {(config?.app_email || config?.app_mobile || config?.address) && (
             <FooterColumn title={t.footer.contact}>

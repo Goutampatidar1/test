@@ -1,0 +1,20 @@
+.marketCinema{position:relative;z-index:10;isolation:isolate;min-height:36rem;height:100svh;overflow:hidden;background:#100d0b;color:#faf3e8}
+.marketCinema.compact{height:clamp(350px,48vh,580px);min-height:0}
+.marketCinema video,.marketCinema::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 50%}
+.marketCinema::after{content:"";background:linear-gradient(90deg,rgba(15,10,7,.75),rgba(15,10,7,.06) 80%),linear-gradient(0deg,rgba(15,10,7,.7),transparent 65%);pointer-events:none}
+.cinemaText,.cinemaControls{position:absolute;z-index:1}
+.cinemaText{bottom:12%;left:max(5vw,calc((100vw - 1344px)/2));max-width:67%}
+.cinemaText>span{font:600 .8rem "Instrument Sans",sans-serif;letter-spacing:.16em}
+.cinemaText h2{color:#faf3e8;font:500 clamp(3.1rem,7vw,8rem)/1.04 "Fraunces","Noto Serif Devanagari",Georgia,serif;letter-spacing:-.05em;margin:16px 0 24px}
+.cinemaText em{display:block;color:#ff9440;font-weight:450}
+.cinemaText a,.cinemaControls button{display:inline-flex;align-items:center;justify-content:center;border-radius:99px;cursor:pointer}
+.cinemaText a{font:650 1rem "Instrument Sans","Noto Sans Devanagari",sans-serif;gap:10px;background:#fc7512;padding:14px 22px;color:#1b1008;text-decoration:none}
+.cinemaControls{bottom:6%;right:5%;display:flex;gap:10px}
+.cinemaControls button{background:#150e0dbb;border:1px solid #ffffff80;color:white;width:46px;height:46px}
+.cinemaControls svg{width:18px}
+.marketCinema:fullscreen,.marketCinema.expanded{width:100%;height:100dvh;max-height:none;background:black}
+.marketCinema.expanded{position:fixed;inset:0;z-index:1000}
+.marketCinema:fullscreen video,.marketCinema.expanded video{object-fit:contain;object-position:center}
+.marketCinema:fullscreen::after,.marketCinema:fullscreen .cinemaText,.marketCinema.expanded::after,.marketCinema.expanded .cinemaText{display:none}
+@media(max-width:640px){.marketCinema{height:80svh;min-height:29rem}.marketCinema.compact{height:55svh;min-height:22rem}.cinemaText{bottom:17%;max-width:90%}.cinemaText h2{font-size:3.4rem}.marketCinema video{object-position:64% center}}
+

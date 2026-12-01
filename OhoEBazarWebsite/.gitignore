@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 scripts/qa/shots
+.qa/
+.lighthouseci/
 
 # Editor directories and files
 .vscode/*

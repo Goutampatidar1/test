@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Cutout, Photo, RemoteImage } from "@/components/media/Photo";
 import { RibbonEdge } from "@/components/motion/RibbonEdge";
 import { SplitTextReveal } from "@/components/motion/SplitTextReveal";
@@ -50,6 +50,8 @@ function PinnedWorld({ list }: { list: PublicCategory[] }) {
   const { t, lang, categoryName } = useI18n();
   const stageRef = useRef<HTMLDivElement>(null);
   const n = list.length;
+  const [current, setCurrent] = useState(0);
+  const selected = list[current] ?? list[0];
 
   useGsap(
     () => {
@@ -84,6 +86,7 @@ function PinnedWorld({ list }: { list: PublicCategory[] }) {
 
       const tl = gsap.timeline({
         defaults: { ease: "none" },
+        onUpdate() { setCurrent(Math.min(n - 1, Math.floor(this.time() + 0.5))); },
         scrollTrigger: {
           trigger: stage,
           start: "top top",
@@ -145,6 +148,7 @@ function PinnedWorld({ list }: { list: PublicCategory[] }) {
               </span>
               <span>{t.categories.count(n)}</span>
             </div>
+            {selected && <a className="mt-5 inline-block rounded-full bg-charcoal px-5 py-2 text-sm text-ivory" href={selected._id.startsWith("dev-") ? "/shop" : "/shop?category="+encodeURIComponent(selected._id)}>{lang === "hi" ? "खरीदें" : "Shop"} · {categoryName(selected.name)}</a>}
             <div className="relative mt-4 h-[clamp(11rem,26vh,15rem)]">
               {list.map((c) => {
                 const art = categoryArt(c.name);
@@ -223,7 +227,7 @@ function CategoryStrip({ list }: { list: PublicCategory[] }) {
                 <CategoryVisual category={c} art={art} sizes="(min-width: 1024px) 28vw, 76vw" />
               </div>
               <p className="mt-4 font-display text-sm text-oho">{formatIndex(i + 1, lang)}</p>
-              <h3 className="mt-1 font-display text-[1.7rem] leading-tight">{categoryName(c.name)}</h3>
+              <h3 className="mt-1 font-display text-[1.7rem] leading-tight"><a href={c._id.startsWith("dev-") ? "/shop" : "/shop?category=" + encodeURIComponent(c._id)}>{categoryName(c.name)}</a></h3>
               <p className="mt-1 text-sm text-smoke">{t.categoryTaglines[art.key] ?? t.categoryTaglines.default}</p>
             </li>
           );

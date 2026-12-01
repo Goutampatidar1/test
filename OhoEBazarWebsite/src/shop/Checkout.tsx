@@ -1,0 +1,346 @@
+import { useEffect, useRef, useState } from "react";
+import { request, currency, type Option, type Totals } from "./api";
+import { Banknote, Wallet } from "lucide-react";
+type Address = {
+  _id: string;
+  fullName: string;
+  addressLine?: string;
+  houseNoBuilding: string;
+  roadAreaColony: string;
+  city: string;
+  cityId?: string;
+  subDistrictId?: string;
+  phone?: string;
+  houseNo?: string;
+  buildingName?: string;
+  roadName?: string;
+  areaColony?: string;
+  pincode: string;
+  ecomAvailable?: boolean;
+};
+type Method = { type: string; isActive: boolean };
+export default function Checkout({
+  token,
+  totals,
+  onPlaced,
+  onSubmitting,
+}: {
+  token: string;
+  totals: Totals;
+  onPlaced: (id: string) => void;
+  onSubmitting: (value: boolean) => void;
+}) {
+  const [addresses, setAddresses] = useState<Address[]>([]),
+    [address, setAddress] = useState(""),
+    [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Address | null>(null);
+  const [cities, setCities] = useState<Option[]>([]),
+    [districts, setDistricts] = useState<Option[]>([]),
+    [city, setCity] = useState("");
+  const [methods, setMethods] = useState<Method[]>([]),
+    [method, setMethod] = useState(""),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(true),
+    [version, retry] = useState(0);
+  const placing = useRef(false);
+  useEffect(() => {
+    let active = true;
+    setBusy(true);
+    setError("");
+    Promise.all([
+      request<Address>("/user/shipping-addresses", token),
+      request<{ payment_methods: Method[] }>("/public/app-config"),
+    ])
+      .then(([a, c]) => {
+        if (!active) return;
+        const available = (c.data[0]?.payment_methods ?? []).filter(
+          (m) => m.isActive && ["wallet", "cod"].includes(m.type),
+        );
+        setAddresses(a.data);
+        setAddress(a.data.find((r) => r.ecomAvailable !== false)?._id ?? "");
+        setAdding(!a.data.length);
+        setMethods(available);
+        setMethod(available[0]?.type ?? "");
+      })
+      .catch((e) => active && setError(e.message))
+      .finally(() => active && setBusy(false));
+    return () => {
+      active = false;
+    };
+  }, [token, version]);
+  useEffect(() => {
+    if (!adding) return;
+    let active = true;
+    request<Option>("/public/cities")
+      .then((r) => {
+        if (active) setCities(r.data);
+      })
+      .catch((e) => active && setError(e.message));
+    return () => {
+      active = false;
+    };
+  }, [adding, version]);
+  useEffect(() => {
+    setDistricts([]);
+    if (!city) return;
+    let active = true;
+    request<Option>("/public/cities/" + city + "/sub-districts")
+      .then((r) => active && setDistricts(r.data))
+      .catch((e) => active && setError(e.message));
+    return () => {
+      active = false;
+    };
+  }, [city]);
+  async function saveAddress(form: HTMLFormElement) {
+    setError("");
+    setBusy(true);
+    try {
+      const fields = Object.fromEntries(new FormData(form));
+      const r = await request<Address>(
+        "/user/shipping-address" + (editing ? "/" + editing._id : ""),
+        token,
+        {
+          ...fields,
+          city: cities.find((c) => c._id === city)?.name,
+        },
+        undefined,
+        editing ? "PATCH" : "POST",
+      );
+      const a = r.data[0];
+      setAddresses((prev) =>
+        editing
+          ? prev.map((row) => (row._id === a._id ? a : row))
+          : [...prev, a],
+      );
+      setAddress(a.ecomAvailable === false ? "" : a._id);
+      setAdding(false);
+      setEditing(null);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function place() {
+    if (placing.current) return;
+    placing.current = true;
+    onSubmitting(true);
+    setBusy(true);
+    setError("");
+    try {
+      const r = await request<{ orderNumber: string; orderId: string }>(
+        "/user/checkout",
+        token,
+        {
+          addressId: address,
+          paymentMethod: method,
+          totalAmount: totals.grandTotal,
+        },
+      );
+      const id = r.data[0]?.orderNumber || r.data[0]?.orderId;
+      if (!id) throw Error("The server did not return an order confirmation.");
+      onPlaced(id);
+    } catch (e) {
+      setError(
+        (e as Error).message +
+          " Check your order history before retrying if the connection was interrupted.",
+      );
+    } finally {
+      placing.current = false;
+      onSubmitting(false);
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="checkout">
+      <h2>Checkout</h2>
+      {error && (
+        <p role="alert">
+          {error}{" "}
+          <button onClick={() => retry((v) => v + 1)}>Reload checkout</button>
+        </p>
+      )}
+      <h3>Delivery address</h3>
+      {busy && !addresses.length && !adding ? (
+        <p role="status">Loading delivery and payment options…</p>
+      ) : adding ? (
+        <form
+          className="formGrid"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveAddress(e.currentTarget);
+          }}
+        >
+          {(
+            [
+              ["fullName", "Full name"],
+              ["phone", "Mobile number"],
+              ["houseNoBuilding", "House or building"],
+              ["roadAreaColony", "Street or locality"],
+              ["pincode", "PIN code"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key}>
+              {label}
+              <input
+                name={key}
+                defaultValue={
+                  editing
+                    ? key === "houseNoBuilding"
+                      ? [editing.houseNo, editing.buildingName]
+                          .filter(Boolean)
+                          .join(", ")
+                      : key === "roadAreaColony"
+                        ? [editing.roadName, editing.areaColony]
+                            .filter(Boolean)
+                            .join(", ")
+                        : editing[key]
+                    : ""
+                }
+                required
+                pattern={
+                  key === "phone"
+                    ? "[0-9]{10}"
+                    : key === "pincode"
+                      ? "[0-9]{6}"
+                      : undefined
+                }
+                inputMode={
+                  ["phone", "pincode"].includes(key) ? "numeric" : "text"
+                }
+              />
+            </label>
+          ))}
+          <label>
+            City
+            <select
+              value={city}
+              required
+              onChange={(e) => setCity(e.target.value)}
+            >
+              <option value="">Choose city</option>
+              {cities.map((c) => (
+                <option key={c._id} value={c._id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Tehsil
+            <select
+              name="subDistrictId"
+              required
+              key={city + districts.length}
+              defaultValue={
+                editing?.cityId === city ? editing.subDistrictId : ""
+              }
+            >
+              <option value="">Choose tehsil</option>
+              {districts.map((c) => (
+                <option key={c._id} value={c._id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="primary" disabled={busy}>
+            Save address
+          </button>
+          {addresses.length > 0 && (
+            <button type="button" onClick={() => setAdding(false)}>
+              Use saved address
+            </button>
+          )}
+        </form>
+      ) : (
+        <>
+          {addresses.map((a) => (
+            <label className="choice" key={a._id}>
+              <input
+                type="radio"
+                name="address"
+                checked={address === a._id}
+                disabled={a.ecomAvailable === false}
+                onChange={() => setAddress(a._id)}
+              />
+              <span>
+                <b>{a.fullName}</b>
+                <br />
+                {a.addressLine ||
+                  [a.houseNoBuilding, a.roadAreaColony, a.city, a.pincode]
+                    .filter(Boolean)
+                    .join(", ")}
+                {a.ecomAvailable === false && " · Outside delivery area"}
+              </span>
+            </label>
+          ))}
+          {address && (
+            <button
+              className="textBtn"
+              onClick={() => {
+                const a = addresses.find((row) => row._id === address);
+                if (a) {
+                  setEditing(a);
+                  setCity(a.cityId || "");
+                  setAdding(true);
+                }
+              }}
+            >
+              Edit selected address
+            </button>
+          )}
+          <button
+            className="textBtn"
+            onClick={() => {
+              setEditing(null);
+              setCity("");
+              setAdding(true);
+            }}
+          >
+            Add delivery address
+          </button>
+          <h3>Payment</h3>
+          {methods.map((m) => (
+            <label className="choice" key={m.type}>
+              <input
+                type="radio"
+                name="method"
+                checked={method === m.type}
+                onChange={() => setMethod(m.type)}
+              />
+              {m.type === "cod" ? <Banknote /> : <Wallet />}
+              {m.type === "cod" ? "Cash on delivery" : "OHO wallet"}
+            </label>
+          ))}
+          {!busy && !methods.length && (
+            <p>No supported payment method is currently available.</p>
+          )}
+          <div className="bill">
+            <span>Subtotal</span>
+            <span>{currency(totals.subTotal)}</span>
+          </div>
+          <div className="bill">
+            <span>Tax</span>
+            <span>{currency(totals.taxTotal)}</span>
+          </div>
+          <div className="bill">
+            <span>Delivery</span>
+            <span>{currency(totals.shippingCharge)}</span>
+          </div>
+          <div className="bill">
+            <span>Order total</span>
+            <strong>{currency(totals.grandTotal)}</strong>
+          </div>
+          <button
+            className="primary wide"
+            disabled={!address || !method || busy}
+            onClick={place}
+          >
+            {busy ? "Please wait…" : "Place order"}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

@@ -9,10 +9,10 @@ import type {
 } from "./types";
 
 export const API_BASE =
-  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "http://localhost:5001/api";
+  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? (import.meta.env.PROD ? window.location.origin + "/api" : "http://localhost:5001/api");
 
 export const VENDOR_PANEL_URL =
-  (import.meta.env.VITE_VENDOR_PANEL_URL as string | undefined)?.replace(/\/$/, "") ?? "http://localhost:5174";
+  (import.meta.env.VITE_VENDOR_PANEL_URL as string | undefined)?.trim().replace(/\/$/, "");
 
 const TIMEOUT_MS = 5000;
 

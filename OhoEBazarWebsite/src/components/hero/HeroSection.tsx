@@ -134,7 +134,7 @@ export function HeroSection() {
     >
       {use3d ? (
         <StageBoundary fallback={desktopStill}>
-          <Suspense fallback={null}>
+          <Suspense fallback={desktopStill}>
             <StageErrorWatch onFail={() => setStageFailed(true)} />
             <HeroStage progressRef={progressRef} pointerRef={pointerRef} play={introDone} eventSource={rootRef} />
           </Suspense>
@@ -161,12 +161,12 @@ export function HeroSection() {
             {t.hero.sub}
           </p>
           <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <MagneticButton href="#categories" onClick={go("#categories")} icon={<ArrowRight className="size-4" />}>
+            <MagneticButton href="/shop" icon={<ArrowRight className="size-4" />}>
               {t.hero.primary}
             </MagneticButton>
             <a
-              href="#story"
-              onClick={go("#story")}
+              href="#market-film"
+              onClick={go("#market-film")}
               className="group inline-flex items-center gap-2 py-2 text-[0.95rem] font-medium text-ivory/80 transition-colors hover:text-ivory"
             >
               <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">

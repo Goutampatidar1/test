@@ -7,7 +7,8 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { ArtisanBridge } from "@/components/sections/ArtisanBridge";
 import { BrandStory } from "@/components/sections/BrandStory";
 import { CategoryWorld } from "@/components/sections/CategoryWorld";
-import { EventsSection } from "@/components/sections/EventsSection";
+import { MarketFilm } from "@/components/sections/MarketFilm";
+import "./index.css";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { PeopleSection } from "@/components/sections/PeopleSection";
 import { ProductGallery } from "@/components/sections/ProductGallery";
@@ -42,19 +43,15 @@ function Landing() {
       <AnimatedNavbar />
       <main id="main">
         <HeroSection />
+        <BrandStory />
+        <MarketFilm hindi={lang === "hi"} />
         {ready ? (
           <>
             <CategoryWorld categories={data.ecomCategories} />
             <ProductGallery products={data.products} fixtures={data.source === "fixtures"} />
             <ArtisanBridge />
             <PeopleSection vendors={data.vendors} />
-            <EventsSection
-              categories={data.venueCategories}
-              venues={data.venues}
-              enquiryMode={data.config?.features?.venueBookingMode === "enquiry"}
-            />
             <PromoSection hotDeals={data.hotDeals} />
-            <BrandStory />
             <ValueSection />
             <FinalCta />
           </>
@@ -62,7 +59,7 @@ function Landing() {
           <div id="categories" data-nav="light" className="relative z-10 h-[100svh] bg-ivory" />
         )}
       </main>
-      {ready && <Footer config={data.config} ecomCategories={data.ecomCategories} venueCategories={data.venueCategories} />}
+      {ready && <Footer config={data.config} ecomCategories={data.ecomCategories} />}
       <div aria-hidden className="grain-overlay" />
     </>
   );

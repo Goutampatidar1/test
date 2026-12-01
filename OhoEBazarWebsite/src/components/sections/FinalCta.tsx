@@ -1,6 +1,5 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { useId, useRef, type MouseEvent } from "react";
-import { useSmoothScroll } from "@/components/layout/SmoothScroll";
+import { useId, useRef } from "react";
 import { Cutout } from "@/components/media/Photo";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { RibbonEdge } from "@/components/motion/RibbonEdge";
@@ -13,8 +12,7 @@ import { gsap, useGsap } from "@/lib/gsap";
 const FLOW = "M-80,620 C220,520 360,240 640,300 S1040,620 1240,420 S1480,120 1540,180";
 
 export function FinalCta() {
-  const { t } = useI18n();
-  const { scrollTo } = useSmoothScroll();
+  const { t, lang } = useI18n();
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const gradientId = `cta-flow-${useId().replace(/:/g, "")}`;
@@ -46,10 +44,6 @@ export function FinalCta() {
     ref,
   );
 
-  const browse = (e: MouseEvent) => {
-    e.preventDefault();
-    scrollTo("#categories");
-  };
 
   return (
     <section id="discover" data-nav="dark" aria-labelledby="cta-title" className="relative z-10 bg-night text-ivory">
@@ -87,11 +81,11 @@ export function FinalCta() {
           <SplitTextReveal id="cta-title" lines={t.cta.lines} className="t-mega max-w-[14ch] [html[lang=hi]_&]:max-w-[13ch]" accentClassName="text-oho" />
           <p className="t-lead mt-8 max-w-[32rem] text-ivory/65">{t.cta.body}</p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <MagneticButton href="#categories" onClick={browse} icon={<ArrowRight className="size-4" />}>
+            <MagneticButton href="/shop#catalog" icon={<ArrowRight className="size-4" />}>
               {t.cta.primary}
             </MagneticButton>
-            <MagneticButton href={`${VENDOR_PANEL_URL}/vendor/register`} target="_blank" rel="noopener" variant="ghost" icon={<ArrowUpRight className="size-4" />}>
-              {t.cta.secondary}
+            <MagneticButton href={VENDOR_PANEL_URL ? `${VENDOR_PANEL_URL}/vendor/register` : "/shop?panel=bag"} target={VENDOR_PANEL_URL ? "_blank" : undefined} rel="noopener" variant="ghost" icon={<ArrowUpRight className="size-4" />}>
+              {VENDOR_PANEL_URL ? t.cta.secondary : lang === "hi" ? "मेरा शॉपिंग बैग" : "My shopping bag"}
             </MagneticButton>
           </div>
 
