@@ -1,0 +1,28 @@
+.motion-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: var(--marigold);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.motion-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.motion-marquee-track {
+  display: flex;
+  gap: var(--space-48);
+  width: max-content;
+  will-change: transform;
+}
+.motion-marquee-copy {
+  display: contents;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-progress { display: none; }
+  .motion-marquee-track { flex-wrap: wrap; width: auto; }
+  .motion-marquee-copy { display: none; }
+}

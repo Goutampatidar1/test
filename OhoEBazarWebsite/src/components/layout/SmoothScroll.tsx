@@ -20,7 +20,14 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (reduced) return;
-    const lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+    const lenis = new Lenis({
+      lerp: 0.1,
+      smoothWheel: true,
+      anchors: true,
+      allowNestedScroll: true,
+      // Open dialogs (bag, product, filters) keep native scrolling so the page behind them stays put.
+      prevent: (node) => node.tagName === "DIALOG" && node.hasAttribute("open"),
+    });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
