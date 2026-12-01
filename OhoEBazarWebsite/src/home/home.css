@@ -66,3 +66,45 @@
   .store .bar { transition: none; }
   .store .bar[data-hidden="true"]:not(:focus-within) { transform: none; }
 }
+
+/* Order success: marigold confetti burst (transform + opacity only). */
+.confetti {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  left: 50%;
+  top: var(--space-24);
+  width: var(--space-8);
+  height: var(--space-12);
+  border-radius: 2px;
+  background: var(--marigold);
+  opacity: 0;
+  animation: ohoConfetti var(--dur-1200) var(--ease-out-expo) forwards;
+  animation-delay: calc(var(--i) * 18ms);
+  --angle: calc(var(--i) * 15deg);
+}
+.confetti i:nth-child(3n) { background: var(--saffron); }
+.confetti i:nth-child(3n + 1) { background: var(--brass); }
+@keyframes ohoConfetti {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateY(0) rotate(0); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(-160px) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+}
+
+/* Category tiles: depth for the pointer tilt and a lantern glow that follows the cursor. */
+.store .departmentRail {
+  perspective: 800px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .store .departmentRail button {
+    transition: rotate var(--dur-250) var(--ease-out-expo), border-color var(--dur-250);
+    background:
+      radial-gradient(160px circle at var(--mx, -60%) var(--my, -60%), color-mix(in srgb, var(--marigold) 16%, transparent), transparent 70%),
+      var(--bg-elev-1);
+  }
+}

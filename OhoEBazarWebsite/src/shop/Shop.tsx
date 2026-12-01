@@ -848,7 +848,27 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                   All products <ArrowUpRight size={16} />
                 </a>
               </div>
-              <div className="departmentRail">
+              <div
+                className="departmentRail"
+                onPointerMove={(e) => {
+                  // Tilt (max 8deg) and a glow under the cursor; `rotate` composes with Motion's inline transform.
+                  const tile = (e.target as HTMLElement).closest("button");
+                  if (!tile || e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                  const r = tile.getBoundingClientRect();
+                  const dx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+                  const dy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+                  tile.style.rotate = `${-dy} ${dx} 0 ${(8 * Math.min(1, Math.hypot(dx, dy))).toFixed(2)}deg`;
+                  tile.style.setProperty("--mx", `${((dx + 1) * 50).toFixed(1)}%`);
+                  tile.style.setProperty("--my", `${((dy + 1) * 50).toFixed(1)}%`);
+                }}
+                onPointerOut={(e) => {
+                  const tile = (e.target as HTMLElement).closest("button");
+                  if (!tile || tile.contains(e.relatedTarget as Node)) return;
+                  tile.style.rotate = "";
+                  tile.style.removeProperty("--mx");
+                  tile.style.removeProperty("--my");
+                }}
+              >
                 {cats.map((c, i) => (
                   <motion.button
                     key={c._id}
@@ -1715,6 +1735,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             )}
             {panel === "receipt" && (
               <>
+                <div className="confetti" aria-hidden>
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <i key={i} style={{ ["--i" as string]: i }} />
+                  ))}
+                </div>
                 <Check size={40} />
                 <h2>Order placed.</h2>
                 <p>
