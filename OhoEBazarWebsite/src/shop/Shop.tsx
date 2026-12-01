@@ -30,6 +30,7 @@ import Hero from "./Hero";
 import ProductStudio from "./ProductStudio";
 import SignIn from "./SignIn";
 import Tracking from "./Tracking";
+import ProductReviews from "./ProductReviews";
 import {
   currency,
   photo,
@@ -1503,6 +1504,10 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                           <button className="textBtn">Check PIN code</button>
                         </form>
                         <p role="status">{deliveryNote}</p>
+                      </details>
+                      <details>
+                        <summary>Ratings and reviews</summary>
+                        <ProductReviews productId={product._id} />
                       </details>
                       <button
                         className="textBtn"
