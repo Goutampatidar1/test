@@ -55,7 +55,8 @@ function shell(
     .replace(/<title>[^<]*<\/title>/i, "")
     .replace(/<meta name="description"[^>]*>/i, "")
     .replace("</head>", head + "\n</head>")
-    .replace('<div id="root"></div>', '<div id="root">' + body + "</div>");
+    // The static splash (index.html) stays the first paint, as in production; crawlable content is for no-JS readers.
+    .replace(/(<div id="root">[\s\S]*?<\/div>)(<\/div>)/, (_m, splash: string, end: string) => splash + "<noscript>" + body + "</noscript>" + end);
 }
 type Envelope = { data: SeoProduct[]; pagination?: { pages?: number } };
 export function storefrontSeo(): Plugin {

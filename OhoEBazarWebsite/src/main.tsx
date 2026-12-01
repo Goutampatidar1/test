@@ -38,8 +38,11 @@ window.addEventListener("oho-product", (e) => applyMetadata((e as CustomEvent<Se
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 window.scrollTo(0, 0);
 
-createRoot(document.getElementById("root")!).render(
+// The static splash from index.html doubles as the loading state, so nothing flashes between them.
+const rootEl = document.getElementById("root")!;
+const splash = rootEl.innerHTML;
+createRoot(rootEl).render(
   <StrictMode>
-    <Suspense fallback={<div role="status" aria-label="Loading OHO E-Bazar" style={{ minHeight: "100svh", display: "grid", placeItems: "center", background: "#faf6ef" }}><img src="/oho-logo.png" alt="OHO E-Bazar" width="160" height="76" style={{objectFit:"contain"}} /></div>}><App /></Suspense>
+    <Suspense fallback={<div dangerouslySetInnerHTML={{ __html: splash }} />}><App /></Suspense>
   </StrictMode>,
 );

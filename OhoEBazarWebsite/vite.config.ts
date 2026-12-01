@@ -11,13 +11,15 @@ export default defineConfig({
     react(),
     tailwindcss(),
     {
-      // Preload the two most-used font files (body Latin 400, display Latin) by their hashed names.
+      // Preload the two most-used font files (body Latin 400, display Latin). Devanagari is not preloaded: on a throttled
+      // phone the extra high-priority downloads delay the splash, which paints in a system Devanagari font anyway.
       name: "preload-fonts",
       apply: "build",
       transformIndexHtml: {
         order: "post",
         handler(_html, ctx) {
           const files = Object.keys(ctx.bundle ?? {}).filter((f) =>
+            process.env.PRELOAD_FONTS === "1" &&
             /(mukta-latin-400-normal|fraunces-latin-opsz-normal)[^/]*\.woff2$/.test(f),
           );
           return files.map((f) => ({

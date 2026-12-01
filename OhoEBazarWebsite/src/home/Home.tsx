@@ -1,20 +1,22 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import "@/index.css";
 import "./home.css";
 import { HeroSection } from "@/components/hero/HeroSection";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { ArtisanBridge } from "@/components/sections/ArtisanBridge";
 import { BrandStory } from "@/components/sections/BrandStory";
-import { FinalCta } from "@/components/sections/FinalCta";
 import { MarketFilm } from "@/components/sections/MarketFilm";
-import { PeopleSection } from "@/components/sections/PeopleSection";
-import { PromoSection } from "@/components/sections/PromoSection";
-import { ValueSection } from "@/components/sections/ValueSection";
 import { useLandingData } from "@/hooks/useLandingData";
 import { LanguageProvider, useI18n } from "@/i18n/LanguageProvider";
 import { ScrollTrigger } from "@/lib/gsap";
 import { Marquee, ScrollProgressBar, SmoothScroll } from "@/lib/motion";
 import Shop from "@/shop/Shop";
+
+// Chapters below the catalog load after the first screen so their code does not block the initial render.
+const ArtisanBridge = lazy(() => import("@/components/sections/ArtisanBridge").then((m) => ({ default: m.ArtisanBridge })));
+const PeopleSection = lazy(() => import("@/components/sections/PeopleSection").then((m) => ({ default: m.PeopleSection })));
+const PromoSection = lazy(() => import("@/components/sections/PromoSection").then((m) => ({ default: m.PromoSection })));
+const ValueSection = lazy(() => import("@/components/sections/ValueSection").then((m) => ({ default: m.ValueSection })));
+const FinalCta = lazy(() => import("@/components/sections/FinalCta").then((m) => ({ default: m.FinalCta })));
 
 function Story() {
   const data = useLandingData();
@@ -49,11 +51,13 @@ function Story() {
   );
   const outro = ready && (
     <div lang={lang} className="homeAfterDark">
+      <Suspense fallback={null}>
       <ArtisanBridge />
       <PeopleSection vendors={data.vendors} />
       <PromoSection hotDeals={data.hotDeals} />
       <ValueSection />
       <FinalCta />
+      </Suspense>
     </div>
   );
 

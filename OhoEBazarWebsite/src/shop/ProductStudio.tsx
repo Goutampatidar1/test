@@ -60,7 +60,20 @@ export default function ProductStudio({
   const drag = useRef<{ id: number; x: number; tilt: number } | null>(null);
   const active = Math.min(Math.max(index, 0), images.length - 1);
   const selected = images[active];
-  if (!selected) return <>{children}</>;
+  if (!selected)
+    // Same frame and an invisible tools row while photos are unknown, so the details below do not jump when they load.
+    return (
+      <section className="productStudio ohoGallery" aria-label={name + " product photos"}>
+        <div className="ohoGallery-frame">{children}</div>
+        <div className="ohoGallery-tools" aria-hidden="true" style={{ visibility: "hidden" }}>
+          <div className="viewModes ohoGallery-modes">
+            <button type="button" tabIndex={-1}>
+              Photo &amp; zoom
+            </button>
+          </div>
+        </div>
+      </section>
+    );
 
   function move(by: number) {
     setTilt(0);

@@ -27,6 +27,7 @@ const fixtures = new Map([
   ["/api/public/app-config", [{ payment_methods: [{ type: "cod", isActive: true }] }]],
   ["/api/public/vendors", []],
   ["/api/public/hot-deals", []],
+  ["/api/public/product-reviews/" + product._id, []],
 ]);
 const dist = ".qa/dist";
 await build({ build: { outDir: dist, emptyOutDir: true } });

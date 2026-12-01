@@ -152,3 +152,9 @@
 .reviewsList b { color: var(--marigold); letter-spacing: 0.1em; }
 .reviewsList p { margin: var(--space-4) 0; }
 .reviewsList small, .reviewsNote { color: var(--text-muted); font-size: var(--text-14); }
+
+/* Product dialog: anchored near the top so content arriving late grows it downward instead of re-centring it
+   (re-centring moved the whole dialog and counted as layout shift on product deep links). */
+.store .sheet.large {
+  margin-block: 5dvh auto;
+}

@@ -66,14 +66,15 @@ export function HeroSection() {
       if (!root || reduced) return;
       const q = gsap.utils.selector(root);
       gsap.set(q(".split-inner"), { yPercent: 118 });
-      gsap.set(q("[data-hero-fade]"), { opacity: 0, y: 24 });
+      // Visible from the first paint (it is the LCP element); it only rises into place after the curtain.
+      gsap.set(q("[data-hero-fade]"), { y: 24 });
       gsap.set(q("[data-still-item]"), { opacity: 0, scale: 0.88, y: 40 });
       gsap.set(q("[data-still-ribbon]"), { strokeDasharray: "0 1" });
       if (!introDone) return;
 
       const tl = gsap.timeline({ defaults: { ease: "expo.out" }, delay: use3d ? 0.5 : 0.2 });
       tl.to(q(".split-inner"), { yPercent: 0, duration: 1.3, stagger: 0.08 }, 0)
-        .to(q("[data-hero-fade]"), { opacity: 1, y: 0, duration: 1.1, stagger: 0.1 }, 0.45)
+        .to(q("[data-hero-fade]"), { y: 0, duration: 1.1, stagger: 0.1 }, 0.45)
         .to(q("[data-still-ribbon]"), { strokeDasharray: "1 0", duration: 2.4, ease: "power2.inOut" }, 0)
         .to(q("[data-still-item]"), { opacity: 1, scale: 1, y: 0, duration: 1.6, stagger: 0.18 }, 0.3);
     },
