@@ -105,4 +105,4 @@ Engines: Chromium and Firefox by default; add `PW_WEBKIT=1` on macOS/Linux to in
 
 **Updating screenshot baselines** after an intended visual change: `npx playwright test -g @visual --update-snapshots`, review the changed PNGs in `tests/__screenshots__/<browser>/`, and commit them with the change. Baselines are per browser and per OS rendering; regenerate them on the machine/CI image that runs the suite.
 
-The HTML report (`npx playwright show-report .qa/playwright-report` after a run with `--reporter=html`) includes the scroll-storyboard screenshots at 0–100%.
+The HTML report (run with `--reporter=html`, then `npx playwright show-report`) includes the scroll-storyboard screenshots at 0–100%.
