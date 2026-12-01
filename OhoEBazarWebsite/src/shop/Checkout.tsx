@@ -1,6 +1,53 @@
 import { useEffect, useRef, useState } from "react";
 import { request, currency, type Option, type Totals } from "./api";
-import { Banknote, Wallet } from "lucide-react";
+import { Banknote, CreditCard, Wallet } from "lucide-react";
+
+/** Online order awaiting payment: kept so a dismissed payment can be retried on the same Razorpay order. */
+type PendingPayment = {
+  orderId: string;
+  orderNumber?: string;
+  requiresPayment?: boolean;
+  razorpay?: { keyId: string; orderId: string; amountPaise: number; currency: string };
+};
+type RazorpayResult = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
+type RazorpayCtor = new (options: object) => { open(): void; on(event: string, fn: (r: { error?: { description?: string } }) => void): void };
+
+function loadRazorpay(): Promise<RazorpayCtor> {
+  const w = window as unknown as { Razorpay?: RazorpayCtor };
+  if (w.Razorpay) return Promise.resolve(w.Razorpay);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => (w.Razorpay ? resolve(w.Razorpay) : reject(Error("The payment window could not load.")));
+    script.onerror = () => reject(Error("The payment window could not load. Check your connection."));
+    document.head.append(script);
+  });
+}
+
+/** Opens Razorpay (UPI, cards, net banking). Resolves only on success; closing the window rejects. */
+async function collectPayment(p: PendingPayment): Promise<RazorpayResult> {
+  if (!p.razorpay) throw Error("The server did not return payment details.");
+  const Razorpay = await loadRazorpay();
+  return new Promise((resolve, reject) => {
+    // Razorpay lets the shopper retry inside the window after a failure, so only closing it ends the attempt.
+    let lastFailure = "";
+    const rzp = new Razorpay({
+      key: p.razorpay!.keyId,
+      order_id: p.razorpay!.orderId,
+      amount: p.razorpay!.amountPaise,
+      currency: p.razorpay!.currency,
+      name: "OHO E-Bazar",
+      description: p.orderNumber ? "Order " + p.orderNumber : "Order payment",
+      theme: { color: "#F5A524" },
+      handler: resolve,
+      modal: { ondismiss: () => reject(Error(lastFailure || "Payment was not completed.")) },
+    });
+    rzp.on("payment.failed", (r) => {
+      lastFailure = r?.error?.description || "Payment failed.";
+    });
+    rzp.open();
+  });
+}
 type Address = {
   _id: string;
   fullName: string;
@@ -43,6 +90,8 @@ export default function Checkout({
     [busy, setBusy] = useState(true),
     [version, retry] = useState(0);
   const placing = useRef(false);
+  const pending = useRef<PendingPayment | null>(null);
+  const [awaitingPayment, setAwaitingPayment] = useState("");
   useEffect(() => {
     let active = true;
     setBusy(true);
@@ -54,7 +103,7 @@ export default function Checkout({
       .then(([a, c]) => {
         if (!active) return;
         const available = (c.data[0]?.payment_methods ?? []).filter(
-          (m) => m.isActive && ["wallet", "cod"].includes(m.type),
+          (m) => m.isActive && ["wallet", "cod", "online"].includes(m.type),
         );
         setAddresses(a.data);
         setAddress(a.data.find((r) => r.ecomAvailable !== false)?._id ?? "");
@@ -128,22 +177,37 @@ export default function Checkout({
     setBusy(true);
     setError("");
     try {
-      const r = await request<{ orderNumber: string; orderId: string }>(
-        "/user/checkout",
-        token,
-        {
-          addressId: address,
-          paymentMethod: method,
-          totalAmount: totals.grandTotal,
-        },
-      );
-      const id = r.data[0]?.orderNumber || r.data[0]?.orderId;
-      if (!id) throw Error("The server did not return an order confirmation.");
+      // A dismissed online payment is retried on the same order instead of creating a new one.
+      let order = pending.current;
+      if (!order) {
+        const r = await request<PendingPayment>(
+          "/user/checkout",
+          token,
+          {
+            addressId: address,
+            paymentMethod: method,
+            totalAmount: totals.grandTotal,
+          },
+        );
+        order = r.data[0] ?? null;
+      }
+      const id = order?.orderNumber || order?.orderId;
+      if (!order || !id) throw Error("The server did not return an order confirmation.");
+      if (order.requiresPayment) {
+        pending.current = order;
+        setAwaitingPayment(id);
+        const paid = await collectPayment(order);
+        await request("/user/confirm-order-payment/" + encodeURIComponent(order.orderId), token, paid);
+        pending.current = null;
+        setAwaitingPayment("");
+      }
       onPlaced(id);
     } catch (e) {
       setError(
-        (e as Error).message +
-          " Check your order history before retrying if the connection was interrupted.",
+        pending.current
+          ? (e as Error).message + " Your order " + (pending.current.orderNumber || "") + " is saved and waiting for payment. Press Retry payment to pay now."
+          : (e as Error).message +
+              " Check your order history before retrying if the connection was interrupted.",
       );
     } finally {
       placing.current = false;
@@ -307,10 +371,11 @@ export default function Checkout({
                 type="radio"
                 name="method"
                 checked={method === m.type}
+                disabled={!!awaitingPayment}
                 onChange={() => setMethod(m.type)}
               />
-              {m.type === "cod" ? <Banknote /> : <Wallet />}
-              {m.type === "cod" ? "Cash on delivery" : "OHO wallet"}
+              {m.type === "cod" ? <Banknote /> : m.type === "online" ? <CreditCard /> : <Wallet />}
+              {m.type === "cod" ? "Cash on delivery" : m.type === "online" ? "UPI, card or net banking" : "OHO wallet"}
             </label>
           ))}
           {!busy && !methods.length && (
@@ -337,7 +402,13 @@ export default function Checkout({
             disabled={!address || !method || busy}
             onClick={place}
           >
-            {busy ? "Please wait…" : "Place order"}
+            {busy
+              ? "Please wait…"
+              : awaitingPayment
+                ? "Retry payment"
+                : method === "online"
+                  ? "Pay " + currency(totals.grandTotal)
+                  : "Place order"}
           </button>
         </>
       )}
