@@ -3,7 +3,7 @@ module.exports = {
     collect: {
       startServerCommand: "node scripts/qa/serve.mjs",
       startServerReadyPattern: "127.0.0.1:5197",
-      url: ["http://127.0.0.1:5197/shop"],
+      url: ["http://127.0.0.1:5197/", "http://127.0.0.1:5197/shop?product=qa-headphones"],
       numberOfRuns: 1,
       settings: {
         blockedUrlPatterns: [

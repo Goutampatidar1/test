@@ -108,3 +108,33 @@
       var(--bg-elev-1);
   }
 }
+
+/* Contrast on the re-lit chapters (axe): deep copper was tuned for cream, so it becomes marigold;
+   45% smoke captions use the full muted tone; dark pills (now light) get dark text. */
+.homeAfterDark [data-nav="light"],
+.homeAfterDark .bg-sand {
+  --color-oho-deep: var(--marigold);
+}
+.homeAfterDark .text-smoke\/45 {
+  color: var(--text-muted);
+}
+.homeAfterDark .bg-charcoal {
+  --color-ivory: var(--on-accent);
+}
+
+/* Touch targets: at least 44 x 44px. */
+.store .brand,
+.store .barTools button,
+.store .barTools a,
+.store .filters .pills button,
+.store .card .save,
+.store .cardBottom button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.store .brand,
+.store .card .save,
+.store .cardBottom button {
+  display: inline-grid;
+  place-items: center;
+}

@@ -89,3 +89,20 @@ curtain, smooth scroll, pinning or scrubbing, and all content is visible.
 
 `scripts/qa/decode-shot.mjs <cdp-screenshot.json> <out.jpg>` decodes a saved `Page.captureScreenshot` response.
 Output goes to `scripts/qa/shots/` (git-ignored).
+
+## Tests (redesign-3d)
+All browser tests run against a production build served by `scripts/qa/serve.mjs` with a synthetic, read-only API and `prefers-reduced-motion`, so pages render in their final state.
+
+| Command | What it runs |
+|---|---|
+| `npm run test:e2e` | Functional flows (shop flows, redirect, add to bag, clean console, header/focus, touch targets) |
+| `npm run test:a11y` | axe at 7 viewports (fails on serious/critical) |
+| `npm run test:visual` | Full-page screenshots at 7 viewports + scroll storyboard |
+| `npm run test:perf` | Lighthouse CI; reports in `.qa/lighthouse/` |
+| `npm run test:all` | lint, type-check, unit, all Playwright projects, Lighthouse |
+
+Engines: Chromium and Firefox by default; add `PW_WEBKIT=1` on macOS/Linux to include WebKit. First time: `npx playwright install firefox webkit`.
+
+**Updating screenshot baselines** after an intended visual change: `npx playwright test -g @visual --update-snapshots`, review the changed PNGs in `tests/__screenshots__/<browser>/`, and commit them with the change. Baselines are per browser and per OS rendering; regenerate them on the machine/CI image that runs the suite.
+
+The HTML report (`npx playwright show-report .qa/playwright-report` after a run with `--reporter=html`) includes the scroll-storyboard screenshots at 0–100%.

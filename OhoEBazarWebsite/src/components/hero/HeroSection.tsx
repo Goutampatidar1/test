@@ -191,7 +191,7 @@ export function HeroSection() {
           </span>
           {t.hero.scroll}
         </a>
-        <p data-hero-fade className="text-xs text-ivory/40">
+        <p data-hero-fade className="text-xs text-ivory/70">
           {t.hero.caption}
         </p>
       </div>

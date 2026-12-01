@@ -23,6 +23,10 @@ const fixtures = new Map([
   ["/api/public/categories", [category]],
   ["/api/public/products", [product]],
   ["/api/public/product-detail/" + product._id, [product]],
+  // Home-page story sections: present but empty, as on a fresh store.
+  ["/api/public/app-config", [{ payment_methods: [{ type: "cod", isActive: true }] }]],
+  ["/api/public/vendors", []],
+  ["/api/public/hot-deals", []],
 ]);
 const dist = ".qa/dist";
 await build({ build: { outDir: dist, emptyOutDir: true } });

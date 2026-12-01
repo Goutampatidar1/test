@@ -6,9 +6,9 @@ export default function NotFound() {
         display: "grid",
         placeContent: "center",
         padding: "2rem",
-        background: "#151311",
-        color: "#fff6e8",
-        fontFamily: "Georgia,serif",
+        background: "var(--bg)",
+        color: "var(--text)",
+        fontFamily: "var(--font-display)",
       }}
     >
       <img src="/oho-logo.png" width="100" alt="OHO E-Bazar" />

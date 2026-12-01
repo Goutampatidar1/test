@@ -167,14 +167,10 @@ export default function ShopNavigation(p: Props) {
           <button aria-label="Account" onClick={p.onAccount}>
             <UserRound />
           </button>
-          <button
-            className="bagButton"
-            onClick={p.onBag}
-            aria-label={"Shopping bag, " + p.quantity + " items"}
-          >
-            <ShoppingBag size={17} />
-            <span>Bag</span>
-            <b>{p.quantity}</b>
+          <button className="bagButton" onClick={p.onBag}>
+            <ShoppingBag size={17} aria-hidden="true" />
+            <span>Bag</span> <b>{p.quantity}</b>
+            <span className="sr-only">{p.quantity === 1 ? " item" : " items"}</span>
           </button>
         </div>
       </header>

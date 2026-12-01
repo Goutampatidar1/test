@@ -13,7 +13,12 @@
     "test:performance": "lhci autorun --config=lighthouserc.cjs",
     "lint:tools": "eslint scripts/qa/*.mjs tests/browser/*.mjs *.config.mjs lighthouserc.cjs",
     "format:check": "prettier --check scripts/qa/serve.mjs scripts/qa/bundle.mjs tests playwright.config.mjs eslint.config.mjs lighthouserc.cjs",
-    "analyze:bundle": "node scripts/qa/bundle.mjs"
+    "analyze:bundle": "node scripts/qa/bundle.mjs",
+    "test:visual": "playwright test -g @visual",
+    "test:a11y": "playwright test -g @a11y",
+    "test:e2e": "playwright test --grep-invert \"@visual|@a11y\"",
+    "test:perf": "lhci autorun --config=lighthouserc.cjs",
+    "test:all": "npm run lint && tsc -b && vitest run tests/unit && playwright test && npm run test:perf"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
