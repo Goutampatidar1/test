@@ -23,24 +23,28 @@ Branch `redesign-3d`, not merged and not deployed. Every part is a separate comm
 - Matrix: 7 viewports (360×740 … 1920×1080) × home / product / 404 for overflow, clipped headings, axe (0 serious/critical) and full-page visual baselines (`tests/__screenshots__/<browser>/`, 42 images, `maxDiffPixelRatio` 0.001, prices masked); scroll storyboard at 0–100% on desktop and mobile (screenshots attached to the HTML report); 44px touch targets; header never covers a focused input; clean console; `/story` redirect; browse → product → add to bag.
 - WebKit: installed but does not launch on this Windows machine. The project is opt-in: `PW_WEBKIT=1 npm run test:all` on macOS/Linux CI.
 
-## Lighthouse (mobile emulation, QA build with synthetic data)
-| Page | Perf | A11y | Best practices | SEO | FCP | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|---|
-| `/` | 65 | 100 | 100 | 69* | 0.8 s | 6.1 s | 0.076 | 320 ms |
-| product | 64 | 100 | 100 | 66* | 0.8 s | 6.4 s | 0.061 | 460 ms |
+## Added after the first report
+- **Online payment**: UPI, cards and net banking through Razorpay, using the backend flow the mobile app already uses (`/user/checkout` → Razorpay Checkout → `/user/confirm-order-payment/:id`). Shown only when the backend enables "online". A closed payment window keeps the order "awaiting payment" and **Retry payment** reopens the same Razorpay order (no duplicates). COD and wallet unchanged. Live config: online and Razorpay are enabled, so this takes real payments once deployed.
+- **Page URLs**: `/cart`, `/checkout`, `/account`, `/orders`, `/products`, `/category/<id>`, `/shop/<seller-id>` (signed-out visitors sign in first, then continue).
+- **Ratings and reviews** in the product dialog: average, 5→1 star bars, newest reviews (public reviews API).
+- **3D viewer**: optional `.glb` per product (new backend field `model3d`, admin "3D model (.glb)" field). Rotate/zoom, auto-rotate, poster, Draco/Meshopt, DPR ≤ 1.5, "View in your room" (Android Scene Viewer). A broken model hides the viewer; photos keep working.
+- **Performance**: static branded splash paints before the app JavaScript; layout-shift fixes; lower chapters lazy-load.
+- **CI**: `.github/workflows/website-tests.yml` runs everything (incl. WebKit) on Linux for pull requests and pushes to `redesign-3d`. It never deploys.
 
-\* The only failing SEO audit is `is-crawlable`: the local QA/preview server adds `noindex` on purpose. The production `index.html` has no `noindex`, so production SEO does not have this failure.
+## Lighthouse (mobile, QA build, median of 3 runs on this machine)
+| Page | Perf | A11y | Best practices | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|
+| `/` | 84 (runs 84/86/84; earlier sessions 87-89) | 100 | 100 | 1.0 s | 0.019 | 338 ms |
+| product | 88 | 100 | 100 | 1.2 s | 0.030 | 292 ms |
 
-**Below target: Performance (≥ 85) and CLS (< 0.05).** Fonts were trimmed (984 → 718 KiB, LCP 7.7 → 6.1 s). The rest is design-driven: the opening logo curtain plus the hero headline reveal hold the largest paint back by design, and the R3F hero is a heavy first-view dependency. To reach 85: drop or shorten the curtain on `/`, render the hero headline without an entrance delay, and load the 3D stage after first paint (poster first). That changes the brand intro, so it is left for your decision.
+SEO is not measured locally: the preview server adds `noindex` on purpose; production `index.html` does not. `npm run test:perf` fails if the median performance, accessibility or best-practices drop, or CLS exceeds 0.05; simulated LCP is a warning (the splash paints ~0.1 s after the HTML in the observed trace). The home page is at the 85 line; the remaining cost is ~340 ms of main-thread work from the story and shop code.
 
-## Known limitations
-- Payments stay COD + OHO wallet exactly as the backend enables them. UPI/cards need the backend Razorpay flow wired to web checkout; not done to avoid touching payment logic.
-- Not built because the backend has no data for them yet: coupons on the web, delivery estimate by PIN, review breakdown, shop slugs (`/shop/<slug>`), separate `/cart` and `/checkout` pages (the bag and checkout are dialogs on the home page), per-product GLB viewer with AR.
-- The live catalog has test products ("Afbfwb", "test"), app screenshots used as product photos, and five products whose upload files are missing (404, shown as "Photo unavailable"). These are data, not code.
-- Console in production will show 404s for those missing uploads until the images are re-uploaded or the products removed.
-- `THREE.Clock` deprecation warning comes from `@react-three/fiber` with three 0.186 (third-party).
-- Firefox logs an advisory for scroll-linked effects; every scroll animation triggers it. The console test tolerates exactly that message.
-- No pixel-level spacing-scale assertion across all existing shop CSS: the legacy storefront still uses its own fluid `clamp()` spacing in places. New code uses only the spacing tokens.
+## Not done, and why
+- **Coupons**: e-commerce checkout has no coupon support in the backend. Needs your rules (percentage/flat, minimum order, who funds it, per-user limits, expiry) before building the backend model, validation, admin screen and checkout field.
+- **iOS AR**: needs a `.usdz` file per product; Android AR works from the `.glb`.
+- **Delivery estimate in days by PIN**: the backend only answers "do we deliver here"; the dialog shows that.
+- **WebKit locally**: no WSL/Docker on this Windows machine; covered by the CI workflow once the branch is pushed.
+- **Catalog data**: test products, screenshots used as photos and five missing images need cleaning in the admin panel (deleting data is your call).
 
-## Adding a 3D model for a product (when the viewer is built)
-Format: binary glTF (`.glb`), Draco or Meshopt compressed, KTX2 textures, under 2 MB, origin at the base, real-world scale in metres, plus a 1200×1200 poster PNG/WebP. Upload through the vendor/admin product media upload so it is served from `/uploads/product/`, and store its URL on the product (a new `model3d` field is needed in the backend product model and the public product-detail API).
+## Adding a 3D model to a product
+Binary glTF (`.glb`), Draco or Meshopt compressed, under ~5 MB, origin at the base, real-world scale in metres. Upload it to the server under `uploads/models/` (FTP) or any HTTPS host, then paste the URL (`/uploads/models/<name>.glb`) into Admin → Products → Edit → "3D model (.glb)".
