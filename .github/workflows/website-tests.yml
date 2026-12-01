@@ -1,0 +1,42 @@
+name: Website tests
+
+# Runs the storefront test suite, including WebKit (Safari), which cannot run on the Windows dev machine.
+# Never deploys: production deployment is the separate workflow on pushes to main.
+on:
+  pull_request:
+    paths: ["OhoEBazarWebsite/**", ".github/workflows/website-tests.yml"]
+  push:
+    branches: [redesign-3d]
+    paths: ["OhoEBazarWebsite/**", ".github/workflows/website-tests.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: OhoEBazarWebsite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: OhoEBazarWebsite/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc -b
+      - run: npx vitest run tests/unit
+      # The config's Chrome projects use channel "chrome" (Google Chrome), not the bundled Chromium.
+      - run: npx playwright install --with-deps chrome firefox webkit
+      # Screenshot baselines are made on Windows; Linux renders text differently, so CI runs every
+      # functional, layout and accessibility check in all three engines and skips pixel comparisons.
+      - name: Playwright (Chromium, Firefox, WebKit)
+        env:
+          PW_WEBKIT: "1"
+        run: npx playwright test --grep-invert @visual --reporter=html,line
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: OhoEBazarWebsite/playwright-report
+          retention-days: 14
