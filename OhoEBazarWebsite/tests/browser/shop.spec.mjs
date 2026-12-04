@@ -3,9 +3,34 @@ import AxeBuilder from "@axe-core/playwright";
 test("production routes load their layout styles on a direct visit", async ({ page }) => {
   await page.route(/https:\/\//, route => route.abort());
   await page.goto("/");
-  await expect(page.locator(".editionMain")).toHaveCSS("display", "grid");
+  await expect(page.locator(".grain-overlay")).toHaveCSS("position", "fixed");
+  await page.goto("/shop");
+  await expect(page.locator(".commerceIntro")).toHaveCSS("display", "grid");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Everyday finds.");
   await page.goto("/story");
   await expect(page.locator(".grain-overlay")).toHaveCSS("position", "fixed");
+});
+test("products open in a preview while preserving the animated home", async ({ page }) => {
+  await page.route(/https:\/\//, route => route.abort());
+  await page.goto("/");
+  await page.locator(".cardName").filter({ hasText: "QA headphones" }).click();
+  await expect(page.getByRole("dialog", { name: "product", exact: true })).toBeVisible();
+  await expect(page).toHaveURL("http://127.0.0.1:5197/");
+  await expect(page.getByRole("link", { name: "View product" })).toBeVisible();
+  await expect(page.locator(".cartLoginStatus")).toBeHidden();
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(page.locator(".cartLoginStatus")).toContainText("Please log in first.");
+  for (const mode of ["Photo & zoom", "3D gallery"]) {
+    const preview = page.getByRole("dialog", { name: "product", exact: true });
+    await preview.getByRole("button", { name: mode, exact: true }).click();
+    const spaceBelow = await preview.evaluate(element => {
+      const content = element.querySelector(".detail");
+      return element.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom;
+    });
+    expect(spaceBelow).toBeLessThan(40);
+  }
+  await page.getByRole("button", { name: "Close panel" }).click();
+  await expect(page.locator(".store")).not.toHaveClass(/retailStore/);
 });
 test("a delayed multi-variant product uses the selected option's stock ceiling", async ({page})=>{
   await page.route(/https:\/\//,route=>route.abort());
@@ -23,7 +48,7 @@ test("a delayed multi-variant product uses the selected option's stock ceiling",
   await expect(page.getByRole("button",{name:"Increase quantity"})).toBeDisabled();
   await variant.selectOption("QA-L");
   await page.getByRole("button",{name:"Increase quantity"}).click();
-  await expect(page.getByRole("button",{name:"Add to bag",exact:true})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"Add to cart",exact:true})).toBeEnabled();
 });
 test("browse the catalog and open a product", async ({ page }) => {
   await page.route(/https:\/\//, (route) => route.abort());
@@ -32,11 +57,11 @@ test("browse the catalog and open a product", async ({ page }) => {
     page.getByRole("heading", { name: "All products" }),
   ).toBeVisible();
   await page.locator(".cardName").filter({ hasText: "QA headphones" }).click();
-  const panel = page.getByRole("dialog");
+  const panel = page.getByRole("dialog", { name: "product", exact: true });
   await expect(
     panel.getByRole("heading", { name: "QA headphones" }),
   ).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Add to bag" })).toBeEnabled();
+  await expect(panel.getByRole("button", { name: "Add to cart" })).toBeEnabled();
   await expect(
     page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).resolves.toBe(true);
@@ -85,7 +110,7 @@ test("catalog recovers after a failed request and an empty search", async ({
   await expect(page.locator(".cardName").first()).toBeVisible();
 });
 
-test("saved products persist and the product dialog restores focus", async ({
+test("saved products persist and preview closes back to the catalogue", async ({
   page,
 }) => {
   await page.route(/https:\/\//, (route) => route.abort());
@@ -102,8 +127,8 @@ test("saved products persist and the product dialog restores focus", async ({
     .filter({ hasText: "QA headphones" });
   await product.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(product).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "product", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close panel" }).click();
+  await expect(page.getByRole("dialog", { name: "product", exact: true })).toHaveCount(0);
+  await expect(product).toBeVisible();
 });

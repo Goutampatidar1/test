@@ -1,4 +1,4 @@
-import { pageMeta, type SeoProduct } from "./metadata";
+import { isPrivatePage, pageMeta, type SeoProduct } from "./metadata";
 export function applyMetadata(p?: SeoProduct | null) {
   const meta = pageMeta(location.origin, location.pathname, p);
   document.title = meta.title;
@@ -18,6 +18,7 @@ export function applyMetadata(p?: SeoProduct | null) {
     import.meta.env.DEV ||
     location.hostname !== "ohoebazar.com" ||
     location.search ||
+    isPrivatePage(location.pathname) ||
     meta.title.startsWith("Page unavailable")
   )
     set("name", "robots", "noindex, follow");

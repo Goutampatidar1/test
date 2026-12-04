@@ -5,9 +5,9 @@ test.beforeEach(async ({ page }) => {
   await page.route(/https:\/\//, (route) => route.abort());
 });
 
-test("@e2e /cart opens the bag", async ({ page }) => {
+test("@e2e /cart prompts guests to sign in", async ({ page }) => {
   await page.goto("/cart");
-  await expect(page.getByRole("heading", { name: /Your bag/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send code", exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/cart\?panel=bag$/);
 });
 
@@ -47,7 +47,7 @@ test("@e2e product reviews show the average and a 5-to-1 star breakdown", async 
     }),
   );
   await page.goto("/shop?product=qa-headphones");
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: "product", exact: true });
   await dialog.getByText("Ratings and reviews").click();
   await expect(dialog.locator(".reviewsAverage")).toContainText("4.3");
   await expect(dialog.locator(".reviewsAverage")).toContainText("3 reviews");
@@ -90,16 +90,16 @@ test("@e2e a product with a .glb shows the 3D viewer; others do not load it", as
     }),
   );
   await page.goto("/shop?product=qa-headphones");
-  const viewer = page.getByRole("dialog").locator(".productModel");
+  const viewer = page.getByRole("dialog", { name: "product", exact: true }).locator(".productModel");
   await expect(viewer).toBeVisible();
   await expect(viewer.locator("canvas")).toBeVisible();
   await expect(viewer.getByRole("img", { name: /3D model of QA headphones/ })).toBeVisible();
-  await expect(page.getByRole("dialog").locator(".ohoGallery")).toBeVisible(); // photos stay available
+  await expect(page.getByRole("dialog", { name: "product", exact: true }).locator(".ohoGallery")).toBeVisible(); // photos stay available
   expect(errors).toEqual([]);
 
   await page.unroute(/\/api\/public\/product-detail\//);
   await page.goto("/shop?product=qa-headphones");
-  await expect(page.getByRole("dialog").getByRole("heading", { name: "QA headphones" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "product", exact: true }).getByRole("heading", { name: "QA headphones" })).toBeVisible();
   await expect(page.locator(".productModel")).toHaveCount(0);
 });
 
@@ -112,8 +112,8 @@ test("@e2e a missing .glb hides the 3D view and keeps the product dialog working
     }),
   );
   await page.goto("/shop?product=qa-headphones");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("button", { name: "Add to bag" })).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: "product", exact: true });
+  await expect(dialog.getByRole("button", { name: "Add to cart" })).toBeVisible();
   await expect(page.locator(".productModel canvas")).toHaveCount(0);
   await expect(dialog.locator(".ohoGallery")).toBeVisible();
 });

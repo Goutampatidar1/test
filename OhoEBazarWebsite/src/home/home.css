@@ -1,3 +1,19 @@
+.heroScrollIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(245 241 234 / .35);
+  border-radius: 50%;
+}
+.heroScrollIcon svg { width: 18px; height: 18px; transition: transform 200ms ease; }
+.heroScrollLink:hover .heroScrollIcon svg { transform: translateY(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .heroScrollIcon svg { transition: none; }
+  .heroScrollLink:hover .heroScrollIcon svg { transform: none; }
+}
 .homeMarquee {
   padding: var(--space-24) 0;
   border-block: 1px solid var(--line);
@@ -37,27 +53,20 @@
 .homeAfterDark #value {
   background-color: var(--bg);
 }
+.homeAfterDark #discover > .ctaRibbonEdge {
+  top: 0;
+  bottom: auto;
+}
 /* Cream pill buttons keep dark text on their light face. */
 .homeAfterDark .bg-ivory:not(#value) {
   --color-charcoal: var(--on-accent);
   --color-ink: var(--on-accent);
 }
 
-/* Header: overlays the hero (negative margin keeps it sticky in flow), solid with blur once scrolled,
-   slides away while scrolling down and returns on scroll up or when anything in it has focus. */
+/* Keep the header in document flow so both navigation rows clear the hero. */
 .store .bar {
-  margin-bottom: calc(-1 * clamp(62px, 5.5vw, 76px));
-  transition:
-    transform var(--dur-400) var(--ease-out-expo),
-    background-color var(--dur-400) var(--ease-out-expo),
-    backdrop-filter var(--dur-400) var(--ease-out-expo);
-}
-.store .bar[data-top="false"] {
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-}
-.store .bar[data-top="true"] {
-  background: transparent;
+  margin-bottom: 0;
+  transition: transform 240ms var(--ease-out-expo);
 }
 .store .bar[data-hidden="true"]:not(:focus-within) {
   transform: translateY(-100%);
@@ -118,7 +127,7 @@
 .homeAfterDark .text-smoke\/45 {
   color: var(--text-muted);
 }
-.homeAfterDark .bg-charcoal {
+.homeAfterDark [data-nav="light"] .bg-charcoal {
   --color-ivory: var(--on-accent);
 }
 
@@ -138,20 +147,6 @@
   display: inline-grid;
   place-items: center;
 }
-
-/* Product reviews */
-.reviews { display: grid; gap: var(--space-12); padding-block: var(--space-12); }
-.reviewsAverage { margin: 0; color: var(--text-muted); }
-.reviewsAverage strong { font: 600 var(--text-32) / 1 var(--font-display); color: var(--text); }
-.reviewsBars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
-.reviewsBars li { display: grid; grid-template-columns: 40px 1fr 32px; align-items: center; gap: var(--space-8); font-size: var(--text-14); color: var(--text-muted); }
-.reviewsBar { height: var(--space-8); border-radius: var(--radius-pill); background: var(--bg-elev-2); overflow: hidden; }
-.reviewsBar span { display: block; height: 100%; background: var(--marigold); transform-origin: 0 50%; }
-.reviewsList { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-12); }
-.reviewsList li { border-top: 1px solid var(--line); padding-top: var(--space-12); }
-.reviewsList b { color: var(--marigold); letter-spacing: 0.1em; }
-.reviewsList p { margin: var(--space-4) 0; }
-.reviewsList small, .reviewsNote { color: var(--text-muted); font-size: var(--text-14); }
 
 /* Product dialog: anchored near the top so content arriving late grows it downward instead of re-centring it
    (re-centring moved the whole dialog and counted as layout shift on product deep links). */

@@ -47,7 +47,7 @@ export function FinalCta() {
 
   return (
     <section id="discover" data-nav="dark" aria-labelledby="cta-title" className="relative z-10 bg-night text-ivory">
-      <RibbonEdge tone="night" flip />
+      <RibbonEdge tone="night" flip className="ctaRibbonEdge" />
       <div ref={ref} className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute left-1/2 top-[55%] aspect-square w-[64vw] max-w-[1000px] -translate-x-1/2 -translate-y-1/2">

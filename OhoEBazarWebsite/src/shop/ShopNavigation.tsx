@@ -14,6 +14,9 @@ import "./navigation.css";
 
 type Props = {
   categories: Option[];
+  catalogArea: string;
+  signedIn: boolean;
+  catalogHref: string;
   quantity: number;
   savedCount: number;
   savedActive: boolean;
@@ -25,24 +28,29 @@ type Props = {
   onBag: () => void;
 };
 export default function ShopNavigation(p: Props) {
-  // Transparent over the hero (first 80px), hidden while scrolling down, shown again on scroll up.
+  // Hide on downward travel and reveal on upward travel, with one measurement per frame.
   const [chrome, setChrome] = useState({ top: true, hidden: false });
   useEffect(() => {
     let last = scrollY;
     let raf = 0;
     const onScroll = () => {
-      cancelAnimationFrame(raf);
+      if (raf) return;
       raf = requestAnimationFrame(() => {
+        raf = 0;
         const y = scrollY;
         const down = y > last + 4;
         const up = y < last - 4;
         if (down || up || y < 80) last = y;
         setChrome((c) => {
-          const next = { top: y < 80, hidden: y < 240 ? false : down ? true : up ? false : c.hidden };
+          const next = {
+            top: y < 80,
+            hidden: y < 240 ? false : down ? true : up ? false : c.hidden,
+          };
           return next.top === c.top && next.hidden === c.hidden ? c : next;
         });
       });
     };
+    onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     return () => {
       removeEventListener("scroll", onScroll);
@@ -90,7 +98,10 @@ export default function ShopNavigation(p: Props) {
     const timer = window.setTimeout(async () => {
       try {
         const r = await request<Product>(
-          "/public/products?limit=6&search=" + encodeURIComponent(q),
+          "/public/products?limit=6&search=" +
+            encodeURIComponent(q) +
+            "&" +
+            p.catalogArea,
           "",
           undefined,
           ac.signal,
@@ -108,7 +119,7 @@ export default function ShopNavigation(p: Props) {
       clearTimeout(timer);
       ac.abort();
     };
-  }, [term, mode]);
+  }, [term, mode, p.catalogArea]);
   function remember(q: string) {
     if (!q) return;
     const list = [q, ...recent.filter((item) => item !== q)].slice(0, 5);
@@ -129,22 +140,49 @@ export default function ShopNavigation(p: Props) {
   );
   return (
     <>
-      <a className="shopSkip" href="#catalog">
+      <a className="shopSkip" href="#shopping-main">
         Skip to products
       </a>
       <header className="bar" data-top={chrome.top} data-hidden={chrome.hidden}>
         <a className="brand" href="/" aria-label="OHO E-Bazar home">
           <img src="/oho-logo.png" alt="OHO E-Bazar" width="80" height="42" />
         </a>
+        <form
+          className="navDesktopSearch"
+          role="search"
+          aria-label="Search the catalogue"
+          onSubmit={(event) => {
+            event.preventDefault();
+            browse("", term);
+          }}
+        >
+          <Search size={19} aria-hidden="true" />
+          <input
+            aria-label="Search entire catalogue"
+            placeholder="What are you looking for?"
+            value={term}
+            onChange={(event) => setTerm(event.target.value)}
+            maxLength={150}
+            autoComplete="off"
+          />
+          <button type="submit" aria-label="Search products in catalogue">
+            <ArrowRight size={19} aria-hidden="true" />
+          </button>
+        </form>
         <nav aria-label="Shopping navigation">
-          <a href="#catalog" onClick={() => browse()}>
+          <a
+            href={p.catalogHref}
+            onClick={p.catalogHref === "#catalog" ? () => browse() : undefined}
+          >
             Shop
           </a>
           <button onClick={() => setMode("menu")}>
             Categories <ChevronDown size={13} />
           </button>
           <button onClick={p.onOrders}>My orders</button>
-          <a href="/#story">Our story</a>
+          <a href="/story">Our story</a>
+          <a href="/all-india">All India</a>
+          <a href="/refer-and-earn">Refer &amp; Earn</a>
         </nav>
         <div className="barTools">
           <button
@@ -154,7 +192,11 @@ export default function ShopNavigation(p: Props) {
           >
             <Menu />
           </button>
-          <button aria-label="Search catalog" onClick={() => setMode("search")}>
+          <button
+            className="navSearchTrigger"
+            aria-label="Search catalog"
+            onClick={() => setMode("search")}
+          >
             <Search />
           </button>
           <button
@@ -164,14 +206,33 @@ export default function ShopNavigation(p: Props) {
           >
             <Heart fill={p.savedActive ? "currentColor" : "none"} />
           </button>
-          <button aria-label="Account" onClick={p.onAccount}>
-            <UserRound />
-          </button>
-          <button className="bagButton" onClick={p.onBag}>
-            <ShoppingBag size={17} aria-hidden="true" />
-            <span>Bag</span> <b>{p.quantity}</b>
-            <span className="sr-only">{p.quantity === 1 ? " item" : " items"}</span>
-          </button>
+          {p.signedIn && (
+            <button aria-label="Account" onClick={p.onAccount}>
+              <UserRound />
+            </button>
+          )}
+          {p.signedIn ? (
+            <button
+              className="bagButton"
+              aria-label={`Cart, ${p.quantity} items`}
+              onClick={p.onBag}
+            >
+              <ShoppingBag size={17} aria-hidden="true" />
+              <span>Bag</span> <b>{p.quantity}</b>
+              <span className="sr-only">
+                {p.quantity === 1 ? " item" : " items"}
+              </span>
+            </button>
+          ) : (
+            <button
+              className="bagButton"
+              aria-label="Login"
+              onClick={p.onAccount}
+            >
+              <UserRound size={17} aria-hidden="true" />
+              <span>Login</span>
+            </button>
+          )}
         </div>
       </header>
       <nav className="shopDock" aria-label="Mobile shopping shortcuts">
@@ -187,14 +248,15 @@ export default function ShopNavigation(p: Props) {
           <Heart />
           Saved
         </button>
-        <button onClick={p.onOrders}>
+        <button onClick={p.signedIn ? p.onOrders : p.onAccount}>
           <UserRound />
-          Orders
+          {p.signedIn ? "Orders" : "Login"}
         </button>
       </nav>
       {mode && (
         <dialog
           className="shopNavDialog"
+          data-mode={mode}
           ref={dialog}
           aria-labelledby="navDialogTitle"
           onCancel={() => setMode("")}
@@ -337,7 +399,9 @@ export default function ShopNavigation(p: Props) {
                 >
                   My orders
                 </button>
-                <a href="/#story">Our story · हमारी कहानी</a>
+                <a href="/story">Our story · हमारी कहानी</a>
+                <a href="/all-india">All India Products</a>
+                <a href="/refer-and-earn">Refer &amp; Earn</a>
               </div>
             </>
           )}

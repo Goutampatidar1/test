@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { gsap } from "@/lib/gsap";
 
-const IntroContext = createContext(false);
+const IntroContext = createContext(true);
 
 /** True once the opening curtain has lifted and the hero may start its own timeline. */
 export function useIntroDone() {

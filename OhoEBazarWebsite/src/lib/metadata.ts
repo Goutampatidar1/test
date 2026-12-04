@@ -9,23 +9,78 @@ export type SeoProduct = {
   inStock?: boolean;
   rating?: number | null;
   ratingCount?: number;
+  catalog?: "all-india";
+  isDemo?: boolean;
 };
+
+export function isPrivatePage(path: string) {
+  return (
+    /^\/(?:cart|checkout|account|orders)(?:\/|$)/.test(path) ||
+    /^\/all-india\/(?:cart|checkout|orders)(?:\/|$)/.test(path) ||
+    /^\/(?:refer-and-earn|refer\/[^/]+)\/?$/.test(path)
+  );
+}
+
+export function seoProductPath(product: SeoProduct) {
+  return product.catalog === "all-india"
+    ? "/all-india/products/" + product._id
+    : productPath(product);
+}
+
+function plainText(value: string) {
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 export function pageMeta(origin: string, path: string, p?: SeoProduct | null) {
-  const story = /^\/story\/?$/.test(path);
-  const missing = !p && !story && !["/", "/shop", "/shop/"].includes(path);
+  const story = path === "/" || /^\/story\/?$/.test(path);
+  const allIndia =
+    /^\/all-india(?:\/(?:cart|checkout|orders(?:\/[a-f\d]{24})?|products\/[a-f\d]{24}))?$/i.test(
+      path,
+    );
+  const referrals = path === "/refer-and-earn" || /^\/refer\/[^/]+$/.test(path);
+  const missing =
+    !p &&
+    !story &&
+    !allIndia &&
+    !referrals &&
+    ![
+      "/",
+      "/shop",
+      "/shop/",
+      "/cart",
+      "/checkout",
+      "/account",
+      "/orders",
+      "/products",
+    ].includes(path) &&
+    !/^\/(category|shop)\/[^/]+$/.test(path);
   const title = p
     ? p.name + " | OHO E-Bazar"
     : story
-      ? "Our story | OHO E-Bazar"
-      : missing
-        ? "Page unavailable | OHO E-Bazar"
-        : "OHO E-Bazar | Shop the bazaar";
+      ? path === "/"
+        ? "OHO E-Bazar | Your local bazaar"
+        : "Our story | OHO E-Bazar"
+      : allIndia
+        ? "All India Products | OHO E-Bazar"
+        : referrals
+          ? "Refer & Earn | OHO E-Bazar"
+          : missing
+            ? "Page unavailable | OHO E-Bazar"
+            : "OHO E-Bazar | Shop the bazaar";
   const description = p
-    ? (p.shortDescription || p.description || p.name).slice(0, 220)
-    : story
-      ? "Meet the people and local shops behind OHO E-Bazar."
-      : "Explore products from local shops, compare prices and shop with OHO E-Bazar.";
-  const url = origin + (p ? productPath(p) : story ? "/story" : "/");
+    ? plainText(p.shortDescription || p.description || p.name).slice(0, 220)
+    : allIndia
+      ? "Explore the All India product collection on OHO E-Bazar from any city."
+      : referrals
+        ? "Share your OHO E-Bazar referral code and track invitations and wallet rewards."
+        : story
+          ? "Meet the people and local shops behind OHO E-Bazar."
+          : "Explore products from local shops, compare prices and shop with OHO E-Bazar.";
+  const url = origin + (p ? seoProductPath(p) : path);
   let image = origin + "/oho-logo.png";
   try {
     const u = new URL(p?.thumbnail || "/oho-logo.png", origin);
@@ -49,7 +104,7 @@ export function pageMeta(origin: string, path: string, p?: SeoProduct | null) {
       description,
       image,
       url,
-      ...(Number.isFinite(p.price) && p.price! >= 0
+      ...(!p.isDemo && Number.isFinite(p.price) && p.price! >= 0
         ? {
             offers: {
               "@type": "Offer",
@@ -83,7 +138,12 @@ export function pageMeta(origin: string, path: string, p?: SeoProduct | null) {
     nodes.push({
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Shop", item: origin + "/" },
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Shop",
+          item: origin + (p.catalog === "all-india" ? "/all-india" : "/shop"),
+        },
         { "@type": "ListItem", position: 2, name: p.name, item: url },
       ],
     });

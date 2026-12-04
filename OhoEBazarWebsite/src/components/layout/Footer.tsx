@@ -79,6 +79,11 @@ export function Footer({ config, ecomCategories }: FooterProps) {
             </FooterColumn>
           )}
 
+          <FooterColumn title="Your OHO account">
+            <li><a href="/refer-and-earn" className={linkClass}>Refer &amp; Earn</a></li>
+            <li><a href="/account" className={linkClass}>My account</a></li>
+          </FooterColumn>
+
           {(config?.app_email || config?.app_mobile || config?.address) && (
             <FooterColumn title={t.footer.contact}>
               {config.app_email && (

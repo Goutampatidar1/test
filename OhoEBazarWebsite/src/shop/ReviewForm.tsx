@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import { request } from "./api";
+
+type SavedReview = { rating: number; review?: string };
+
+export default function ReviewForm({
+  productId,
+  token,
+  onSaved,
+}: {
+  productId: string;
+  token: string;
+  onSaved: () => void;
+}) {
+  const [saved, setSaved] = useState<SavedReview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [version, retry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    request<SavedReview>(
+      "/user/product-review/" + productId,
+      token,
+      undefined,
+      controller.signal,
+    )
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          setSaved(response.data[0] ?? null);
+          setMessage("");
+          setLoading(false);
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setMessage(error.message);
+      });
+    return () => controller.abort();
+  }, [productId, token, version]);
+
+  if (loading)
+    return (
+      <p role="status">
+        {message || "Loading your review…"}{" "}
+        {message && (
+          <button
+            className="textBtn"
+            onClick={() => retry((value) => value + 1)}
+          >
+            Retry
+          </button>
+        )}
+      </p>
+    );
+  return (
+    <details className="reviewEditor">
+      <summary>{saved ? "Edit your review" : "Write a review"}</summary>
+      <form
+        className="formGrid"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          if (busy) return;
+          const fields = new FormData(event.currentTarget);
+          const review = {
+            rating: Number(fields.get("rating")),
+            review: String(fields.get("review") || "").trim(),
+          };
+          setBusy(true);
+          setMessage("");
+          try {
+            await request("/user/product-review/" + productId, token, review);
+            setSaved(review);
+            setMessage("Your review has been saved.");
+            onSaved();
+          } catch (error) {
+            setMessage((error as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <label>
+          Your rating
+          <select
+            name="rating"
+            required
+            defaultValue={saved?.rating ?? ""}
+            disabled={busy}
+          >
+            <option value="" disabled>
+              Choose a rating
+            </option>
+            {[5, 4, 3, 2, 1].map((rating) => (
+              <option key={rating} value={rating}>
+                {rating} out of 5
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Your review
+          <textarea
+            name="review"
+            rows={4}
+            maxLength={1000}
+            defaultValue={saved?.review || ""}
+            disabled={busy}
+          />
+        </label>
+        <button className="primary" disabled={busy}>
+          {busy ? "Saving…" : "Save review"}
+        </button>
+        {message && <p role="status">{message}</p>}
+      </form>
+    </details>
+  );
+}

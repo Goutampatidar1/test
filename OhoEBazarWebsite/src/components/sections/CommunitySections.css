@@ -1,0 +1,628 @@
+﻿.ohoCommunity {
+  --community-orange: #ff8b21;
+  --community-paper: #f5eee3;
+  --community-ink: #241d16;
+  position: relative;
+  z-index: 10;
+  font-family: var(--font-body);
+}
+.ohoCommunity *,
+.ohoCommunity *::before,
+.ohoCommunity *::after {
+  box-sizing: border-box;
+}
+.ohoCommunity a {
+  text-decoration: none;
+}
+.ohoCommunity a:focus-visible {
+  outline: 3px solid #b65b12;
+  outline-offset: 5px;
+}
+.ohoCommunityInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 88px);
+  align-items: center;
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 40px;
+}
+.ohoCommunityReferral {
+  padding: 50px 0;
+  background: var(--community-paper);
+  color: var(--community-ink);
+  border-top: 1px solid #dfd3c2;
+  overflow: hidden;
+}
+.ohoCommunityEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #8c4c1c;
+  margin-bottom: 18px;
+}
+.ohoCommunityCopy h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(38px, 4.2vw, 57px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  margin: 0 0 22px;
+}
+.ohoCommunityCopy h2 em {
+  color: #ae5311;
+  font-weight: 400;
+}
+.ohoCommunity:lang(hi) .ohoCommunityCopy h2 {
+  font-family: "Yatra One", "Mukta", serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.ohoCommunityCopy > p {
+  max-width: 460px;
+  color: #706252;
+  font-size: 16px;
+  line-height: 1.8;
+  margin: 0 0 26px;
+}
+.ohoCommunityActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 22px;
+}
+.ohoCommunityPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 48px;
+  padding: 13px 20px;
+  border: 1px solid #ff8b21;
+  border-radius: 30px;
+  background: #ff8b21;
+  color: #261a0f;
+  font-weight: 700;
+  font-size: 14px;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.ohoCommunityPrimary:hover {
+  background: #ff9c3c;
+  box-shadow: 0 8px 24px #8f490e18;
+}
+.ohoCommunityNote {
+  max-width: 180px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #76664f;
+}
+.ohoInvitationArt {
+  position: relative;
+  height: 370px;
+  width: 100%;
+  isolation: isolate;
+}
+.ohoInvitationOrbit {
+  position: absolute;
+  width: 330px;
+  height: 330px;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #d5b58c70;
+  border-radius: 50%;
+  background: radial-gradient(circle, #eed6b748, transparent 68%);
+}
+.ohoInvitationOrbit::after {
+  content: "";
+  position: absolute;
+  inset: 25px;
+  border: 1px dashed #d6b58760;
+  border-radius: 50%;
+}
+.ohoInvitationCards {
+  position: relative;
+  height: 100%;
+  width: min(100%, 480px);
+  margin: auto;
+}
+.ohoInviteMain {
+  position: absolute;
+  z-index: 2;
+  top: 36px;
+  left: 50%;
+  width: 280px;
+  transform: translateX(-50%) rotate(-5deg);
+  padding: 22px;
+  border: 1px solid #e5b378;
+  border-radius: 18px;
+  background: linear-gradient(140deg, #f9d49c, #efb56c);
+  box-shadow: 0 18px 38px #8f652422;
+  color: #4a2e15;
+  transition: transform 0.35s ease;
+}
+.ohoInvitationArt:hover .ohoInviteMain {
+  transform: translateX(-50%) rotate(-2deg);
+}
+.ohoInviteMainTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.ohoInviteMainTop > img {
+  object-fit: contain;
+  background: #fff6e5;
+  border-radius: 7px;
+  padding: 4px;
+}
+.ohoInviteIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d5a163;
+  border-radius: 12px;
+  color: #76441b;
+}
+.ohoInviteMain > span {
+  display: block;
+  font-size: 11px;
+}
+.ohoInviteMain > strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 10px 0 18px;
+}
+.ohoInviteLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #d6a96c;
+  background: #fff2da8c;
+  padding: 9px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+.ohoInviteLink > span {
+  flex: 1;
+}
+.ohoInviteFriend,
+.ohoInviteWallet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  z-index: 3;
+  border: 1px solid #e0d5c5;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fffcf6;
+  box-shadow: 0 12px 30px #654b2b0c;
+}
+.ohoInviteFriend {
+  top: 235px;
+  left: 0;
+  transform: rotate(-3deg);
+}
+.ohoInviteWallet {
+  top: 280px;
+  right: 0;
+  transform: rotate(4deg);
+}
+.ohoInviteFriend strong,
+.ohoInviteWallet strong {
+  font-size: 12px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 4px;
+  color: #4a3b2a;
+}
+.ohoInviteFriend span:not(.ohoInviteAvatar),
+.ohoInviteWallet span:not(.ohoInviteWalletIcon) {
+  font-size: 10px;
+  color: #76654e;
+  display: block;
+}
+.ohoInviteAvatar,
+.ohoInviteWalletIcon {
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f5e7d1;
+  color: #8c5c28;
+}
+.ohoInviteWalletIcon {
+  border-radius: 10px;
+  background: #eaf0df;
+  color: #546c39;
+}
+.ohoInviteFriend > svg {
+  color: #607445;
+  margin-left: 8px;
+}
+.ohoInviteConnection {
+  position: absolute;
+  z-index: 0;
+  width: 100px;
+  height: 65px;
+  top: 209px;
+  border: 1px dashed #bf9358;
+}
+.ohoInviteConnectionFriend {
+  left: 48px;
+  border-top: 0;
+  border-right: 0;
+  border-bottom-left-radius: 22px;
+}
+.ohoInviteConnectionWallet {
+  right: 45px;
+  height: 102px;
+  border-top: 0;
+  border-left: 0;
+  border-bottom-right-radius: 22px;
+}
+.ohoCommunityApp {
+  padding: 50px 0;
+  overflow: hidden;
+  background: #191511;
+  color: #f5eee3;
+  border-top: 1px solid #33281c;
+}
+.ohoCommunityApp .ohoCommunityEyebrow {
+  color: #edac6a;
+}
+.ohoCommunityApp .ohoCommunityCopy h2 em {
+  color: #ff9a3c;
+}
+.ohoCommunityApp .ohoCommunityCopy > p {
+  color: #baad9c;
+}
+.ohoCommunityApp a:focus-visible {
+  outline-color: #ffb56b;
+}
+.ohoAppArt {
+  height: 370px;
+  position: relative;
+  isolation: isolate;
+}
+.ohoAppHalo {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, #a95d1b3b, transparent 67%);
+  border: 1px solid #a36a2b26;
+  border-radius: 50%;
+}
+.ohoAppHalo::after {
+  content: "";
+  position: absolute;
+  inset: 32px;
+  border: 1px solid #a36a2b1c;
+  border-radius: 50%;
+}
+.ohoPhoneParallax {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.ohoAppPhone {
+  position: relative;
+  width: 205px;
+  height: 350px;
+  padding: 8px;
+  border: 1px solid #76624b;
+  border-radius: 30px;
+  background: linear-gradient(130deg, #5a4c3d, #161412 35%, #584733);
+  box-shadow:
+    18px 22px 55px #05030270,
+    inset 0 0 0 2px #9d856b38;
+  transform: rotate(-8deg);
+  transition: transform 0.4s ease;
+}
+.ohoAppArt:hover .ohoAppPhone {
+  transform: rotate(-4deg);
+}
+.ohoPhoneCamera {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 10px;
+  border-radius: 20px;
+  background: #221e18;
+  z-index: 2;
+}
+.ohoPhoneScreen {
+  height: 100%;
+  padding: 27px 12px 12px;
+  border-radius: 22px;
+  background: #f5eee3;
+  color: #302418;
+  overflow: hidden;
+}
+.ohoPhoneBrand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.ohoPhoneBrand img {
+  object-fit: contain;
+}
+.ohoPhoneGreeting {
+  display: block;
+  font-size: 8px;
+  color: #77644b;
+  margin-bottom: 6px;
+}
+.ohoPhoneTitle {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  white-space: pre-line;
+}
+.ohoPhoneProducts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 15px 0 11px;
+}
+.ohoPhoneProducts > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ecdfcc;
+  min-height: 107px;
+  border-radius: 9px;
+  padding: 8px 5px 6px;
+}
+.ohoPhoneProducts > div:nth-child(2) {
+  background: #e7d5bd;
+}
+.ohoPhoneProducts img {
+  width: 52px;
+  height: 80px;
+  object-fit: contain;
+  margin-bottom: 3px;
+}
+.ohoPhoneProducts span {
+  font-size: 8px;
+  color: #5e4c36;
+}
+.ohoPhoneBrowse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8px;
+  background: #ff932f;
+  padding: 8px;
+  border-radius: 6px;
+  color: #35210d;
+}
+.ohoPhoneTabs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+  color: #65503a;
+}
+.ohoPhoneTabs svg:first-child {
+  color: #9c4c0f;
+}
+.ohoAppPreviewLabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -24px;
+  text-align: center;
+  color: #ad9d89;
+  font-size: 10px;
+}
+.ohoPlayStoreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 11px 17px;
+  border: 1px solid #695540;
+  border-radius: 13px;
+  background: #f5eee3;
+  color: #271e16;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.ohoPlayStoreLink:hover {
+  background: #fff6e9;
+  box-shadow: 0 8px 24px #0003;
+}
+.ohoPlayStoreLink span {
+  display: grid;
+  gap: 4px;
+}
+.ohoPlayStoreLink small {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+.ohoPlayStoreLink strong {
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 600;
+}
+.ohoCommunityShopLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #dfc5a5;
+  font-size: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #b48f612f;
+}
+@media (min-width: 1024px) {
+  .ohoCommunityApp .ohoCommunityInner {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .ohoCommunityInner {
+    gap: 24px;
+    padding: 0 28px;
+  }
+  .ohoCommunityCopy h2 {
+    font-size: 42px;
+  }
+  .ohoInviteMain {
+    width: 250px;
+  }
+  .ohoInviteFriend {
+    left: -6px;
+  }
+  .ohoInviteWallet {
+    right: -8px;
+  }
+  .ohoInviteFriend strong,
+  .ohoInviteWallet strong {
+    font-size: 11px;
+  }
+  .ohoInviteFriend,
+  .ohoInviteWallet {
+    padding: 11px;
+    gap: 8px;
+  }
+  .ohoCommunityNote {
+    max-width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .ohoCommunityReferral,
+  .ohoCommunityApp {
+    padding: 38px 0;
+  }
+  .ohoCommunityInner {
+    grid-template-columns: 1fr;
+    padding: 0 24px;
+    gap: 20px;
+  }
+  .ohoCommunityCopy h2 {
+    font-size: 42px;
+  }
+  .ohoCommunityCopy > p {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .ohoCommunityEyebrow {
+    font-size: 10px;
+    letter-spacing: 0.09em;
+  }
+  .ohoInvitationArt {
+    height: 345px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .ohoInviteMain {
+    top: 25px;
+    width: 255px;
+  }
+  .ohoInviteFriend {
+    top: 225px;
+    left: 0;
+  }
+  .ohoInviteWallet {
+    top: 280px;
+    right: 0;
+  }
+  .ohoInviteFriend strong,
+  .ohoInviteWallet strong {
+    font-size: 11px;
+  }
+  .ohoInviteWallet span:not(.ohoInviteWalletIcon),
+  .ohoInviteFriend span:not(.ohoInviteAvatar) {
+    font-size: 9px;
+  }
+  .ohoInviteWalletIcon,
+  .ohoInviteAvatar {
+    width: 32px;
+    height: 32px;
+  }
+  .ohoInvitationOrbit {
+    width: 290px;
+    height: 290px;
+  }
+  .ohoCommunityApp .ohoAppArt {
+    order: 2;
+    height: 375px;
+    margin-top: 8px;
+  }
+  .ohoAppPreviewLabel {
+    bottom: -20px;
+  }
+  .ohoCommunityActions {
+    gap: 14px 18px;
+  }
+  .ohoCommunityNote {
+    display: block;
+    width: 100%;
+  }
+  .ohoAppHalo {
+    width: 320px;
+    height: 320px;
+    top: 25px;
+  }
+  .ohoPlayStoreLink {
+    min-height: 58px;
+  }
+  .ohoCommunityApp .ohoCommunityCopy h2 {
+    font-size: 40px;
+  }
+}
+@media (max-width: 359px) {
+  .ohoCommunityInner {
+    padding: 0 18px;
+  }
+  .ohoCommunityCopy h2,
+  .ohoCommunityApp .ohoCommunityCopy h2 {
+    font-size: 36px;
+  }
+  .ohoInviteMain {
+    width: 235px;
+  }
+  .ohoInviteFriend,
+  .ohoInviteWallet {
+    padding: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ohoCommunity *,
+  .ohoCommunity *::before,
+  .ohoCommunity *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

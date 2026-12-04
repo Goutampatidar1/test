@@ -50,6 +50,8 @@ async function setup(page, mode) {
   });
   await page.goto("/?panel=bag");
   await page.getByRole("button", { name: /^Checkout/ }).click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(page.getByRole("main", { name: "Checkout" })).toBeVisible();
   await page.getByLabel("UPI, card or net banking").check();
   return calls;
 }

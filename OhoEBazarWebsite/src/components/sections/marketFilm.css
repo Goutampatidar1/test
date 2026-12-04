@@ -1,20 +1,65 @@
-.marketCinema{position:relative;z-index:10;isolation:isolate;min-height:36rem;height:100svh;overflow:hidden;background:#100d0b;color:#faf3e8}
-.marketCinema.compact{height:clamp(350px,48vh,580px);min-height:0}
-.marketCinema video,.marketCinema::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 50%}
-.marketCinema::after{content:"";background:linear-gradient(90deg,rgba(15,10,7,.75),rgba(15,10,7,.06) 80%),linear-gradient(0deg,rgba(15,10,7,.7),transparent 65%);pointer-events:none}
-.cinemaText,.cinemaControls{position:absolute;z-index:1}
-.cinemaText{bottom:12%;left:max(5vw,calc((100vw - 1344px)/2));max-width:67%}
-.cinemaText>span{font:600 .8rem var(--font-body);letter-spacing:.16em}
-.cinemaText h2{color:#faf3e8;font:500 clamp(3.1rem,7vw,8rem)/1.04 var(--font-display);letter-spacing:-.05em;margin:16px 0 24px}
-.cinemaText em{display:block;color:#ff9440;font-weight:450}
-.cinemaText a,.cinemaControls button{display:inline-flex;align-items:center;justify-content:center;border-radius:99px;cursor:pointer}
-.cinemaText a{font:650 1rem var(--font-body);gap:10px;background:#fc7512;padding:14px 22px;color:#1b1008;text-decoration:none}
-.cinemaControls{bottom:6%;right:5%;display:flex;gap:10px}
-.cinemaControls button{background:#150e0dbb;border:1px solid #ffffff80;color:white;width:46px;height:46px}
-.cinemaControls svg{width:18px}
-.marketCinema:fullscreen,.marketCinema.expanded{width:100%;height:100dvh;max-height:none;background:black}
-.marketCinema.expanded{position:fixed;inset:0;z-index:1000}
-.marketCinema:fullscreen video,.marketCinema.expanded video{object-fit:contain;object-position:center}
-.marketCinema:fullscreen::after,.marketCinema:fullscreen .cinemaText,.marketCinema.expanded::after,.marketCinema.expanded .cinemaText{display:none}
-@media(max-width:640px){.marketCinema{height:80svh;min-height:29rem}.marketCinema.compact{height:55svh;min-height:22rem}.cinemaText{bottom:17%;max-width:90%}.cinemaText h2{font-size:3.4rem}.marketCinema video{object-position:64% center}}
-
+﻿.marketCinema {
+  position: relative;
+  z-index: 10;
+  background: #181310;
+  color: #faf3e8;
+  border-block: 1px solid #ead5bc26;
+  scroll-margin-top: 5rem;
+}
+.cinemaLayout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.65fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+}
+.cinemaText h2 {
+  margin: 0 0 1.5rem;
+  color: #faf3e8;
+  font: 500 clamp(2.5rem, 4.5vw, 5rem)/1.12 var(--font-display);
+}
+.cinemaText em {
+  display: block;
+  color: #ffab63;
+  font-style: normal;
+}
+.cinemaText a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .65rem 1.05rem;
+  border: 1px solid #ffa25480;
+  border-radius: 999px;
+  color: #fff1de;
+  font-weight: 650;
+  text-decoration: none;
+}
+.cinemaText a:hover {
+  background: #ffa254;
+  color: #20130b;
+}
+.cinemaText a:focus-visible { outline-offset: 4px; }
+.cinemaPlayer {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #ead5bc35;
+  border-radius: clamp(.75rem, 2vw, 1.5rem);
+  background: #0e0b09;
+}
+.cinemaPlayer video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #0e0b09;
+}
+.cinemaError {
+  margin: 0;
+  padding: .75rem 1rem;
+}
+@media (max-width: 700px) {
+  .cinemaLayout { grid-template-columns: minmax(0, 1fr); }
+}

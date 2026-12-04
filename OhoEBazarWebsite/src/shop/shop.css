@@ -1524,3 +1524,10 @@ html.lenis { scroll-behavior: auto; }
 @keyframes ohoUnveil { from { clip-path: inset(24% 0 0 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
 
 }
+
+.store .sampleShelf { max-width: 1640px; margin: 0 auto; padding: clamp(28px,5vw,72px) clamp(20px,5vw,80px); }
+.sampleShelf h2 { margin: 0; font: 500 clamp(1.8rem,3vw,3rem)/1.1 Georgia,serif; }
+.sampleShelf p { margin: .7rem 0 1.5rem; color: #5c534a; }
+.sampleGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,40%),1fr)); gap: clamp(12px,2vw,28px); }
+.sampleGrid a { display: grid; gap: .7rem; align-content: start; }
+.sampleGrid img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #f2eadf; border-radius: 12px; padding: 10%; }

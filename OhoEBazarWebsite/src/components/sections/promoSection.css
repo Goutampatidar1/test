@@ -1,0 +1,58 @@
+﻿.promoSection {
+  position: relative;
+  z-index: 10;
+  background: #191410;
+  color: #f5eee3;
+  border-block: 1px solid #ead5bc26;
+  scroll-margin-top: 5rem;
+}
+.promoLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  padding-block: clamp(2.5rem, 6vw, 5.5rem);
+}
+.promoCopy h2 {
+  margin: 0;
+  font: 500 clamp(2.15rem, 3.65vw, 4.25rem)/1.18 var(--font-display);
+}
+.promoCopy h2 .text-oho { color: #ffab63; }
+.promoCopy > p {
+  max-width: 36ch;
+  margin: 1rem 0 1.4rem;
+  color: #e0d1c2;
+  line-height: 1.65;
+}
+.promoShopLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border: 1px solid #ffa2549e;
+  border-radius: 999px;
+  color: #fff1de;
+  text-decoration: none;
+}
+.promoShopLink:hover { background: #ffa254; color: #20130b; }
+.promoFigure { margin: 0; min-width: 0; }
+.promoImage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: clamp(.75rem, 3vw, 2rem);
+  border: 1px solid #ead5bc32;
+  border-radius: clamp(.75rem, 2vw, 1.5rem);
+  background: radial-gradient(ellipse at center, #6a3d225e, transparent 73%), #231912;
+}
+.promoImage img { width: 100%; height: 100%; object-fit: contain; }
+.promoFigure figcaption { margin-top: .5rem; color: #d5c5b4; text-align: right; font-size: .75rem; }
+.promoDeals { margin-top: 1.5rem; }
+.promoDeals ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.promoDeals li { display: flex; align-items: center; gap: .65rem; padding: .55rem 0; border-top: 1px solid #ead5bc32; }
+.promoDeals img { width: 2rem; height: 2rem; object-fit: contain; }
+.promoDeals a { text-decoration: underline; }
+@media (max-width: 760px) {
+  .promoLayout { grid-template-columns: minmax(0, 1fr); }
+}

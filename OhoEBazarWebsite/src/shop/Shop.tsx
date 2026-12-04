@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowUpRight,
+  ArrowLeft,
   Check,
   ChevronRight,
   Heart,
@@ -14,44 +15,59 @@ import {
   Minus,
   Package,
   Plus,
+  Pause,
+  Play,
   Search,
   ShoppingBag,
+  UserRound,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
-import Checkout from "./Checkout";
+import Checkout, { readPendingPayment } from "./Checkout";
 import ShopNavigation from "./ShopNavigation";
+import { CommerceIntro } from "./CommerceIntro";
+import { FooterSupport } from "./FooterSupport";
 import AccountProfile from "./AccountProfile";
+import ShoppingArea, { hasDeliveryArea, type DeliveryArea } from "./ShoppingArea";
 import { useWishlist } from "./useWishlist";
-import { productPath, productIdFromPath } from "../lib/store-routes";
+import { productPath, productIdFromPath, productSharePath } from "../lib/store-routes";
 import "./commerce.css";
 import Hero from "./Hero";
 import ProductStudio from "./ProductStudio";
 import SignIn from "./SignIn";
 import Tracking from "./Tracking";
 import ProductReviews from "./ProductReviews";
+import AllIndiaSection from "../all-india/AllIndiaSection";
 import {
   currency,
   photo,
   request,
+  studio,
   type Line,
   type Option,
   type Product,
   type Totals,
 } from "./api";
 import "./shop.css";
+import "./retail.css";
 
 type Panel =
   | ""
   | "product"
   | "bag"
   | "account"
+  | "area"
   | "checkout"
   | "receipt"
   | "film"
   | "history"
   | "tracking";
+const panelRoutes = { bag: "/cart", checkout: "/checkout", history: "/orders" } as const;
+const pageLabels: Partial<Record<Panel, string>> = {
+  product: "Product details", bag: "Cart", checkout: "Checkout",
+  history: "Orders", receipt: "Order confirmation",
+};
 type HistoryRow = {
   orderId: string;
   orderNumber: string;
@@ -75,7 +91,7 @@ const featuredIds = [
 function featuredSelection(products: Product[]) {
   const available = products.filter(p => p.inStock !== false && (p.thumbnail || p.image));
   const picks = featuredIds.flatMap(id => available.filter(p => p._id === id));
-  return picks.length ? picks : available.slice(0, 6);
+  return [...picks, ...available.filter(p => !picks.some(pick => pick._id === p._id))].slice(0, 6);
 }
 function departmentIcon(name: string) {
   const groups = [
@@ -143,6 +159,19 @@ function ProductImage({ src, name }: { src?: string; name: string }) {
     </button>
   );
 }
+function RetailPage({ title, children, onClose }: {
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
+}) {
+  return (
+    <main id="shopping-main" className="retailPage" tabIndex={-1} aria-label={title}>
+      <button className="retailBack textBtn" onClick={onClose}><ArrowLeft size={16} aria-hidden="true" /> Continue shopping</button>
+      {children}
+    </main>
+  );
+}
+
 function Modal({
   title,
   children,
@@ -163,14 +192,14 @@ function Modal({
     return () => {
       el.close();
       document.body.style.overflow = "";
-      prev?.focus();
+      prev?.focus({ preventScroll: true });
     };
   }, []);
   return (
     <dialog
       ref={ref}
       aria-label={title}
-      className={wide ? "sheet large" : "sheet"}
+      className={(wide ? "sheet large" : "sheet") + (title === "product" ? " productPreview" : "")}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -269,6 +298,7 @@ const ProductModel = lazy(() => import("./ProductModel"));
 const entry = new URLSearchParams(window.location.search);
 const initialProductId =
   productIdFromPath(location.pathname) || entry.get("product");
+const initialSample = studio.find(item => item._id === initialProductId);
 const snapshot = document.querySelector("#initial-catalog")?.textContent;
 const firstProducts: Product[] = snapshot ? JSON.parse(snapshot) : [];
 
@@ -279,10 +309,35 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   );
   // ?panel= opens a panel on arrival (/cart, /checkout, /account, /orders map here); signed-out visitors sign in first.
   const entryPanel = (["bag", "checkout", "account", "history"] as const).find((p) => p === entry.get("panel"));
+  const [deliveryArea, setDeliveryArea] = useState<DeliveryArea | null>(null);
+  const [showCartLogin, setShowCartLogin] = useState(false);
+  const area = token && hasDeliveryArea(deliveryArea) ? deliveryArea : null;
+  const areaParams = new URLSearchParams();
+  if (area) {
+    areaParams.set("catalogScope", "local");
+    if (area.cityId) areaParams.set("cityId", area.cityId);
+    else if (area.city) areaParams.set("city", area.city);
+    if (area.subDistrictId) areaParams.set("subDistrictId", area.subDistrictId);
+    else if (area.subDistrict) areaParams.set("subDistrict", area.subDistrict);
+  }
+  const catalogArea = areaParams.toString();
+  useEffect(() => {
+    if (!token) return;
+    const ac = new AbortController();
+    request<{ user: DeliveryArea }>("/user/auth/me", token, undefined, ac.signal)
+      .then(r => {
+        if (!ac.signal.aborted) {
+          setDeliveryArea(r.data[0]?.user ?? null);
+          if (hasDeliveryArea(r.data[0]?.user)) setPage(1);
+        }
+      })
+      .catch(() => {});
+    return () => ac.abort();
+  }, [token]);
   const [panel, setPanel] = useState<Panel>(
       initialProductId
         ? "product"
-        : entryPanel && entryPanel !== "bag" && !sessionStorage.getItem("oho.shop.session")
+        : entryPanel && !sessionStorage.getItem("oho.shop.session")
           ? "account"
           : (entryPanel ?? ""),
     ),
@@ -301,10 +356,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   const [featured, setFeatured] = useState<Product[]>(
     () => featuredSelection(firstProducts),
   );
+  const [categoriesPaused, setCategoriesPaused] = useState(false);
   useEffect(() => {
     const ac = new AbortController();
     request<Product>(
-      "/public/products?limit=100&page=1",
+      "/public/products?limit=100&page=1&" + catalogArea,
       "",
       undefined,
       ac.signal,
@@ -315,7 +371,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
       })
       .catch(() => {});
     return () => ac.abort();
-  }, []);
+  }, [catalogArea]);
   const [query, setQuery] = useState(entry.get("search") || ""),
     [category, setCategoryId] = useState(entry.get("category") || ""),
     [sort, setSort] = useState(entry.get("sort") || ""),
@@ -340,6 +396,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   const [seller, setSeller] = useState(entry.get("vendor") || "");
   const [children, setChildren] = useState<Option[]>([]);
   const [totalProducts, setTotalProducts] = useState<number>();
+  const [showAllStudio, setShowAllStudio] = useState(false);
   function setCategory(id: string) {
     setCategoryId(id);
     setSubCategory("");
@@ -413,18 +470,19 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   const deliveryCheck = useRef<AbortController | null>(null);
   useEffect(() => () => deliveryCheck.current?.abort(), []);
   const catalogReturn = useRef(
-    initialProductId
-      ? "/shop"
+    initialProductId || entryPanel
+      ? "/shop#catalog"
       : location.pathname + location.search + location.hash,
   );
   const [product, setProduct] = useState<Product | null>(
-      initialProductId ? { _id: initialProductId, name: "" } : null,
+      initialSample ?? (initialProductId ? { _id: initialProductId, name: "" } : null),
     ),
     [sku, setSku] = useState(""),
     [imageIndex, setImageIndex] = useState(0),
     [units, setUnits] = useState(1),
-    [detailState, setDetailState] = useState(""),
+    [detailState, setDetailState] = useState(initialSample ? "preview" : ""),
     [detailRetry, setDetailRetry] = useState(0);
+  const [fullProductPage, setFullProductPage] = useState(!!initialProductId);
   const [lines, setLines] = useState<Line[]>([]),
     [totals, setTotals] = useState(empty),
     [cartReady, setCartReady] = useState(false),
@@ -433,7 +491,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     [receipt, setReceipt] = useState(""),
     [orders, setOrders] = useState<HistoryRow[] | null>(null),
     [afterSignIn, setAfterSignIn] = useState<"account" | "history" | "bag" | "product">(
-      entryPanel === "history" ? "history" : entryPanel === "checkout" ? "bag" : "account",
+      entryPanel === "history" ? "history" : entryPanel === "checkout" || entryPanel === "bag" ? "bag" : "account",
     ),
     [replace, setReplace] = useState(false);
   const checkoutInFlight = useRef(false);
@@ -449,6 +507,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   }, []);
   function open(p: Panel) {
     setError("");
+    setShowCartLogin(false);
     setReplace(false);
     if (
       p !== "product" &&
@@ -458,6 +517,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
       history.replaceState(null, "", catalogReturn.current);
     }
     if (p !== "bag") setBagNotice("");
+    const path = panelRoutes[p as keyof typeof panelRoutes];
+    if (path && location.pathname !== path) history.pushState(null, "", path);
+    if (!p && pageLabels[panel]) history.replaceState(null, "", catalogReturn.current);
     setPanel(p);
   }
   function close() {
@@ -509,6 +571,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
           maxPrice,
           minRating,
         });
+        for (const [key, value] of new URLSearchParams(catalogArea)) q.set(key, value);
         request<Product>(
           "/public/products?" + q,
           "",
@@ -548,11 +611,13 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     again,
     maxPrice,
     minRating,
+    catalogArea,
   ]);
   useEffect(() => {
     function expired() {
       sessionStorage.removeItem("oho.shop.session");
       setToken("");
+      setDeliveryArea(null);
       setLines([]);
       setTotals(empty);
       setAfterSignIn("account");
@@ -585,7 +650,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   }, [token, cartRetry]);
   const pid = product?._id;
   useEffect(() => {
-    if (!pid || pid.startsWith("studio-")) return;
+    if (!pid || studio.some(item => item._id === pid)) return;
     let active = true;
     setDetailState("loading");
     request<Product>("/public/product-detail/" + pid)
@@ -642,7 +707,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     )
       catalogReturn.current =
         location.pathname + location.search + location.hash;
-    history.replaceState(null, "", productPath(p));
+    setFullProductPage(false);
     setProduct(p);
     setDetailState(p._id.startsWith("studio-") ? "preview" : "loading");
     setDetailRetry((v) => v + 1);
@@ -693,9 +758,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     if (!product) return;
     purchaseNow.current = now;
     if (!token) {
-      openAccount("product");
+      if (now) openAccount("product");
+      else setShowCartLogin(true);
       return;
     }
+    if (!area) { open("area"); return; }
     void task(() => addSignedIn(token));
   }
   async function addSignedIn(session: string) {
@@ -714,7 +781,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
       (l) => l.productId === product._id && l.variantSku === sku,
     );
     const origin = document.querySelector<HTMLImageElement>(
-      "dialog .detailPic img",
+      ".retailPage .detailPic img",
     );
     const from = origin?.getBoundingClientRect();
     const thumbnail = origin?.currentSrc;
@@ -808,15 +875,39 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     setPage(1);
     browse();
   }
+  const pageLabel = panel === "product" && !fullProductPage ? undefined : pageLabels[panel];
+  useEffect(() => {
+    if (!pageLabel) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.querySelector<HTMLElement>(".retailPage")?.focus({ preventScroll: true });
+  }, [pageLabel, pid]);
+
+  useEffect(() => {
+    const restoreRoute = () => location.reload();
+    window.addEventListener("popstate", restoreRoute);
+    return () => window.removeEventListener("popstate", restoreRoute);
+  }, []);
+
+  const PanelFrame = pageLabel ? RetailPage : Modal;
   return (
     <MotionConfig reducedMotion="user">
-      <div className="store" id="storefront-top">
+      <div className={"store" + (intro && !pageLabel ? "" : " retailStore")} id="storefront-top">
         <ShopNavigation
           categories={cats}
           quantity={totalQty}
+          catalogArea={catalogArea}
+          signedIn={!!token}
+          catalogHref={pageLabel ? "/shop#catalog" : "#catalog"}
           savedCount={favorites.length}
           savedActive={onlySaved}
           onCatalog={(categoryId, search) => {
+            if (pageLabel) {
+              const filters = new URLSearchParams();
+              if (categoryId) filters.set("category", categoryId);
+              if (search) filters.set("search", search);
+              location.assign("/shop" + (filters.size ? "?" + filters : "") + "#catalog");
+              return;
+            }
             setCategory(categoryId);
             setSeller("");
             setQuery(search);
@@ -832,13 +923,15 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
           onOrders={() => openAccount("history")}
           onBag={() => open("bag")}
         />
-        <main>
+        {!pageLabel && <main id="shopping-main">
+          {!intro && <CommerceIntro onBrowse={browse} onSearch={(value) => { setQuery(value); setPage(1); browse(); }} />}
           {intro}
-          <Hero
+          {intro && <Hero
+            deferPhotos
             products={featured}
             onProduct={inspect}
             onStudio={() => open("film")}
-          />
+          />}
           {cats.length > 0 && (
             <section
               id="departments"
@@ -847,6 +940,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             >
               <div className="departmentHead">
                 <h2>Shop by category</h2>
+                <button className="departmentMotion" aria-label={categoriesPaused ? "Play category animation" : "Pause category animation"} aria-pressed={categoriesPaused} onClick={() => setCategoriesPaused(value => !value)}>
+                  {categoriesPaused ? <Play size={16} /> : <Pause size={16} />}
+                </button>
                 <a
                   href="#catalog"
                   onClick={() => {
@@ -860,7 +956,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                 </a>
               </div>
               <div
-                className="departmentRail"
+                className="departmentRail categoryMarquee"
+                data-paused={categoriesPaused}
                 onPointerMove={(e) => {
                   // Tilt (max 8deg) and a glow under the cursor; `rotate` composes with Motion's inline transform.
                   const tile = (e.target as HTMLElement).closest("button");
@@ -880,13 +977,12 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                   tile.style.removeProperty("--my");
                 }}
               >
-                {cats.map((c, i) => (
-                  <motion.button
+                <div className="departmentTrack">
+                {[0, 1].map(copy => <div className="departmentGroup" key={copy} aria-hidden={copy === 1 ? true : undefined}>
+                {cats.map((c) => (
+                  <button
                     key={c._id}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: Math.min(i, 3) * 0.04 }}
-                    viewport={{ once: true }}
+                    tabIndex={copy === 1 ? -1 : undefined}
                     onClick={() => {
                       setCategory(c._id);
                       setOnlySaved(false);
@@ -900,12 +996,21 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     </span>
                     <span>{c.name}</span>
                     <ArrowUpRight size={16} />
-                  </motion.button>
+                  </button>
                 ))}
+                </div>)}
+                </div>
               </div>
             </section>
           )}
+          <AllIndiaSection />
           <section className="catalog" id="catalog">
+            {token && (
+              <p className="catalogArea">
+                {area ? `Shopping in ${[area.subDistrict, area.city].filter(Boolean).join(", ") || "your delivery area"}` : "Choose a delivery area to see local products."}
+                {" "}<button className="textBtn" onClick={() => open("area")}>{area ? "Change area" : "Choose area"}</button>
+              </p>
+            )}
             <div className="catalogTitle">
               <div>
                 <h2>
@@ -1185,6 +1290,19 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
               </div>
             )}
           </section>
+          {!token && studio.length > 0 && <section id="studio-collection" className="sampleShelf" aria-labelledby="sample-heading">
+            <h2 id="sample-heading">Studio previews</h2>
+            <p>Browse {studio.length} sample products. Available for preview only.</p>
+            <div className="sampleGrid" id="studio-preview-products">
+              {(showAllStudio ? studio : studio.slice(0, 6)).map(item => (
+                <a key={item._id} href={productPath(item)} onClick={event => inspectLink(event, item)}>
+                  <Pic src={item.thumbnail} alt="" />
+                  <strong>{item.name}</strong>
+                </a>
+              ))}
+            </div>
+            {studio.length > 6 && <button className="textBtn" aria-expanded={showAllStudio} aria-controls="studio-preview-products" onClick={() => setShowAllStudio(value => !value)}>{showAllStudio ? "Show fewer previews" : "Explore all " + studio.length + " previews"} <ChevronRight size={16} aria-hidden="true" /></button>}
+          </section>}
           {featured.some((p) => p.vendor?._id) && (
             <section className="sellerShelf">
               <h2>Shop by seller</h2>
@@ -1227,41 +1345,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             </section>
           )}
           {outro}
-        </main>
-        <footer className="marketFooter">
-          <div className="footerIdentity">
-            <a href="/" aria-label="OHO E-Bazar homepage">
-              <img src="/oho-logo.png" width="160" height="76" loading="lazy" alt="OHO E-Bazar" />
-            </a>
-            <p>Discover products from local sellers and shop them in one place.</p>
-            <a className="footerStory" href="/#story">
-              Our story <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          </div>
-          <nav aria-labelledby="footer-shop">
-            <h2 id="footer-shop">Explore the shop</h2>
-            <a href="/shop#catalog">All products</a>
-            {cats.slice(0, 4).map((item) => (
-              <a key={item._id} href={`/shop?category=${encodeURIComponent(item._id)}#catalog`}>
-                {item.name}
-              </a>
-            ))}
-          </nav>
-          <nav aria-labelledby="footer-account">
-            <h2 id="footer-account">Your shopping</h2>
-            <button onClick={() => open("bag")}>Shopping bag</button>
-            <button onClick={() => openAccount("history")}>My orders</button>
-            <button onClick={() => openAccount("account")}>My account</button>
-          </nav>
-          <div className="footerBase">
-            <span>© OHO E-Bazar</span>
-            <a href="#storefront-top">Back to top ↑</a>
-          </div>
-        </footer>
+        </main>}
         {panel && (
-          <Modal
+          <PanelFrame
             key={panel}
-            title={panel}
+            title={pageLabel || panel}
             wide={panel === "product" || panel === "film"}
             onClose={close}
           >
@@ -1274,7 +1362,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             {panel === "product" && product && (
               <div className="detail">
                 <div>
-                  {product.model3d && (
+                  {fullProductPage && product.model3d && (
                     <Suspense fallback={<p className="reviewsNote">Loading 3D view…</p>}>
                       <ProductModel src={photo(product.model3d) || product.model3d} name={product.name} poster={images[0]} />
                     </Suspense>
@@ -1292,7 +1380,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       name={product.name}
                     />
                   </ProductStudio>
-                  <div className="thumbs">
+                  {fullProductPage && <div className="thumbs">
                     {images.length > 1 &&
                       images.map((img, i) => (
                         <button
@@ -1304,8 +1392,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                           <Pic src={img} alt="" />
                         </button>
                       ))}
-                  </div>
-                  {product.videos?.map((v) => (
+                  </div>}
+                  {fullProductPage && product.videos?.map((v) => (
                     <video
                       key={v}
                       controls
@@ -1320,8 +1408,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                   <span className="kicker">
                     {product.category?.name || "Product"}
                   </span>
-                  <h2>{product.name}</h2>
-                  {product.shortDescription && <p>{product.shortDescription}</p>}
+                  {fullProductPage ? <h1>{product.name}</h1> : <h2>{product.name}</h2>}
+                  {!fullProductPage && detailState !== "preview" && (
+                    <a className="viewProductLink" href={productPath(product)}>View product <ArrowUpRight size={16} /></a>
+                  )}
+                  {product.shortDescription && <p className="productSummary">{product.shortDescription}</p>}
                   {product.rating != null && !!product.ratingCount && (
                     <p>
                       {product.rating.toFixed(1)} / 5 · {product.ratingCount}{" "}
@@ -1334,7 +1425,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     </p>
                   ) : (
                     <>
-                      <h3>{currency(variant?.price ?? product.price)}</h3>
+                      <p className="detailPrice"><strong>{currency(variant?.price ?? product.price)}</strong></p>
                       {product.vendor?.name && (
                         <p>Sold by {product.vendor.name}</p>
                       )}
@@ -1387,6 +1478,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                           sellers will replace those items.
                         </p>
                       )}
+                      {detailState === "ready" && (product.inStock === false || stock === 0) && (
+                        <p role="status">Out of stock</p>
+                      )}
                       <button
                         className="primary wide"
                         disabled={busy || !available}
@@ -1395,15 +1489,22 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                         <ShoppingBag size={17} />
                         {detailState === "loading"
                           ? "Checking stock…"
-                          : !available
-                            ? "Unavailable"
-                            : replace
-                              ? "Replace bag and add item"
-                              : busy
-                                ? "Adding…"
-                                : "Add to bag"}
+                          : replace
+                            ? "Replace cart and add item"
+                            : busy
+                              ? "Adding…"
+                              : "Add to cart"}
                       </button>
-                      {!replace && (
+                      <div role="status" className="cartLoginStatus">
+                        {showCartLogin && !token && (
+                          <div className="cartLoginPrompt">
+                            <UserRound size={20} aria-hidden="true" />
+                            <div><strong>Please log in first.</strong><span>Sign in to add this item to your cart.</span></div>
+                            <button onClick={() => openAccount("product")}>Login <ChevronRight size={16} aria-hidden="true" /></button>
+                          </div>
+                        )}
+                      </div>
+                      {fullProductPage && !replace && (
                         <button
                           className="textBtn"
                           disabled={!available || busy}
@@ -1428,7 +1529,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       <button onClick={retryWishlist}>Retry</button>
                     </p>
                   )}
-                  <button
+                  {fullProductPage && detailState !== "preview" && <button
                     disabled={wishlistLoading}
                     className="textBtn"
                     onClick={() => toggleSaved(product)}
@@ -1437,8 +1538,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     {favorites.some((p) => p._id === pid)
                       ? "Remove from saved"
                       : "Save for later"}
-                  </button>
-                  {detailState === "ready" && (
+                  </button>}
+                  {fullProductPage && detailState === "ready" && (
                     <div className="productFacts">
                       <details open className="productSpecs">
                         <summary>Product details</summary>
@@ -1514,13 +1615,13 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       </details>
                       <details>
                         <summary>Ratings and reviews</summary>
-                        <ProductReviews productId={product._id} />
+                        <ProductReviews key={product._id} productId={product._id} token={token} />
                       </details>
                       <button
                         className="textBtn"
                         onClick={async () => {
                           const url = new URL(
-                            productPath(product),
+                            productSharePath(product),
                             location.origin,
                           ).href;
                           try {
@@ -1627,6 +1728,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                   </div>
                 ) : (
                   <>
+                    <div className="retailCartLayout">
+                    <div className="retailCartItems">
                     <div className="bagSpread">
                       <div>
                         <span className="mono">SHOPPING BAG</span>
@@ -1678,6 +1781,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                         </div>
                       </div>
                     ))}
+                    </div>
+                    <aside className="retailCartSummary" aria-label="Order summary">
+                    <h3>Order summary</h3>
                     <div className="receiptTotals">
                       {[
                         ["Subtotal", totals.subTotal],
@@ -1698,6 +1804,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     >
                       Checkout <ChevronRight size={18} />
                     </button>
+                    </aside>
+                    </div>
                   </>
                 )}
               </>
@@ -1707,6 +1815,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                 <>
                   <h2>Your account</h2>
                   <AccountProfile token={token} />
+                  <button className="textBtn" onClick={() => open("area")}>
+                    {area ? "Change delivery area" : "Set delivery area"}
+                  </button>
                   <button
                     className="primary wide"
                     onClick={() => open("history")}
@@ -1718,6 +1829,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     onClick={() => {
                       sessionStorage.removeItem("oho.shop.session");
                       setToken("");
+                      setDeliveryArea(null);
+                      setPage(1);
                       open("");
                     }}
                   >
@@ -1732,13 +1845,39 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     onToken={async (t) => {
                       sessionStorage.setItem("oho.shop.session", t);
                       setToken(t);
-                      open(afterSignIn);
-                      if (afterSignIn === "product") await addSignedIn(t);
+                      if (afterSignIn !== "product") {
+                        open(afterSignIn);
+                        return;
+                      }
+                      const profile = await request<{ user: DeliveryArea }>("/user/auth/me", t);
+                      const savedArea = profile.data[0]?.user ?? null;
+                      setDeliveryArea(savedArea);
+                      if (!hasDeliveryArea(savedArea)) {
+                        open("area");
+                        return;
+                      }
+                      setPage(1);
+                      open("");
+                      browse();
                     }}
                   />
                 </>
               ))}
-            {panel === "checkout" && (
+            {panel === "area" && token && (
+              <ShoppingArea token={token} current={deliveryArea} onSaved={selected => {
+                setDeliveryArea(selected);
+                setCategory("");
+                setSeller("");
+                setPage(1);
+                open("");
+                browse();
+              }} />
+            )}
+            {panel === "checkout" && (!cartReady ? (
+              <p role="status">Loading your cart? <button onClick={() => refresh(n => n + 1)}>Reload</button></p>
+            ) : !lines.length && !readPendingPayment(token) ? (
+              <div className="empty"><h2>Your cart is empty</h2><a href="/shop#catalog">Browse products</a></div>
+            ) : (
               <Checkout
                 token={token}
                 totals={totals}
@@ -1752,7 +1891,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                   open("receipt");
                 }}
               />
-            )}
+            ))}
             {panel === "receipt" && (
               <>
                 <div className="confetti" aria-hidden>
@@ -1811,8 +1950,42 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                 )}
               </>
             )}
-          </Modal>
+          </PanelFrame>
         )}
+        <footer className="marketFooter">
+          <div className="footerIdentity">
+            <a href="/" aria-label="OHO E-Bazar homepage">
+              <img src="/oho-logo.png" width="160" height="76" loading="lazy" alt="OHO E-Bazar" />
+            </a>
+            <p>Discover products from local sellers and shop them in one place.</p>
+            <FooterSupport />
+            <a className="footerStory" href="/story">
+              Our story <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+          <nav aria-labelledby="footer-shop">
+            <h2 id="footer-shop">Explore the shop</h2>
+            <a href="/shop#catalog">All products</a>
+            {cats.slice(0, 4).map((item) => (
+              <a key={item._id} href={`/shop?category=${encodeURIComponent(item._id)}#catalog`}>
+                {item.name}
+              </a>
+            ))}
+          </nav>
+          <nav aria-labelledby="footer-account">
+            <h2 id="footer-account">Your shopping</h2>
+            <button onClick={() => openAccount(token ? "bag" : "account")}>
+              {token ? "Shopping bag" : "Login"}
+            </button>
+            <button onClick={() => openAccount("history")}>My orders</button>
+            <button onClick={() => openAccount("account")}>My account</button>
+          </nav>
+          <div className="footerBase">
+            <span>© OHO E-Bazar</span>
+            <a href="#storefront-top">Back to top ↑</a>
+          </div>
+        </footer>
+
       </div>
     </MotionConfig>
   );

@@ -1,180 +1,417 @@
 /* Layered below Tailwind utilities so story sections inside .store keep their classes. */
 @layer shop {
-.shopSkip {
-  position: fixed;
-  top: 0;
-  left: 12px;
-  padding: 12px;
-  background: var(--bg-elev-1);
-  color: var(--text);
-  z-index: 100;
-  transform: translateY(-120%);
-}
-.shopSkip:focus {
-  transform: none;
-}
-.store .bar nav button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-.store .barTools .navMobileMenu {
-  display: none;
-}
-.shopNavDialog {
-  box-sizing: border-box;
-  width: min(560px, 94vw);
-  max-height: 85svh;
-  padding: clamp(18px, 3vw, 36px);
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  overscroll-behavior: contain;
-}
-.shopNavDialog::backdrop {
-  background: color-mix(in srgb, var(--bg-elev-2) 84%, transparent);
-}
-.navHeading,
-.navSearch,
-.navProduct,
-.navDepartmentList button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.navHeading {
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-.navHeading h2 {
-  font:
-    500 clamp(1.9rem, 5vw, 2.9rem)/1.04 Fraunces,
-    Georgia,
-    serif;
-  letter-spacing: -0.055em;
-  margin: 0;
-}
-.navHeading button,
-.navSearch button {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-}
-.navSearch {
-  border-bottom: 2px solid var(--saffron);
-}
-.navSearch input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  color: inherit;
-  border: 0;
-  padding: 12px 2px;
-}
-.shopNavDialog h3 {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin: 22px 0 10px;
-}
-.navChips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.navChips :is(button, a) {
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 10px 14px;
-}
-.navProduct,
-.navDepartmentList button {
-  width: 100%;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  padding: 10px 2px;
-  min-height: 48px;
-}
-.navProduct img {
-  object-fit: contain;
-  background: var(--bg-elev-1);
-  border-radius: 6px;
-}
-.navProduct b,
-.navDepartmentList svg {
-  margin-left: auto;
-}
-.navDepartmentList {
-  margin-bottom: 18px;
-}
-.shopDock {
-  display: none;
-}
-@media (max-width: 600px) {
-  .store {
-    padding-bottom: calc(62px + env(safe-area-inset-bottom));
-  }
-  .shopDock {
+  .shopSkip {
     position: fixed;
-    inset: auto 0 0;
-    z-index: 19;
-    display: flex;
-    justify-content: space-evenly;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    top: 0;
+    left: 12px;
+    padding: 12px;
+    background: var(--bg-elev-1);
+    color: var(--text);
+    z-index: 100;
+    transform: translateY(-120%);
   }
-  .shopDock button {
+  .shopSkip:focus {
+    transform: none;
+  }
+  .store .bar nav button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .store .barTools .navMobileMenu {
+    display: none;
+  }
+  .shopNavDialog {
+    box-sizing: border-box;
+    width: min(560px, 94vw);
+    max-height: 85svh;
+    padding: clamp(18px, 3vw, 36px);
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overscroll-behavior: contain;
+  }
+  .shopNavDialog::backdrop {
+    background: color-mix(in srgb, var(--bg-elev-2) 84%, transparent);
+  }
+  .navHeading,
+  .navSearch,
+  .navProduct,
+  .navDepartmentList button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .navHeading {
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .navHeading h2 {
+    font:
+      500 clamp(1.9rem, 5vw, 2.9rem)/1.04 Fraunces,
+      Georgia,
+      serif;
+    letter-spacing: -0.055em;
+    margin: 0;
+  }
+  .navHeading button,
+  .navSearch button {
     display: grid;
     place-items: center;
-    gap: 2px;
-    min-width: 54px;
+    min-width: 44px;
     min-height: 44px;
-    color: var(--text);
-    font-size: 0.72rem;
   }
-  .shopDock svg {
-    width: 18px;
-    height: 18px;
+  .navSearch {
+    border-bottom: 2px solid var(--saffron);
+  }
+  .navSearch input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    padding: 12px 2px;
+  }
+  .shopNavDialog h3 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 22px 0 10px;
+  }
+  .navChips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .navChips :is(button, a) {
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 10px 14px;
+  }
+  .navProduct,
+  .navDepartmentList button {
+    width: 100%;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    padding: 10px 2px;
+    min-height: 48px;
+  }
+  .navProduct img {
+    object-fit: contain;
+    background: var(--bg-elev-1);
+    border-radius: 6px;
+  }
+  .navProduct b,
+  .navDepartmentList svg {
+    margin-left: auto;
+  }
+  .navDepartmentList {
+    margin-bottom: 18px;
+  }
+  .shopDock {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .store {
+      padding-bottom: calc(62px + env(safe-area-inset-bottom));
+    }
+    .shopDock {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 19;
+      display: flex;
+      justify-content: space-evenly;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    }
+    .shopDock button {
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      min-width: 54px;
+      min-height: 44px;
+      color: var(--text);
+      font-size: 0.72rem;
+    }
+    .shopDock svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  @media (max-width: 800px) {
+    .store .barTools .navMobileMenu {
+      display: inline-flex;
+    }
+    .store .bar nav {
+      display: none;
+    }
+    .store .barTools {
+      margin-left: auto;
+      gap: 2px;
+    }
+    .store .bar {
+      gap: 4px;
+    }
+  }
+  @media (max-width: 500px) {
+    .shopNavDialog {
+      margin: 0;
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+      padding: 24px 18px max(24px, env(safe-area-inset-bottom));
+    }
+    .store .barTools .bagButton {
+      padding-inline: 8px;
+    }
+  }
+  .mobileFilter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    margin-bottom: 16px;
+    border-radius: 8px;
+  }
+  .filterSheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding: 22px 22px max(22px, env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--text);
+    border: 0;
+    border-radius: 18px 18px 0 0;
+  }
+  .filterSheet::backdrop {
+    background: rgb(0 0 0 / 0.72);
+  }
+  .filterSheet h2 {
+    font:
+      500 2rem Georgia,
+      serif;
+    margin: 0 0 20px;
+  }
+  .filterSheet .catalogRefine {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filterSheet .catalogRefine label {
+    justify-content: space-between;
   }
 }
-@media (max-width: 800px) {
-  .store .barTools .navMobileMenu {
-    display: inline-flex;
+
+.store .bar .navDesktopSearch {
+  display: none;
+}
+
+/* Local colour tokens keep navigation legible above every story chapter. */
+.store .bar[data-top] {
+  color-scheme: light;
+  --bg: #fff8ee;
+  --bg-elev-1: #fff;
+  --bg-elev-2: #f5ebde;
+  --line: #ded3c4;
+  --text: #292018;
+  --text-muted: #6c5c4d;
+  --marigold: #a8460a;
+  --on-accent: #251507;
+  background: var(--bg);
+  color: var(--text);
+  border-bottom-color: var(--line);
+}
+.store .bar .brand img {
+  background: #fff4e4;
+}
+.store .bar nav :is(a, button):hover {
+  color: #a8460a;
+}
+.store .bar :is(a, button, input):focus-visible {
+  outline: 2px solid #a8460a;
+  outline-offset: 3px;
+}
+
+/* Persistent desktop search keeps the catalogue one action away. */
+@media (min-width: 1100px) {
+  .store .bar {
+    display: grid;
+    grid-template-columns: 128px minmax(220px, 1fr) auto;
+    grid-template-rows: 72px 44px;
+    height: 116px;
+    column-gap: clamp(24px, 4vw, 64px);
+    row-gap: 0;
+    padding-inline: max(24px, calc((100vw - 1440px) / 2));
   }
+  .store .bar .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .store .bar .brand img {
+    width: 108px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 7px;
+  }
+  .store .bar .navDesktopSearch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    padding: 3px 4px 3px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-elev-1);
+    color: var(--text);
+  }
+  .store .bar .navDesktopSearch input {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    font-size: 0.95rem;
+  }
+  .store .bar .navDesktopSearch input::placeholder {
+    color: var(--text);
+    opacity: 0.75;
+  }
+  .store .bar .navDesktopSearch button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    background: var(--saffron);
+    color: var(--on-accent);
+  }
+  .store .bar nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    justify-content: center;
+    gap: clamp(24px, 4vw, 60px);
+    align-self: stretch;
+    border-top: 1px solid var(--line);
+    font-size: 0.87rem;
+  }
+  .store .barTools {
+    grid-column: 3;
+    grid-row: 1;
+    gap: 8px;
+  }
+  .store .barTools .navSearchTrigger {
+    display: none;
+  }
+  .store .bar nav :is(a, button) {
+    min-height: 44px;
+  }
+}
+@media (max-width: 1099px) {
   .store .bar nav {
     display: none;
   }
-  .store .barTools {
-    margin-left: auto;
-    gap: 2px;
+  .store .barTools .navMobileMenu {
+    display: inline-flex;
   }
   .store .bar {
-    gap: 4px;
+    gap: 12px;
+    padding-inline: clamp(16px, 4vw, 36px);
   }
+  .store .barTools {
+    gap: 5px;
+  }
+}
+.store .barTools > button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+}
+.store .barTools .bagButton {
+  border-radius: 24px;
+  padding-inline: 16px;
+}
+.store .barTools > button:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.store .barTools .bagButton:hover {
+  background: var(--marigold);
+}
+.shopNavDialog {
+  box-shadow: 0 32px 100px #0005;
+}
+.shopNavDialog .navSearch {
+  padding: 5px 8px 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-elev-1);
+}
+.shopNavDialog .navSearch button {
+  border-radius: 8px;
+  background: var(--saffron);
+  color: var(--on-accent);
+}
+.shopNavDialog .navHeading button {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.shopNavDialog .navChips :is(a, button) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.shopNavDialog .navProduct {
+  gap: 16px;
+  padding-block: 14px;
+}
+.shopNavDialog .navProduct img {
+  width: 60px;
+  height: 60px;
+  padding: 5px;
+}
+.shopNavDialog .navProduct span {
+  min-width: 0;
+}
+.shopNavDialog .navProduct b {
+  white-space: nowrap;
+}
+.shopNavDialog .navDepartmentList button {
+  padding-block: 16px;
 }
 @media (max-width: 500px) {
-  .shopNavDialog {
-    margin: 0;
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    border: 0;
-    border-radius: 0;
-    padding: 24px 18px max(24px, env(safe-area-inset-bottom));
+  .shopNavDialog[data-mode="search"] {
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+  .shopNavDialog .navHeading h2 {
+    font-size: 2.3rem;
+  }
+  .store .barTools > button {
+    min-width: 40px;
   }
   .store .barTools .bagButton {
-    padding-inline: 8px;
+    padding-inline: 12px;
   }
 }
-.mobileFilter { display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);margin-bottom:16px;border-radius:8px; }
-.filterSheet { width:100%;max-width:none;margin:auto 0 0;padding:22px 22px max(22px,env(safe-area-inset-bottom));background:var(--bg);color:var(--text);border:0;border-radius:18px 18px 0 0; }
-.filterSheet::backdrop {background:rgb(0 0 0 / 0.72);}
-.filterSheet h2 {font:500 2rem Georgia,serif;margin:0 0 20px;}
-.filterSheet .catalogRefine {flex-direction:column;align-items:stretch;}
-.filterSheet .catalogRefine label {justify-content:space-between;}
 
+.store .bar .navDesktopSearch button,
+.shopNavDialog .navSearch button,
+.store .barTools .bagButton {
+  background: #ff7a1a;
+  color: #251507;
+}
+
+@media (min-width: 1100px) {
+  .store :is(#shopping-main, #catalog, #departments, #studio-collection) {
+    scroll-margin-top: 132px;
+  }
 }

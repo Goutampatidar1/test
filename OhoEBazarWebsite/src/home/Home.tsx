@@ -1,8 +1,14 @@
-import { lazy, Suspense, useEffect } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import "@/index.css";
 import "./home.css";
 import { HeroSection } from "@/components/hero/HeroSection";
-import { PageTransition } from "@/components/layout/PageTransition";
 import { BrandStory } from "@/components/sections/BrandStory";
 import { MarketFilm } from "@/components/sections/MarketFilm";
 import { useLandingData } from "@/hooks/useLandingData";
@@ -12,11 +18,86 @@ import { Marquee, ScrollProgressBar, SmoothScroll } from "@/lib/motion";
 import Shop from "@/shop/Shop";
 
 // Chapters below the catalog load after the first screen so their code does not block the initial render.
-const ArtisanBridge = lazy(() => import("@/components/sections/ArtisanBridge").then((m) => ({ default: m.ArtisanBridge })));
-const PeopleSection = lazy(() => import("@/components/sections/PeopleSection").then((m) => ({ default: m.PeopleSection })));
-const PromoSection = lazy(() => import("@/components/sections/PromoSection").then((m) => ({ default: m.PromoSection })));
-const ValueSection = lazy(() => import("@/components/sections/ValueSection").then((m) => ({ default: m.ValueSection })));
-const FinalCta = lazy(() => import("@/components/sections/FinalCta").then((m) => ({ default: m.FinalCta })));
+const ArtisanBridge = lazy(() =>
+  import("@/components/sections/ArtisanBridge").then((m) => ({
+    default: m.ArtisanBridge,
+  })),
+);
+const PeopleSection = lazy(() =>
+  import("@/components/sections/PeopleSection").then((m) => ({
+    default: m.PeopleSection,
+  })),
+);
+const PromoSection = lazy(() =>
+  import("@/components/sections/PromoSection").then((m) => ({
+    default: m.PromoSection,
+  })),
+);
+const ValueSection = lazy(() =>
+  import("@/components/sections/ValueSection").then((m) => ({
+    default: m.ValueSection,
+  })),
+);
+const FinalCta = lazy(() =>
+  import("@/components/sections/FinalCta").then((m) => ({
+    default: m.FinalCta,
+  })),
+);
+const CommunitySections = lazy(() =>
+  import("@/components/sections/CommunitySections").then((m) => ({
+    default: m.CommunitySections,
+  })),
+);
+
+function ChaptersReady({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      let targetId = window.location.hash.slice(1);
+      try {
+        targetId = decodeURIComponent(targetId);
+      } catch {
+        return;
+      }
+      const target = document.getElementById(targetId);
+      if (target && ref.current?.contains(target)) target.scrollIntoView();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return <div ref={ref}>{children}</div>;
+}
+
+function DeferredChapters({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(() => Boolean(window.location.hash));
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || visible) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setVisible(true);
+      },
+      { rootMargin: "800px" },
+    );
+    observer.observe(node);
+    const openAnchor = () => setVisible(true);
+    window.addEventListener("hashchange", openAnchor);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", openAnchor);
+    };
+  }, [visible]);
+  return (
+    <div ref={ref} style={{ minHeight: visible ? undefined : "100svh" }}>
+      {visible && (
+        <Suspense fallback={<div style={{ minHeight: "100svh" }} />}>
+          <ChaptersReady>{children}</ChaptersReady>
+        </Suspense>
+      )}
+    </div>
+  );
+}
 
 function Story() {
   const data = useLandingData();
@@ -36,7 +117,7 @@ function Story() {
     <div lang={lang}>
       <HeroSection />
       <BrandStory />
-      <MarketFilm hindi={lang === "hi"} />
+      <MarketFilm hindi={lang === "hi"} catalog />
       {data.ecomCategories.length > 0 && (
         <Marquee
           className="homeMarquee"
@@ -51,13 +132,20 @@ function Story() {
   );
   const outro = ready && (
     <div lang={lang} className="homeAfterDark">
-      <Suspense fallback={null}>
-      <ArtisanBridge />
-      <PeopleSection vendors={data.vendors} />
-      <PromoSection hotDeals={data.hotDeals} />
-      <ValueSection />
-      <FinalCta />
-      </Suspense>
+      <DeferredChapters>
+        <ArtisanBridge />
+        <PeopleSection vendors={data.vendors} />
+        <PromoSection
+          hotDeals={data.hotDeals}
+          fashionId={
+            data.ecomCategories.find((category) => category.name === "Fashion")
+              ?._id
+          }
+        />
+        <ValueSection />
+        <CommunitySections />
+        <FinalCta />
+      </DeferredChapters>
     </div>
   );
 
@@ -75,9 +163,7 @@ export default function Home() {
   return (
     <LanguageProvider>
       <SmoothScroll>
-        <PageTransition>
-          <Story />
-        </PageTransition>
+        <Story />
       </SmoothScroll>
     </LanguageProvider>
   );

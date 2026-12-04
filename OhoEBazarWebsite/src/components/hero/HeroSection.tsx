@@ -1,5 +1,15 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { BrandGlyph } from "@/components/brand/BrandMark";
 import { useIntroDone } from "@/components/layout/PageTransition";
 import { useSmoothScroll } from "@/components/layout/SmoothScroll";
@@ -22,7 +32,10 @@ function supportsWebGL() {
   }
 }
 
-class StageBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+class StageBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -51,7 +64,10 @@ export function HeroSection() {
   const reduced = useReducedMotion();
   const desktop = useIsDesktop();
   const fine = useFinePointer();
-  const webgl = useMemo(supportsWebGL, []);
+  const webgl = useMemo(
+    () => desktop && !reduced && supportsWebGL(),
+    [desktop, reduced],
+  );
   const [stageFailed, setStageFailed] = useState(false);
   const use3d = desktop && webgl && !reduced && !stageFailed;
 
@@ -65,20 +81,32 @@ export function HeroSection() {
       const root = rootRef.current;
       if (!root || reduced) return;
       const q = gsap.utils.selector(root);
-      gsap.set(q(".split-inner"), { yPercent: 118 });
+      const enteringProducts = desktop ? q("[data-still-item]") : [];
+      gsap.set(q(".split-inner"), { yPercent: 12 });
       // Visible from the first paint (it is the LCP element); it only rises into place after the curtain.
       gsap.set(q("[data-hero-fade]"), { y: 24 });
-      gsap.set(q("[data-still-item]"), { opacity: 0, scale: 0.88, y: 40 });
+      gsap.set(enteringProducts, { scale: 0.96, y: 16 });
       gsap.set(q("[data-still-ribbon]"), { strokeDasharray: "0 1" });
       if (!introDone) return;
 
-      const tl = gsap.timeline({ defaults: { ease: "expo.out" }, delay: use3d ? 0.5 : 0.2 });
+      const tl = gsap.timeline({
+        defaults: { ease: "expo.out" },
+        delay: use3d ? 0.5 : 0.2,
+      });
       tl.to(q(".split-inner"), { yPercent: 0, duration: 1.3, stagger: 0.08 }, 0)
         .to(q("[data-hero-fade]"), { y: 0, duration: 1.1, stagger: 0.1 }, 0.45)
-        .to(q("[data-still-ribbon]"), { strokeDasharray: "1 0", duration: 2.4, ease: "power2.inOut" }, 0)
-        .to(q("[data-still-item]"), { opacity: 1, scale: 1, y: 0, duration: 1.6, stagger: 0.18 }, 0.3);
+        .to(
+          q("[data-still-ribbon]"),
+          { strokeDasharray: "1 0", duration: 2.4, ease: "power2.inOut" },
+          0,
+        )
+        .to(
+          enteringProducts,
+          { opacity: 1, scale: 1, y: 0, duration: 1.6, stagger: 0.18 },
+          0.3,
+        );
     },
-    [introDone, reduced, use3d],
+    [introDone, reduced, use3d, desktop],
     rootRef,
   );
 
@@ -102,8 +130,17 @@ export function HeroSection() {
           },
         },
       });
-      tl.to(q("[data-hero-copy]"), { yPercent: -18, opacity: 0, duration: 0.55 }, 0).to(q("[data-hero-bottom]"), { opacity: 0, duration: 0.25 }, 0);
-      if (!use3d) tl.to(q("[data-still-item]"), { yPercent: -30, opacity: 0, stagger: 0.05, duration: 0.6 }, 0);
+      tl.to(
+        q("[data-hero-copy]"),
+        { yPercent: -18, opacity: 0, duration: 0.55 },
+        0,
+      ).to(q("[data-hero-bottom]"), { opacity: 0, duration: 0.25 }, 0);
+      if (!use3d)
+        tl.to(
+          q("[data-still-item]"),
+          { yPercent: -30, opacity: 0, stagger: 0.05, duration: 0.6 },
+          0,
+        );
     },
     [reduced, desktop, use3d],
     rootRef,
@@ -112,7 +149,10 @@ export function HeroSection() {
   useEffect(() => {
     if (!use3d || !fine) return;
     const onMove = (e: PointerEvent) => {
-      pointerRef.current = { x: (e.clientX / window.innerWidth) * 2 - 1, y: -((e.clientY / window.innerHeight) * 2 - 1) };
+      pointerRef.current = {
+        x: (e.clientX / window.innerWidth) * 2 - 1,
+        y: -((e.clientY / window.innerHeight) * 2 - 1),
+      };
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
@@ -123,7 +163,9 @@ export function HeroSection() {
     scrollTo(target);
   };
 
-  const desktopStill = <HeroStill className="absolute right-[3vw] top-1/2 h-[min(74vh,46rem)] w-[50vw] -translate-y-1/2" />;
+  const desktopStill = (
+    <HeroStill className="absolute right-[3vw] top-1/2 h-[min(74vh,46rem)] w-[50vw] -translate-y-1/2" />
+  );
 
   return (
     <section
@@ -137,16 +179,27 @@ export function HeroSection() {
         <StageBoundary fallback={desktopStill}>
           <Suspense fallback={desktopStill}>
             <StageErrorWatch onFail={() => setStageFailed(true)} />
-            <HeroStage progressRef={progressRef} pointerRef={pointerRef} play={introDone} eventSource={rootRef} />
+            <HeroStage
+              progressRef={progressRef}
+              pointerRef={pointerRef}
+              play={introDone}
+              eventSource={rootRef}
+            />
           </Suspense>
         </StageBoundary>
       ) : (
         desktop && desktopStill
       )}
 
-      <div data-hero-copy className="pointer-events-none frame relative z-10 flex h-full flex-col pt-28 lg:justify-center lg:pt-6">
+      <div
+        data-hero-copy
+        className="pointer-events-none frame relative z-10 flex h-full flex-col pt-28 lg:justify-center lg:pt-6"
+      >
         <div className="pointer-events-auto max-w-[36rem] lg:w-[44%] lg:max-w-none">
-          <p data-hero-fade className="eyebrow mb-7 flex items-center gap-3 text-ivory/60">
+          <p
+            data-hero-fade
+            className="eyebrow mb-7 flex items-center gap-3 text-ivory/60"
+          >
             <BrandGlyph className="size-6" />
             {t.hero.eyebrow}
           </p>
@@ -161,8 +214,15 @@ export function HeroSection() {
           <p data-hero-fade className="t-lead mt-7 max-w-[29rem] text-ivory/70">
             {t.hero.sub}
           </p>
-          <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <MagneticButton href="#catalog" onClick={go("#catalog")} icon={<ArrowRight className="size-4" />}>
+          <div
+            data-hero-fade
+            className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3"
+          >
+            <MagneticButton
+              href="#catalog"
+              onClick={go("#catalog")}
+              icon={<ArrowRight className="size-4" />}
+            >
               {t.hero.primary}
             </MagneticButton>
             <a
@@ -176,19 +236,23 @@ export function HeroSection() {
             </a>
           </div>
         </div>
-        {!desktop && <HeroStill className="relative -mx-2 mb-[4svh] mt-6 min-h-0 flex-1" />}
+        {!desktop && (
+          <HeroStill className="relative -mx-2 mb-[4svh] mt-6 min-h-0 flex-1" />
+        )}
       </div>
 
-      <div data-hero-bottom className="frame pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden items-end justify-between pb-8 lg:flex">
+      <div
+        data-hero-bottom
+        className="frame pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden items-end justify-between pb-8 lg:flex"
+      >
         <a
           data-hero-fade
           href="#departments"
           onClick={go("#departments")}
-          className="pointer-events-auto group flex items-center gap-3 text-sm font-medium text-ivory/60 transition-colors hover:text-ivory"
+          className="heroScrollLink pointer-events-auto group flex items-center gap-3 text-sm font-medium text-ivory/80 transition-colors hover:text-ivory"
         >
-          <span className="relative grid size-11 place-items-center overflow-hidden rounded-full border border-ivory/20">
-            <ArrowDown className="size-4 transition-transform duration-500 group-hover:translate-y-8" />
-            <ArrowDown className="absolute size-4 -translate-y-8 transition-transform duration-500 group-hover:translate-y-0" />
+          <span className="heroScrollIcon">
+            <ArrowDown aria-hidden="true" />
           </span>
           {t.hero.scroll}
         </a>

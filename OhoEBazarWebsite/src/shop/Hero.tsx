@@ -21,21 +21,25 @@ type Props = {
   products: Product[];
   onProduct: (product: Product) => void;
   onStudio: () => void;
+  deferPhotos?: boolean;
 };
 
 function FeaturePhoto({
   product,
   priority = false,
+  descriptive = false,
 }: {
   product: Product;
   priority?: boolean;
+  descriptive?: boolean;
 }) {
   const src = photo(product.thumbnail || product.image);
   const [failed, setFailed] = useState("");
   return src && failed !== src ? (
     <img
       src={src}
-      alt={priority ? product.name : ""}
+      alt={descriptive ? product.name : ""}
+      loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       decoding="async"
       draggable={false}
@@ -43,8 +47,8 @@ function FeaturePhoto({
     />
   ) : (
     <Package
-      aria-label={priority ? "Product photo unavailable" : undefined}
-      aria-hidden={!priority}
+      aria-label={descriptive ? "Product photo unavailable" : undefined}
+      aria-hidden={!descriptive}
     />
   );
 }
@@ -63,7 +67,12 @@ function ProductHeadline({ name }: { name: string }) {
   );
 }
 
-export default function Hero({ products, onProduct, onStudio }: Props) {
+export default function Hero({
+  products,
+  onProduct,
+  onStudio,
+  deferPhotos = false,
+}: Props) {
   const stage = useRef<HTMLElement>(null);
   const [selection, setSelection] = useState("");
   const current = Math.max(
@@ -142,7 +151,11 @@ export default function Hero({ products, onProduct, onStudio }: Props) {
             >
               <motion.span style={{ y: photoRise }} className="editionPhoto">
                 <span key={product._id} className="editionPrint">
-                  <FeaturePhoto product={product} priority />
+                  <FeaturePhoto
+                    product={product}
+                    priority={!deferPhotos}
+                    descriptive
+                  />
                 </span>
               </motion.span>
             </button>

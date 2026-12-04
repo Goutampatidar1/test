@@ -1,12 +1,31 @@
 import path from "node:path";
-import { copyFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { storefrontSeo } from "./storefront-seo.ts";
 
+const appLinks = createRequire(import.meta.url)("../Backend/utils/appLinks.js");
+
 export default defineConfig({
   plugins: [
+    {
+      name: "android-app-links",
+      configureServer(server) {
+        server.middlewares.use(appLinks());
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use(appLinks());
+      },
+    },
     storefrontSeo(),
     react(),
     tailwindcss(),
@@ -18,13 +37,22 @@ export default defineConfig({
       transformIndexHtml: {
         order: "post",
         handler(_html, ctx) {
-          const files = Object.keys(ctx.bundle ?? {}).filter((f) =>
-            process.env.PRELOAD_FONTS === "1" &&
-            /(mukta-latin-400-normal|fraunces-latin-opsz-normal)[^/]*\.woff2$/.test(f),
+          const files = Object.keys(ctx.bundle ?? {}).filter(
+            (f) =>
+              process.env.PRELOAD_FONTS === "1" &&
+              /(mukta-latin-400-normal|fraunces-latin-opsz-normal)[^/]*\.woff2$/.test(
+                f,
+              ),
           );
           return files.map((f) => ({
             tag: "link",
-            attrs: { rel: "preload", as: "font", type: "font/woff2", href: "/" + f, crossorigin: "" },
+            attrs: {
+              rel: "preload",
+              as: "font",
+              type: "font/woff2",
+              href: "/" + f,
+              crossorigin: "",
+            },
             injectTo: "head" as const,
           }));
         },
@@ -34,10 +62,43 @@ export default defineConfig({
       name: "storefront-public-assets",
       apply: "build",
       writeBundle(options) {
+        const publicRoot = path.resolve(import.meta.dirname, "public");
+        const mediaRoot = path.join(publicRoot, "media");
+        if (existsSync(mediaRoot)) {
+          cpSync(mediaRoot, path.join(options.dir!, "media"), {
+            recursive: true,
+            filter: (filename) =>
+              statSync(filename).isDirectory() ||
+              /\.(?:webp|png|jpe?g|avif|gif|svg|webm|mp4|glb|gltf|bin)$/i.test(
+                filename,
+              ),
+          });
+        }
+        const brandAssets =
+          /^(?:oho-logo\.png|favicon(?:-\d+)?\.(?:png|ico|svg)|apple-touch-icon\.png)$/;
+        for (const file of readdirSync(publicRoot).filter((name) =>
+          brandAssets.test(name),
+        )) {
+          copyFileSync(
+            path.join(publicRoot, file),
+            path.join(options.dir!, file),
+          );
+        }
         copyFileSync(
           path.resolve(import.meta.dirname, "public/.htaccess"),
           path.join(options.dir!, ".htaccess"),
         );
+        const source = path.resolve(
+          import.meta.dirname,
+          "../Backend/scripts/fixtures/local-catalog-v2",
+        );
+        const previews = path.join(options.dir!, "media/catalog-previews");
+        mkdirSync(previews, { recursive: true });
+        for (const file of readdirSync(source).filter((file) =>
+          file.endsWith(".webp"),
+        )) {
+          copyFileSync(path.join(source, file), path.join(previews, file));
+        }
       },
     },
   ],
@@ -49,18 +110,10 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "^/(media/|(?:oho-logo|favicon[^/]*|apple-touch-icon)\\.)": {
-        target: "https://ohoebazar.com",
-        changeOrigin: true,
-        bypass(req) {
-          if (req.method !== "GET" && req.method !== "HEAD") return false;
-        },
-        configure(proxy) {
-          proxy.on("proxyReq", (request) => {
-            request.removeHeader("authorization");
-            request.removeHeader("cookie");
-          });
-        },
+      "^/admin(?:/|\\?|$)": {
+        target: "http://127.0.0.1:5187",
+        ws: true,
+        rewrite: (url) => url.replace(/^\/admin(?=\?|$)/, "/admin/"),
       },
     },
     port: 5186,

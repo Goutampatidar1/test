@@ -1,0 +1,46 @@
+.footerSupport {
+  min-width: 0;
+  min-height: 142px;
+}
+.footerSupport h2 {
+  margin: 0 0 12px;
+  font: 500 clamp(1.25rem, 2vw, 1.65rem)/1.2
+    var(--oho-display, var(--font-display));
+  color: var(--text);
+}
+.footerSupportContacts {
+  min-height: 88px;
+}
+.footerSupportContacts :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--text);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+}
+.footerSupportContacts svg {
+  flex-shrink: 0;
+}
+.footerSupportContacts span {
+  overflow-wrap: anywhere;
+}
+.footerSupportContacts p {
+  max-width: 28ch;
+  margin: 0;
+  padding-block: 10px;
+  line-height: 1.5;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.footerSupportContacts :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footerSupportContacts :focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 4px;
+}

@@ -1,26 +1,34 @@
 import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { request } from "./api";
+import ReviewForm from "./ReviewForm";
+import "./ProductReviews.css";
 
 type Review = { _id?: string; rating: number; review?: string; createdAt?: string; user?: { name?: string } | null };
 
 /** Rating breakdown (5 → 1 stars) and recent reviews from the public reviews API. */
-export default function ProductReviews({ productId }: { productId: string }) {
+export default function ProductReviews({ productId, token = "" }: { productId: string; token?: string }) {
   const [rows, setRows] = useState<Review[] | null>(null);
   const [total, setTotal] = useState(0);
+  const [error, setError] = useState(false);
+  const [version, retry] = useState(0);
   useEffect(() => {
     const ac = new AbortController();
+    setRows(null);
+    setError(false);
     request<Review>("/public/product-reviews/" + encodeURIComponent(productId) + "?limit=50", "", undefined, ac.signal)
       .then((r) => {
         setRows(r.data);
         setTotal(r.pagination?.total ?? r.data.length);
       })
-      .catch(() => !ac.signal.aborted && setRows([]));
+      .catch(() => !ac.signal.aborted && setError(true));
     return () => ac.abort();
-  }, [productId]);
+  }, [productId, version]);
 
+  if (error) return <div className="reviewsNote" role="status"><p>Reviews could not be loaded.</p><button className="textBtn" onClick={() => retry(value => value + 1)}>Try again</button></div>;
   if (!rows) return <p className="reviewsNote">Loading reviews…</p>;
-  if (!rows.length) return <p className="reviewsNote">No reviews yet.</p>;
+  const editor = token ? <ReviewForm productId={productId} token={token} onSaved={() => retry(value => value + 1)} /> : <p className="reviewsNote">Sign in to share your review.</p>;
+  if (!rows.length) return <div><p className="reviewsNote">No reviews yet.</p>{editor}</div>;
   const counts = [5, 4, 3, 2, 1].map((s) => rows.filter((r) => Math.round(r.rating) === s).length);
   const average = rows.reduce((n, r) => n + r.rating, 0) / rows.length;
   return (
@@ -41,7 +49,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
           </li>
         ))}
       </ul>
-      {total > rows.length && <p className="reviewsNote">Breakdown of the latest {rows.length} reviews.</p>}
+      {total > rows.length && <p className="reviewsNote">Average and breakdown are based on the latest {rows.length} reviews.</p>}
       <ul className="reviewsList">
         {rows.slice(0, 5).map((r, i) => (
           <li key={r._id ?? i}>
@@ -51,6 +59,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
           </li>
         ))}
       </ul>
+      {editor}
     </div>
   );
 }

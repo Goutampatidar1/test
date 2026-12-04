@@ -132,7 +132,7 @@ test("@e2e browse, open a product and add it to the bag", async ({ page }) => {
   await page.locator(".cardName").filter({ hasText: "QA headphones" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "QA headphones" })).toBeVisible();
-  await dialog.getByRole("button", { name: "Add to bag" }).click();
+  await dialog.getByRole("button", { name: "Add to cart" }).click();
   // Signed-out shoppers are asked to sign in before the bag is saved on the server.
   await expect(page.getByRole("dialog").getByText(/sign in|your bag/i).first()).toBeVisible();
 });

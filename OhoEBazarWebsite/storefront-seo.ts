@@ -2,7 +2,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Connect, Plugin } from "vite";
 import { loadEnv } from "vite";
-import { pageMeta, type SeoProduct } from "./src/lib/metadata.ts";
+import type { SeoProduct } from "./src/lib/metadata.ts";
+import {
+  normalizeSeoProduct,
+  prerenderStorefront,
+  renderPrerenderHtml,
+  sitemapXml,
+} from "./storefront-prerender.ts";
 import { productPath, productIdFromPath } from "./src/lib/store-routes.ts";
 
 const esc = (s: string) =>
@@ -17,46 +23,14 @@ function shell(
   pathname: string,
   product?: SeoProduct,
   unavailable = false,
+  products: SeoProduct[] = [],
 ) {
-  const m = pageMeta(origin, pathname, product);
-  const head = [
-    "<title>" + esc(m.title) + "</title>",
-    '<meta name="description" content="' + esc(m.description) + '">',
-    '<meta name="robots" content="noindex, follow">',
-    '<link rel="canonical" href="' + esc(m.url) + '">',
-    ...Object.entries({
-      title: m.title,
-      description: m.description,
-      url: m.url,
-      image: m.image,
-      type: m.type,
-    }).map(
-      ([k, v]) => '<meta property="og:' + k + '" content="' + esc(v) + '">',
-    ),
-    '<meta name="twitter:card" content="summary_large_image">',
-    '<script id="store-schema" type="application/ld+json">' +
-      JSON.stringify(m.structured).replace(/</g, "\\u003c") +
-      "</script>",
-  ].join("\n");
-  const body = product
-    ? '<main><a href="/">Shop</a><h1>' +
-      esc(product.name) +
-      "</h1><p>" +
-      esc(m.description) +
-      "</p>" +
-      (typeof product.price === "number"
-        ? "<p>₹" + esc(String(product.price)) + "</p>"
-        : "") +
-      "</main>"
-    : "<main><h1>" +
-      (unavailable ? "Product temporarily unavailable" : esc(m.title)) +
-      '</h1><a href="/">Shop OHO E-Bazar</a></main>';
-  return html
-    .replace(/<title>[^<]*<\/title>/i, "")
-    .replace(/<meta name="description"[^>]*>/i, "")
-    .replace("</head>", head + "\n</head>")
-    // The static splash (index.html) stays the first paint, as in production; crawlable content is for no-JS readers.
-    .replace(/(<div id="root">[\s\S]*?<\/div>)(<\/div>)/, (_m, splash: string, end: string) => splash + "<noscript>" + body + "</noscript>" + end);
+  return renderPrerenderHtml(html, origin, pathname, {
+    product,
+    unavailable,
+    products,
+    local: true,
+  });
 }
 type Envelope = { data: SeoProduct[]; pagination?: { pages?: number } };
 export function storefrontSeo(): Plugin {
@@ -78,7 +52,10 @@ export function storefrontSeo(): Plugin {
           !["/robots.txt", "/sitemap.xml"].includes(route))
       )
         return next();
-      const id = productIdFromPath(route);
+      const indiaId = /^\/all-india\/products\/([a-f\d]{24})\/?$/i.exec(
+        route,
+      )?.[1];
+      const id = indiaId || productIdFromPath(route);
       const origin = "http://127.0.0.1:" + req.socket.localPort;
       const send = (code: number, type: string, data: string) => {
         res.statusCode = code;
@@ -101,30 +78,47 @@ export function storefrontSeo(): Plugin {
         if (route === "/robots.txt")
           return send(200, "text/plain", "User-agent: *\nDisallow: /\n");
         if (route === "/sitemap.xml") {
-          const paths = ["/"];
-          for (let page = 1; ; page++) {
-            const result = await json(
-              "/public/products?limit=100&page=" + page,
-            );
-            if (!result) throw Error("Catalog unavailable");
-            for (const p of result.data) paths.push(productPath(p));
-            if (page >= (result.pagination?.pages ?? 1) || !result.data.length)
-              break;
-            if (paths.length >= 50000) throw Error("Sitemap index required");
+          const products: SeoProduct[] = [];
+          for (const endpoint of [
+            "/public/products",
+            "/website/all-india-products",
+          ]) {
+            for (let page = 1; ; page++) {
+              const result = await json(endpoint + "?limit=100&page=" + page);
+              if (!result) throw new Error("Catalogue unavailable");
+              products.push(
+                ...result.data.map((product) =>
+                  normalizeSeoProduct(
+                    product as unknown as Record<string, unknown>,
+                    endpoint.includes("all-india"),
+                    false,
+                  ),
+                ),
+              );
+              if (products.length > 49997)
+                throw new Error("Sitemap index required");
+              if (
+                !result.data.length ||
+                page >= (result.pagination?.pages ?? 1)
+              )
+                break;
+            }
           }
-          return send(
-            200,
-            "application/xml",
-            '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-              paths
-                .map((p) => "<url><loc>" + esc(origin + p) + "</loc></url>")
-                .join("") +
-              "</urlset>",
-          );
+          return send(200, "application/xml", sitemapXml(origin, products));
         }
         if (id) {
-          const r = await json("/public/product-detail/" + id);
-          const product = r?.data[0];
+          const r = await json(
+            indiaId
+              ? "/website/all-india-products/" + id
+              : "/public/product-detail/" + id,
+          );
+          const product = r?.data[0]
+            ? normalizeSeoProduct(
+                r.data[0] as unknown as Record<string, unknown>,
+                Boolean(indiaId),
+                false,
+              )
+            : undefined;
           return send(
             product ? 200 : 404,
             "text/html",
@@ -149,14 +143,6 @@ export function storefrontSeo(): Plugin {
             );
           if (catalog?.data.length) {
             const rows = catalog.data;
-            const hero = rows.find((p) => p.inStock !== false && p.thumbnail);
-            if (hero?.thumbnail && /^(https?:\/\/|\/[^/])/.test(hero.thumbnail))
-              page = page.replace(
-                "</head>",
-                '<link rel="preload" as="image" href="' +
-                  esc(hero.thumbnail) +
-                  '"></head>',
-              );
             const snapshot = JSON.stringify(rows).replace(/</g, "\\u003c");
             page = page.replace(
               "</head>",
@@ -181,9 +167,56 @@ export function storefrontSeo(): Plugin {
           }
           return send(200, "text/html", page);
         }
+        if (
+          route === "/shop" ||
+          route === "/shop/" ||
+          route === "/all-india" ||
+          route === "/all-india/"
+        ) {
+          const india = route.startsWith("/all-india");
+          const result = await json(
+            india
+              ? "/website/all-india-products?limit=24&page=1"
+              : "/public/products?limit=24&page=1",
+          ).catch(() => null);
+          const products = (result?.data || []).map((product) =>
+            normalizeSeoProduct(
+              product as unknown as Record<string, unknown>,
+              india,
+              false,
+            ),
+          );
+          return send(
+            200,
+            "text/html",
+            shell(
+              await template(route),
+              origin,
+              route,
+              undefined,
+              false,
+              products,
+            ),
+          );
+        }
         const known =
-          ["/", "/shop", "/shop/", "/story", "/story/", "/cart", "/checkout", "/account", "/orders", "/products"].includes(route) ||
-          /^\/(category|shop)\/[^/]+$/.test(route);
+          [
+            "/",
+            "/shop",
+            "/shop/",
+            "/story",
+            "/story/",
+            "/cart",
+            "/checkout",
+            "/account",
+            "/orders",
+            "/products",
+          ].includes(route) ||
+          /^\/(category|shop|refer)\/[^/]+$/.test(route) ||
+          route === "/refer-and-earn" ||
+          /^\/all-india\/(?:cart|checkout|orders(?:\/[a-f\d]{24})?)\/?$/i.test(
+            route,
+          );
         return send(
           known ? 200 : 404,
           "text/html",
@@ -208,6 +241,9 @@ export function storefrontSeo(): Plugin {
     };
   return {
     name: "local-catalog-pages",
+    async writeBundle() {
+      await prerenderStorefront(root, out);
+    },
     configResolved(c) {
       root = c.root;
       out = c.build.outDir;

@@ -79,7 +79,7 @@ export function BrandStory() {
       });
       words.forEach((w, i) => {
         const [x, y, r] = WORD_SCATTER[i % WORD_SCATTER.length]!;
-        gsap.set(w, { x: `${x}vw`, y: `${y}vh`, rotate: r, opacity: 0.35 });
+        gsap.set(w, { x: `${x}vw`, y: `${y}vh`, rotate: r, opacity: 0.48 });
       });
       gsap.set(q("[data-story-rise]"), { yPercent: 118 });
       gsap.set(q("[data-story-fade]"), { opacity: 0, y: 30 });

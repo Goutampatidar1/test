@@ -60,6 +60,9 @@ export const cutouts = {
 export type CutoutKey = keyof typeof cutouts;
 
 export function cutoutSrc(key: CutoutKey, small = false) {
+  if (import.meta.env.DEV && key !== "gift") {
+    return new URL(`../shop/sample-images/${key}.webp`, import.meta.url).href;
+  }
   return `/media/products/${key}${small ? "-sm" : ""}.webp`;
 }
 

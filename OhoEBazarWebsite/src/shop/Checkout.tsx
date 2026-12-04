@@ -3,13 +3,36 @@ import { request, currency, type Option, type Totals } from "./api";
 import { Banknote, CreditCard, Wallet } from "lucide-react";
 
 /** Online order awaiting payment: kept so a dismissed payment can be retried on the same Razorpay order. */
-type PendingPayment = {
+export type PendingPayment = {
   orderId: string;
   orderNumber?: string;
   requiresPayment?: boolean;
   razorpay?: { keyId: string; orderId: string; amountPaise: number; currency: string };
 };
 type RazorpayResult = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
+type SavedPayment = PendingPayment & { savedAt: number; totals: Totals; addressId?: string; proof?: RazorpayResult };
+const paymentStorageKey = (token: string) => "oho-pending-payment-" + token.slice(-24);
+
+export function readPendingPayment(token: string): SavedPayment | null {
+  if (!token) return null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(paymentStorageKey(token)) || "null") as SavedPayment | null;
+    if (!saved?.orderId || !saved.requiresPayment || !saved.razorpay || !saved.totals ||
+      !Number.isFinite(saved.savedAt) || Date.now() - saved.savedAt > 86400000) return null;
+    return saved;
+  } catch {
+    return null;
+  }
+}
+
+function savePendingPayment(token: string, payment: SavedPayment | null) {
+  try {
+    if (payment) sessionStorage.setItem(paymentStorageKey(token), JSON.stringify(payment));
+    else sessionStorage.removeItem(paymentStorageKey(token));
+  } catch {
+    // Payment can still be retried in this view when browser storage is unavailable.
+  }
+}
 type RazorpayCtor = new (options: object) => { open(): void; on(event: string, fn: (r: { error?: { description?: string } }) => void): void };
 
 function loadRazorpay(): Promise<RazorpayCtor> {
@@ -25,7 +48,7 @@ function loadRazorpay(): Promise<RazorpayCtor> {
 }
 
 /** Opens Razorpay (UPI, cards, net banking). Resolves only on success; closing the window rejects. */
-async function collectPayment(p: PendingPayment): Promise<RazorpayResult> {
+export async function collectPayment(p: PendingPayment): Promise<RazorpayResult> {
   if (!p.razorpay) throw Error("The server did not return payment details.");
   const Razorpay = await loadRazorpay();
   return new Promise((resolve, reject) => {
@@ -90,8 +113,9 @@ export default function Checkout({
     [busy, setBusy] = useState(true),
     [version, retry] = useState(0);
   const placing = useRef(false);
-  const pending = useRef<PendingPayment | null>(null);
-  const [awaitingPayment, setAwaitingPayment] = useState("");
+  const pending = useRef<SavedPayment | null>(readPendingPayment(token));
+  const [awaitingPayment, setAwaitingPayment] = useState(pending.current?.orderNumber || pending.current?.orderId || "");
+  const bill = pending.current?.totals || totals;
   useEffect(() => {
     let active = true;
     setBusy(true);
@@ -106,10 +130,10 @@ export default function Checkout({
           (m) => m.isActive && ["wallet", "cod", "online"].includes(m.type),
         );
         setAddresses(a.data);
-        setAddress(a.data.find((r) => r.ecomAvailable !== false)?._id ?? "");
+        setAddress(pending.current ? pending.current.addressId || "" : a.data.find((r) => r.ecomAvailable !== false)?._id ?? "");
         setAdding(!a.data.length);
         setMethods(available);
-        setMethod(available[0]?.type ?? "");
+        setMethod(pending.current ? "online" : available[0]?.type ?? "");
       })
       .catch((e) => active && setError(e.message))
       .finally(() => active && setBusy(false));
@@ -171,14 +195,14 @@ export default function Checkout({
     }
   }
   async function place() {
-    if (placing.current) return;
+    if (placing.current || (!pending.current && (!address || !method))) return;
     placing.current = true;
     onSubmitting(true);
     setBusy(true);
     setError("");
     try {
       // A dismissed online payment is retried on the same order instead of creating a new one.
-      let order = pending.current;
+      let order: PendingPayment | null = pending.current;
       if (!order) {
         const r = await request<PendingPayment>(
           "/user/checkout",
@@ -194,11 +218,23 @@ export default function Checkout({
       const id = order?.orderNumber || order?.orderId;
       if (!order || !id) throw Error("The server did not return an order confirmation.");
       if (order.requiresPayment) {
-        pending.current = order;
+        pending.current = pending.current || {
+          orderId: order.orderId,
+          orderNumber: order.orderNumber,
+          requiresPayment: true,
+          razorpay: order.razorpay,
+          addressId: address,
+          totals,
+          savedAt: Date.now(),
+        };
+        savePendingPayment(token, pending.current);
         setAwaitingPayment(id);
-        const paid = await collectPayment(order);
+        const paid = pending.current.proof || await collectPayment(order);
+        pending.current.proof = paid;
+        savePendingPayment(token, pending.current);
         await request("/user/confirm-order-payment/" + encodeURIComponent(order.orderId), token, paid);
         pending.current = null;
+        savePendingPayment(token, null);
         setAwaitingPayment("");
       }
       onPlaced(id);
@@ -218,12 +254,14 @@ export default function Checkout({
   return (
     <div className="checkout">
       <h2>Checkout</h2>
+      {awaitingPayment && <p className="checkoutProvider" role="status">Order {awaitingPayment} is awaiting payment confirmation. Your saved order total is {currency(bill.grandTotal)}. Resume below or check your <a href="/orders">order history</a>.</p>}
       {error && (
         <p role="alert">
           {error}{" "}
           <button onClick={() => retry((v) => v + 1)}>Reload checkout</button>
         </p>
       )}
+      <fieldset className="checkoutDelivery" aria-label="Delivery address" disabled={!!awaitingPayment || busy}>
       <h3>Delivery address</h3>
       {busy && !addresses.length && !adding ? (
         <p role="status">Loading delivery and payment options…</p>
@@ -364,6 +402,11 @@ export default function Checkout({
           >
             Add delivery address
           </button>
+        </>
+      )}
+      </fieldset>
+      {!adding && (
+        <aside className="checkoutPayment" aria-label="Payment and order summary">
           <h3>Payment</h3>
           {methods.map((m) => (
             <label className="choice" key={m.type}>
@@ -381,36 +424,37 @@ export default function Checkout({
           {!busy && !methods.length && (
             <p>No supported payment method is currently available.</p>
           )}
+          {method === "online" && <p className="checkoutProvider">Secure payment through Razorpay</p>}
           <div className="bill">
             <span>Subtotal</span>
-            <span>{currency(totals.subTotal)}</span>
+            <span>{currency(bill.subTotal)}</span>
           </div>
           <div className="bill">
             <span>Tax</span>
-            <span>{currency(totals.taxTotal)}</span>
+            <span>{currency(bill.taxTotal)}</span>
           </div>
           <div className="bill">
             <span>Delivery</span>
-            <span>{currency(totals.shippingCharge)}</span>
+            <span>{currency(bill.shippingCharge)}</span>
           </div>
           <div className="bill">
             <span>Order total</span>
-            <strong>{currency(totals.grandTotal)}</strong>
+            <strong>{currency(bill.grandTotal)}</strong>
           </div>
           <button
             className="primary wide"
-            disabled={!address || !method || busy}
+            disabled={busy || (!awaitingPayment && (!address || !method))}
             onClick={place}
           >
             {busy
               ? "Please wait…"
               : awaitingPayment
-                ? "Retry payment"
+                ? pending.current?.proof ? "Verify payment" : "Retry payment"
                 : method === "online"
                   ? "Pay " + currency(totals.grandTotal)
                   : "Place order"}
           </button>
-        </>
+        </aside>
       )}
     </div>
   );

@@ -21,8 +21,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (reduced) return;
     const lenis = new Lenis({
-      lerp: 0.1,
+      lerp: 0.14,
       smoothWheel: true,
+      syncTouch: false,
+      autoRaf: false,
       anchors: true,
       allowNestedScroll: true,
       // Open dialogs (bag, product, filters) keep native scrolling so the page behind them stays put.
@@ -41,10 +43,16 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   }, [reduced]);
 
   useEffect(() => {
-    const refresh = () => ScrollTrigger.refresh();
+    let active = true;
+    const refresh = () => {
+      if (active) ScrollTrigger.refresh();
+    };
     document.fonts?.ready.then(refresh);
     window.addEventListener("load", refresh);
-    return () => window.removeEventListener("load", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("load", refresh);
+    };
   }, []);
 
   const scrollTo = useCallback<SmoothScrollContextValue["scrollTo"]>(
@@ -52,7 +60,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       const offset = opts?.offset ?? 0;
       const lenis = lenisRef.current;
       if (lenis) {
-        lenis.scrollTo(target, { offset, immediate: opts?.immediate, duration: 1.6 });
+        lenis.scrollTo(target, { offset, immediate: opts?.immediate, duration: 0.9 });
         return;
       }
       const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;

@@ -47,7 +47,8 @@ export type Envelope<T> = {
   data: T[];
   message: string;
   summary?: Totals;
-  pagination?: { pages: number; total?: number };
+  categories?: Option[];
+  pagination?: { pages: number; total?: number; page?: number; limit?: number };
 };
 export const currency = (n?: number | null) =>
   n == null
@@ -71,7 +72,8 @@ export async function request<T>(
   const publicDirectory=method==="GET" && !token && /^\/public\/(?:categories|sub-categories|cities)(?:[/?]|$)/.test(path);
   const cached=publicDirectory && directories.get(path);
   if(cached && cached.expires>Date.now() && !signal?.aborted)return cached.value as Envelope<T>;
-  const res = await fetch(API_BASE + path, {
+    const timeoutMs = path === "/user/auth/otp/send" ? 65000 : 15000;
+    const res = await fetch(API_BASE + path, {
     method,
     headers: {
       Accept: "application/json",
@@ -79,7 +81,7 @@ export async function request<T>(
       ...(body ? { "Content-Type": "application/json" } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
-    signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
+      signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
   });
   const result = await res.json().catch(() => null);
   if (!res.ok || !result || !Array.isArray(result.data)) {
@@ -95,18 +97,18 @@ export async function request<T>(
   }
   return result;
 }
-export const studio = [
-  ["headphones", "Studio headphones", "Audio"],
-  ["sneaker", "Everyday runners", "Footwear"],
-  ["perfume", "Amber perfume", "Fragrance"],
-  ["watch", "Classic dial watch", "Accessories"],
-  ["saree", "Woven silk saree", "Fashion"],
-  ["brass-lantern", "Brass lantern", "Home"],
-].map(
-  ([id, name, category]): Product => ({
-    _id: "studio-" + id,
-    name,
-    thumbnail: "/media/products/" + id + ".webp",
-    category: { _id: category, name: category },
-  }),
-);
+export const studio: Product[] = import.meta.env.VITE_STUDIO_PREVIEWS === "false"
+  ? []
+  : previewCatalog.map(item => {
+    const gallery = item.images.map(image => "/media/catalog-previews/" + image);
+    return {
+      _id: "studio-preview-" + item.id,
+      name: item.name,
+      shortDescription: item.shortDescription,
+      description: item.description,
+      thumbnail: gallery[0],
+      gallery,
+      category: { _id: item.category, name: item.category },
+    };
+  });
+import previewCatalog from "../../../Backend/scripts/fixtures/local-catalog-v2/catalog.json";

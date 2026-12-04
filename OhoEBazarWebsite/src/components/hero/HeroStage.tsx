@@ -458,7 +458,7 @@ function Floor() {
       <planeGeometry args={[60, 60]} />
       <MeshReflectorMaterial
         blur={[420, 140]}
-        resolution={512}
+        resolution={256}
         mixBlur={1}
         mixStrength={6}
         mixContrast={1}
@@ -502,7 +502,7 @@ function Scene(props: HeroStageProps) {
         <Product key={p.key} product={p} texture={textures[i]!} shadowMap={shadowMap} frame={frame} />
       ))}
       <Sparkles count={28} scale={[9, 5, 5]} position={[0.3, 0.6, 0]} size={2.2} speed={0.18} opacity={0.5} color="#ffb06a" />
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={0}>
         <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.86} luminanceSmoothing={0.2} />
         <Vignette offset={0.2} darkness={0.78} />
       </EffectComposer>
@@ -514,23 +514,29 @@ function Scene(props: HeroStageProps) {
 export default function HeroStage(props: HeroStageProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
+  const [tabVisible, setTabVisible] = useState(() => !document.hidden);
 
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
     const io = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), { rootMargin: "80px" });
     io.observe(el);
-    return () => io.disconnect();
+    const onVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   return (
     <div ref={wrap} className="absolute inset-0" aria-hidden>
       <Canvas
         flat
-        dpr={[1, 1.5]}
+        dpr={[1, 1.25]}
         camera={{ position: [0, 0.6, 13], fov: 28, near: 0.1, far: 80 }}
         gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
-        frameloop={visible ? "always" : "never"}
+        frameloop={visible && tabVisible ? "always" : "never"}
         eventSource={props.eventSource as RefObject<HTMLElement>}
         eventPrefix="client"
         style={{ position: "absolute", inset: 0 }}
