@@ -1,4 +1,49 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import "./signIn.css";
+
+/** Four one-digit boxes posting one "otp" field: auto-advance, backspace back, paste or SMS autofill fills all. */
+function OtpBoxes({ label, onComplete }: { label: string; onComplete: () => void }) {
+  const [digits, setDigits] = useState(["", "", "", ""]);
+  const boxes = useRef<(HTMLInputElement | null)[]>([]);
+  useEffect(() => boxes.current[0]?.focus(), []);
+  function fill(from: number, text: string) {
+    const clean = text.replace(/\D/g, "").slice(0, 4 - from).split("");
+    if (!clean.length) return;
+    const next = [...digits];
+    clean.forEach((d, i) => (next[from + i] = d));
+    setDigits(next);
+    boxes.current[Math.min(from + clean.length, 3)]?.focus();
+    if (next.every(Boolean)) setTimeout(onComplete, 0);
+  }
+  return (
+    <fieldset className="otpBoxes">
+      <legend>{label}</legend>
+      <input type="hidden" name="otp" value={digits.join("")} />
+      <div>
+        {digits.map((d, i) => (
+          <input
+            key={i}
+            ref={(el) => { boxes.current[i] = el; }}
+            value={d}
+            inputMode="numeric"
+            autoComplete={i === 0 ? "one-time-code" : "off"}
+            maxLength={i === 0 ? 4 : 1}
+            aria-label={"Digit " + (i + 1) + " of 4"}
+            required
+            onChange={(e) => {
+              if (!e.target.value) { const next = [...digits]; next[i] = ""; setDigits(next); return; }
+              fill(i, e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Backspace" && !d && i > 0) boxes.current[i - 1]?.focus();
+            }}
+            onPaste={(e) => { e.preventDefault(); fill(i, e.clipboardData.getData("text")); }}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 import { useStoreI18n } from "../i18n/LanguageProvider";
 import { request } from "./api";
 import { clearPendingReferral, readPendingReferral, savePendingReferral } from "../lib/referral-attribution";
@@ -20,11 +65,22 @@ export default function SignIn({
   const collectingProfile = mode === "register" && !!registrationToken;
   const purpose = mode === "register" ? "register" : "login";
   const [showPassword,setShowPassword]=useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const [wait, setWait] = useState(0);
+  useEffect(() => {
+    if (!wait) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
   return (
     <>
       <h2 lang={lang}>{mode === "register" ? translate("Create account", "खाता बनाएँ") : translate("Welcome back.", "फिर से स्वागत है।")}</h2>
+      {usingOtp && !sentTo && (
+        <p className="authLead">{translate("We'll text a 4-digit code to your mobile.", "हम आपके मोबाइल पर 4 अंकों का कोड भेजेंगे।")}</p>
+      )}
       <form
-        className="authForm"
+        ref={form}
+        className="authForm authStep"
         lang={lang}
         key={mode + sentTo + (collectingProfile ? ":profile" : "")}
         onSubmit={(e) => {
@@ -37,6 +93,7 @@ export default function SignIn({
                 purpose,
               });
               setSentTo(String(fields.phone));
+              setWait(30);
               return;
             }
             if (mode === "register" && !collectingProfile) {
@@ -91,27 +148,33 @@ export default function SignIn({
         {usingOtp && !sentTo && (
           <label>
             {translate("Mobile number", "मोबाइल नंबर")}
-            <input
-              name="phone"
-              autoComplete="tel"
-              inputMode="numeric"
-              pattern="[0-9]{10}"
-              required
-            />
+            <span className="phoneField">
+              <span aria-hidden="true">+91</span>
+              <input
+                name="phone"
+                autoComplete="tel-national"
+                inputMode="numeric"
+                pattern="[6-9][0-9]{9}"
+                placeholder="98765 43210"
+                title={translate("10-digit Indian mobile number", "10 अंकों का भारतीय मोबाइल नंबर")}
+                onInput={(e) => {
+                  // Accept pasted "+91 98765 43210" / "098765…": keep the 10-digit mobile number.
+                  let v = e.currentTarget.value.replace(/\D/g, "");
+                  if (v.length > 10 && v.startsWith("91")) v = v.slice(2);
+                  if (v.length > 10 && v.startsWith("0")) v = v.slice(1);
+                  e.currentTarget.value = v.slice(0, 10);
+                }}
+                required
+              />
+            </span>
           </label>
         )}
         {usingOtp && !collectingProfile ? (
           sentTo && (
-            <label>
-              {translate("Code sent to", "कोड भेजा गया")} {sentTo}
-              <input
-                name="otp"
-                autoComplete="one-time-code"
-                inputMode="numeric"
-                pattern="[0-9]{4}"
-                required
-              />
-            </label>
+            <OtpBoxes
+              label={translate("Enter the 4-digit code sent to", "भेजा गया 4 अंकों का कोड डालें") + " +91 " + sentTo}
+              onComplete={() => form.current?.requestSubmit()}
+            />
           )
         ) : (
           <>
@@ -144,14 +207,22 @@ export default function SignIn({
           <p role="status">{translate("Sending your code. This can take up to a minute.", "आपका कोड भेजा जा रहा है। इसमें एक मिनट तक लग सकता है।")}</p>
         )}
       </form>
-      {usingOtp && sentTo && (
-        <button
-          className="textBtn"
-          disabled={busy}
-          onClick={() => { setSentTo(""); setRegistrationToken(""); }}
-        >
-          {translate("Change number or request another code", "नंबर बदलें या नया कोड मँगाएँ")}
-        </button>
+      {usingOtp && sentTo && !collectingProfile && (
+        <div className="otpActions">
+          <button
+            className="textBtn"
+            disabled={busy || wait > 0}
+            onClick={() => void run(async () => {
+              await request("/user/auth/otp/send", "", { phone: sentTo, purpose });
+              setWait(30);
+            })}
+          >
+            {wait > 0 ? translate("Resend code in ", "नया कोड ") + wait + "s" : translate("Resend code", "कोड दोबारा भेजें")}
+          </button>
+          <button className="textBtn" disabled={busy} onClick={() => { setSentTo(""); setRegistrationToken(""); setWait(0); }}>
+            {translate("Change number", "नंबर बदलें")}
+          </button>
+        </div>
       )}
       <button
         disabled={busy}

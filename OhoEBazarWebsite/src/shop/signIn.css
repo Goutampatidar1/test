@@ -1,0 +1,49 @@
+/* Sign-in steps: phone with +91, four OTP boxes, resend timer. */
+.authStep { animation: authStepIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes authStepIn { from { opacity: 0; transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) { .authStep { animation: none; } }
+
+.phoneField {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-elev-1);
+  overflow: hidden;
+}
+.phoneField:focus-within { border-color: var(--saffron); box-shadow: 0 0 0 3px rgb(215 91 14 / 0.15); }
+.phoneField > span {
+  display: grid;
+  place-items: center;
+  padding: 0 14px;
+  border-right: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.phoneField input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+  letter-spacing: 0.04em;
+}
+
+.otpBoxes { border: 0; margin: 0; padding: 0; min-width: 0; }
+.otpBoxes legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
+.otpBoxes > div { display: grid; grid-template-columns: repeat(4, 56px); gap: 12px; }
+.otpBoxes input {
+  width: 56px;
+  height: 60px;
+  padding: 0;
+  text-align: center;
+  font: 700 1.5rem/1 var(--font-body);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-elev-1);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.otpBoxes input:focus { outline: none; border-color: var(--saffron); box-shadow: 0 0 0 3px rgb(215 91 14 / 0.15); transform: translateY(-1px); }
+.otpActions { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .otpBoxes input:focus { transform: none; } }

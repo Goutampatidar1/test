@@ -224,12 +224,22 @@ function Modal({
         }
       }}
     >
-      <div className="sheetTop">
-        <span className="mono">OHO / {title === "product" ? translate("PRODUCT", "उत्पाद") : title === "account" ? translate("ACCOUNT", "खाता") : title.toUpperCase()}</span>
-        <button aria-label={translate("Close panel", "पैनल बंद करें")} onClick={onClose}>
-          <X />
-        </button>
-      </div>
+      {wide ? (
+        <div className="sheetTop">
+          <span className="mono">OHO / {title === "product" ? translate("PRODUCT", "उत्पाद") : title.toUpperCase()}</span>
+          <button aria-label={translate("Close panel", "पैनल बंद करें")} onClick={onClose}>
+            <X />
+          </button>
+        </div>
+      ) : (
+        // Bag, checkout, account, orders, tracking open as full pages with a page bar.
+        <div className="sheetTop pageBar">
+          <img src="/oho-logo.png" alt="OHO E-Bazar" width="96" height="46" />
+          <button className="pageBack" onClick={onClose}>
+            <ArrowLeft size={18} aria-hidden="true" /> {translate("Back to shop", "दुकान पर लौटें")}
+          </button>
+        </div>
+      )}
       {children}
     </dialog>
   );

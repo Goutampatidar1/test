@@ -893,3 +893,59 @@
   .trustStrip li { padding: 10px 12px; gap: 8px; }
   .trustStrip svg { width: 22px; height: 22px; }
 }
+
+/* Bag, checkout, account, orders and tracking: full pages instead of side drawers. */
+.store .sheet:not(.large) {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0 max(20px, calc((100vw - 760px) / 2)) 64px;
+  border-radius: 0;
+  animation: pageIn 0.3s ease;
+}
+.store .sheet:not(.large)::backdrop {
+  background: var(--bg);
+}
+.store .pageBar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 calc(-1 * max(20px, calc((100vw - 760px) / 2))) 24px;
+  padding: 12px max(20px, calc((100vw - 760px) / 2));
+  background: var(--bg-elev-1);
+  border-bottom: 1px solid var(--line);
+}
+.store .pageBar img {
+  width: 96px;
+  height: 46px;
+  object-fit: contain;
+}
+.store .pageBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-elev-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+.store .pageBack:hover { border-color: var(--text); }
+@keyframes pageIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .store .sheet:not(.large) { animation: none; } }
+.store .sheetTop.pageBar .pageBack {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 0.92rem;
+}
+.authLead { margin: -4px 0 16px; color: var(--text-muted); }
