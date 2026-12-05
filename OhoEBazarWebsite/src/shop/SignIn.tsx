@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./signIn.css";
+import { Banknote, ShieldCheck, Truck } from "lucide-react";
+import { Cutout } from "../components/media/Photo";
 
 /** Four one-digit boxes posting one "otp" field: auto-advance, backspace back, paste or SMS autofill fills all. */
 function OtpBoxes({ label, onComplete }: { label: string; onComplete: () => void }) {
@@ -72,8 +74,33 @@ export default function SignIn({
     const t = setTimeout(() => setWait((w) => w - 1), 1000);
     return () => clearTimeout(t);
   }, [wait]);
+  // Mobile + OTP flows show progress: login is Mobile → Verify, sign-up adds Your details.
+  const steps = mode === "register"
+    ? [translate("Mobile", "मोबाइल"), translate("Verify", "सत्यापन"), translate("Your details", "आपकी जानकारी")]
+    : [translate("Mobile", "मोबाइल"), translate("Verify", "सत्यापन")];
+  const step = collectingProfile ? 2 : sentTo ? 1 : 0;
   return (
-    <>
+    <div className="authLayout" lang={lang}>
+      <aside className="authBrand" aria-hidden="true">
+        <p className="authBrandKicker">OHO E-BAZAR</p>
+        <p className="authBrandTitle">{translate("Your city's bazaar, in your pocket.", "आपके शहर का बाज़ार, आपकी जेब में।")}</p>
+        <Cutout className="authBrandArt" name="headphones" alt="" sizes="(min-width: 900px) 22vw, 40vw" />
+        <ul>
+          <li><Banknote />{translate("Cash on delivery", "डिलीवरी पर भुगतान")}</li>
+          <li><ShieldCheck />{translate("Secure UPI & card payments", "सुरक्षित UPI और कार्ड भुगतान")}</li>
+          <li><Truck />{translate("Track every order", "हर ऑर्डर ट्रैक करें")}</li>
+        </ul>
+      </aside>
+      <div className="authCard">
+      {usingOtp && (
+        <ol className="authSteps" aria-label={translate("Progress", "प्रगति")}>
+          {steps.map((label, i) => (
+            <li key={label} data-state={i < step ? "done" : i === step ? "current" : "next"} aria-current={i === step ? "step" : undefined}>
+              <span>{i < step ? "✓" : i + 1}</span>{label}
+            </li>
+          ))}
+        </ol>
+      )}
       <h2 lang={lang}>{mode === "register" ? translate("Create account", "खाता बनाएँ") : translate("Welcome back.", "फिर से स्वागत है।")}</h2>
       {usingOtp && !sentTo && (
         <p className="authLead">{translate("We'll text a 4-digit code to your mobile.", "हम आपके मोबाइल पर 4 अंकों का कोड भेजेंगे।")}</p>
@@ -250,6 +277,7 @@ export default function SignIn({
           ? translate("Already registered? Sign in", "पहले से खाता है? लॉगिन करें")
           : translate("New here? Create an account", "नए हैं? खाता बनाएँ")}
       </button>
-    </>
+      </div>
+    </div>
   );
 }
