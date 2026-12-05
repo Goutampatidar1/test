@@ -13,8 +13,10 @@ test("@e2e /cart prompts guests to sign in", async ({ page }) => {
 
 test("@e2e /checkout asks a signed-out shopper to sign in", async ({ page }) => {
   await page.goto("/checkout");
-  await expect(page.getByRole("dialog").getByRole("textbox").first()).toBeVisible();
-  await expect(page.getByRole("dialog")).toContainText(/sign in|mobile|phone/i);
+  // Sign-in is a full page under the site header, not a dialog.
+  const main = page.locator("#shopping-main");
+  await expect(main.locator('input[name="phone"]')).toBeVisible();
+  await expect(main).toContainText(/mobile/i);
 });
 
 test("@e2e /category/:id shows that category's products", async ({ page }) => {

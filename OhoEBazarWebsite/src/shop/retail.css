@@ -1061,3 +1061,34 @@
   cursor: pointer;
 }
 .retailStore .accountSignOut:hover { border-color: #9b1d2a; background: #fbe7e8; }
+
+/* Shared header on pages outside the shop: only the header, not a full-height page. */
+.store.retailStore.siteHeader { min-height: 0; background: transparent; }
+
+/* 404 */
+.notFound {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-height: 60vh;
+  align-content: center;
+  padding: 48px 20px;
+  text-align: center;
+}
+.notFoundCode { margin: 0; font: 600 clamp(4rem, 12vw, 7rem) / 1 var(--font-display); color: var(--saffron); }
+.notFound h1 { margin: 0; font: 500 clamp(1.6rem, 3.6vw, 2.4rem) / 1.15 var(--font-display); }
+.notFound p { margin: 0; color: var(--text-muted); }
+.notFound div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+.notFound a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-elev-1);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.notFound a.notFoundPrimary { background: var(--text); border-color: var(--text); color: #fff; }

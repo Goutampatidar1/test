@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import ProductStudio from "../shop/ProductStudio";
 import { useStoreI18n } from "../i18n/LanguageProvider";
+import SiteHeader from "../shop/SiteHeader";
 import { photo } from "../shop/api";
 import {
   allIndiaPath,
@@ -27,28 +28,9 @@ import { applyMetadata } from "../lib/client-metadata";
 import {
   AllIndiaCommerceProvider,
   AllIndiaCommercePage,
-  IndiaAccountLink,
   IndiaPurchaseControls,
 } from "./commerce";
 
-function IndiaNavigation() {
-  const { translate } = useStoreI18n();
-  return (
-    <header className="indiaNavigation">
-      <a href="/" className="indiaLogo" aria-label={translate("OHO E-Bazar home", "ओहो ई-बाज़ार होम")}>
-        <img src="/oho-logo.png" alt="OHO E-Bazar" width="96" height="50" />
-      </a>
-      <nav aria-label={translate("Shopping navigation", "खरीदारी नेविगेशन")}>
-        <a href="/shop">{translate("Local shop", "स्थानीय दुकान")}</a>
-        <a href="/all-india" aria-current="page">
-          {translate("All India", "पूरे भारत में")}
-        </a>
-        <a href="/#download-app">{translate("Get the app", "ऐप डाउनलोड करें")}</a>
-      </nav>
-      <IndiaAccountLink />
-    </header>
-  );
-}
 
 function ProductInformation({
   product,
@@ -272,7 +254,7 @@ function AllIndiaContent() {
       <a className="indiaSkip" href="#india-main">
         {translate("Skip to content", "सीधे सामग्री पर जाएँ")}
       </a>
-      <IndiaNavigation />
+      <SiteHeader />
       <main id="india-main">
         {commercePage ? (
           <AllIndiaCommercePage page={commercePage} />

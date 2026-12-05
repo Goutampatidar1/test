@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
+import SiteHeader from "../shop/SiteHeader";
 import {
   ArrowRight,
   Check,
@@ -231,33 +232,12 @@ export default function ReferralPage() {
       <a href="#ref-main" className="refSkip">
         Skip to referral programme
       </a>
-      <header className="refHeader">
-        <a href="/" aria-label="OHO E-Bazar home" className="refBrand">
-          <img src="/oho-logo.png" alt="OHO E-Bazar" width="96" height="50" />
-        </a>
-        <nav aria-label="Shopping navigation">
-          <a href="/shop">Shop</a>
-          <a href="/all-india">All India</a>
-          <a href="/refer-and-earn" aria-current="page">
-            Refer &amp; Earn
-          </a>
-        </nav>
-        {token ? (
-          <a href="/account" className="refAccount">
-            My account <ArrowRight size={16} />
-          </a>
-        ) : (
-          <button
-            className="refAccount"
-            onClick={() => {
-              setActionError("");
-              setShowLogin(true);
-            }}
-          >
-            Login <ArrowRight size={16} />
-          </button>
-        )}
-      </header>
+      <SiteHeader
+        onAccount={token ? undefined : () => {
+          setActionError("");
+          setShowLogin(true);
+        }}
+      />
       <main id="ref-main">
         <section className="refHero">
           <div>

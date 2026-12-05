@@ -71,6 +71,7 @@ const panelRoutes = { bag: "/cart", checkout: "/checkout", history: "/orders", a
 const pageLabels: Partial<Record<Panel, [string, string]>> = {
   product: ["Product details", "उत्पाद की जानकारी"], bag: ["Cart", "कार्ट"], checkout: ["Checkout", "चेकआउट"],
   history: ["Orders", "ऑर्डर"], receipt: ["Order confirmation", "ऑर्डर की पुष्टि"],
+  account: ["Account", "खाता"], tracking: ["Track order", "ऑर्डर ट्रैक करें"], area: ["Delivery area", "डिलीवरी क्षेत्र"],
 };
 type HistoryRow = {
   orderId: string;
@@ -403,7 +404,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     retryWishlist,
     wishlistLoading,
   } = useWishlist(token);
-  const [onlySaved, setOnlySaved] = useState(false);
+  const [onlySaved, setOnlySaved] = useState(entry.get("saved") === "1");
   const [maxPrice, setMaxPrice] = useState(entry.get("maxPrice") || "");
   const [minRating, setMinRating] = useState(entry.get("minRating") || "");
   const [subCategory, setSubCategory] = useState(
