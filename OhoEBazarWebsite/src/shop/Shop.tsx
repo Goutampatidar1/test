@@ -1251,10 +1251,10 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     <button
                       className="cardAdd"
                       disabled={p.inStock === false}
-                      aria-label={(p.inStock === false ? translate("Out of stock: ", "स्टॉक में नहीं है: ") : options ? translate("Choose options for ", "विकल्प चुनें ") : translate("Add to bag: ", "कार्ट में जोड़ें: ")) + p.name}
+                      aria-label={(p.inStock === false ? translate("Out of stock: ", "स्टॉक में नहीं है: ") : options ? translate("Choose options for ", "विकल्प चुनें ") : translate("Add to cart: ", "कार्ट में जोड़ें: ")) + p.name}
                       onClick={() => quickAdd(p)}
                     >
-                      {p.inStock === false ? translate("Out of stock", "स्टॉक में नहीं है") : options ? translate("Choose options", "विकल्प चुनें") : translate("Add to bag", "कार्ट में जोड़ें")}
+                      {p.inStock === false ? translate("Out of stock", "स्टॉक में नहीं है") : options ? translate("Choose options", "विकल्प चुनें") : translate("Add to cart", "कार्ट में जोड़ें")}
                     </button>
                   </article>
                   );
@@ -1896,18 +1896,21 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                         <span>{o.productName}</span>
                       </div>
                       <div>
-                        {o.statusLabel}
+                        <span className="orderStatus" data-tone={/deliver(ed)?$/i.test(o.statusLabel) && !/out for/i.test(o.statusLabel) ? "done" : /cancel|fail|return/i.test(o.statusLabel) ? "stop" : /ship|out for|dispatch/i.test(o.statusLabel) ? "move" : "wait"}>
+                          {o.statusLabel}
+                        </span>
                         <b>{currency(o.totalAmount)}</b>
+                        <span className="orderTrack">{translate("Track order", "ऑर्डर ट्रैक करें")} →</span>
                       </div>
                     </button>
                   ))
                 ) : (
-                  <p>
+                  <p className="emptyState">
                     {orders
-                      ? "No orders to display."
+                      ? translate("No orders yet. Your orders will appear here.", "अभी कोई ऑर्डर नहीं है। आपके ऑर्डर यहाँ दिखेंगे।")
                       : error
-                        ? "Order history is unavailable."
-                        : "Loading orders…"}
+                        ? translate("Order history is unavailable.", "ऑर्डर इतिहास उपलब्ध नहीं है।")
+                        : translate("Loading orders…", "ऑर्डर लोड हो रहे हैं…")}
                   </p>
                 )}
               </>

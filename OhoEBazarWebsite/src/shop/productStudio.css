@@ -185,7 +185,7 @@
 }
 @media (max-width: 760px) {
   .sheet .detail:has(.ohoGallery) { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .ohoGallery-frame .detailPic, .ohoGallery-stage { aspect-ratio: 1.45; }
+  .ohoGallery-frame .detailPic, .ohoGallery-stage { aspect-ratio: 1; }
   .ohoGallery .ohoGallery-modes button { min-height: 44px; }
   .ohoGallery-nav button, .ohoGallery-adjust button { width: 44px; height: 44px; }
 }

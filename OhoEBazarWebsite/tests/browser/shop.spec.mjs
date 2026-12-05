@@ -57,7 +57,7 @@ test("card quick-add prompts guests to log in without writing to the cart", asyn
     if (request.method() !== "GET" && request.url().includes("/user/cart")) writes.push(request.url());
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Add to bag: QA headphones", exact: true }).click();
+  await page.getByRole("button", { name: "Add to cart: QA headphones", exact: true }).click();
   await expect(page.locator(".cartLoginStatus")).toContainText("Please log in first.");
   expect(writes).toEqual([]);
 });
@@ -83,7 +83,7 @@ test("closing a pending quick-add cancels it before the product is reopened", as
     await route.fulfill({ response });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Add to bag: QA headphones", exact: true }).click();
+  await page.getByRole("button", { name: "Add to cart: QA headphones", exact: true }).click();
   await page.getByRole("button", { name: "Close panel" }).click();
   await page.waitForTimeout(700);
   await page.locator(".cardName").filter({ hasText: "QA headphones" }).click();
@@ -99,7 +99,7 @@ test("quick-add waits for options when details reveal a multi-variant product", 
     await route.fulfill({ json: body });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Add to bag: QA headphones", exact: true }).click();
+  await page.getByRole("button", { name: "Add to cart: QA headphones", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Variant", exact: true })).toHaveValue("QA-S");
   await expect(page.locator(".cartLoginStatus")).toBeHidden();
 });
