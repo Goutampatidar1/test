@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { request } from "./api";
 import { useStoreI18n } from "../i18n/LanguageProvider";
 
 type Profile = { name: string; email?: string };
 type Address = { _id: string; addressLine: string; fullName: string };
 
-export default function AccountProfile({ token }: { token: string }) {
+/** Account header (avatar, name, email), the caller's shortcut tiles, then profile and address cards. */
+export default function AccountProfile({ token, children }: { token: string; children?: ReactNode }) {
   const { lang, translate } = useStoreI18n();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -47,10 +48,14 @@ export default function AccountProfile({ token }: { token: string }) {
     <div className="accountProfile productFacts" lang={lang}>
       {profile ? (
         <>
-          <p>
-            <b>{profile.name}</b>
-            {profile.email && <> · {profile.email}</>}
-          </p>
+          <div className="accountHead">
+            <span className="accountAvatar" aria-hidden="true">{(profile.name || "?").trim().charAt(0).toUpperCase()}</span>
+            <div>
+              <b>{profile.name}</b>
+              {profile.email && <span>{profile.email}</span>}
+            </div>
+          </div>
+          {children}
           <details>
             <summary>{translate("Edit profile", "प्रोफ़ाइल बदलें")}</summary>
             <form

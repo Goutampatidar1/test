@@ -995,3 +995,69 @@
     margin-inline: auto;
   }
 }
+
+/* Account page: profile header, shortcut tiles, profile/address cards, sign out. */
+.retailStore .accountProfile { display: grid; gap: 16px; }
+.retailStore .accountHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.retailStore .accountHead > div { display: grid; gap: 2px; min-width: 0; }
+.retailStore .accountHead b { font-size: 1.15rem; }
+.retailStore .accountHead span:not(.accountAvatar) { color: var(--text-muted); overflow-wrap: anywhere; }
+.retailStore .accountAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff9a3c, var(--saffron));
+  color: #fff;
+  font: 700 1.4rem/1 var(--font-body);
+}
+.retailStore .accountTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.retailStore .accountTiles button {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-height: 112px;
+  padding: 18px;
+  text-align: left;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.retailStore .accountTiles button:hover { border-color: var(--saffron); box-shadow: 0 8px 22px rgb(33 27 22 / 0.06); }
+.retailStore .accountTiles svg { width: 24px; height: 24px; margin-bottom: 6px; color: var(--saffron); }
+.retailStore .accountTiles small { color: var(--text-muted); font-size: 0.82rem; }
+.retailStore .accountProfile details {
+  padding: 4px 18px;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.retailStore .accountProfile summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
+.retailStore .accountSignOut {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: #9b1d2a;
+  font-weight: 600;
+  cursor: pointer;
+}
+.retailStore .accountSignOut:hover { border-color: #9b1d2a; background: #fbe7e8; }
