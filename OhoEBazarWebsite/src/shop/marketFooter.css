@@ -135,3 +135,95 @@
     min-height: 44px;
   }
 }
+
+/* ===== Dark premium footer ===== */
+.store .marketFooter.modernFooter {
+  --text: #f5f1ea;
+  --text-muted: #a8a29a;
+  --saffron: #ff9a3c;
+  position: relative;
+  overflow: hidden;
+  margin-top: 64px;
+  padding: 0 max(20px, calc((100vw - 1240px) / 2)) 0;
+  background: #141414;
+  color: #d8d2c8;
+  border-top: 0;
+}
+.modernFooter .footerApp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin: 0 0 48px;
+  padding: 32px 36px;
+  transform: translateY(-40px);
+  border-radius: 24px;
+  background: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.18), transparent 40%), linear-gradient(120deg, #ff8a1f, #d75b0e);
+  color: #fff;
+  box-shadow: 0 24px 60px rgb(215 91 14 / 0.35);
+}
+.modernFooter .footerApp p { margin: 0; color: rgb(255 255 255 / 0.9); max-width: 46ch; }
+.modernFooter .footerAppKicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; opacity: 0.85; }
+.modernFooter .footerApp .footerAppTitle { margin: 6px 0 6px; font: 500 clamp(1.6rem, 3vw, 2.3rem) / 1.1 var(--font-display); color: #fff; }
+.modernFooter .footerAppActions { display: flex; flex-wrap: wrap; gap: 12px; }
+.modernFooter .footerAppActions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.modernFooter .footerAppPrimary { background: #141414; color: #fff; }
+.modernFooter .footerAppPrimary:hover { background: #000; }
+.modernFooter .footerAppSecondary { background: rgb(255 255 255 / 0.16); color: #fff; border: 1px solid rgb(255 255 255 / 0.4); }
+.modernFooter .footerAppSecondary:hover { background: rgb(255 255 255 / 0.26); }
+
+.modernFooter .footerMain { margin-top: -24px; padding-bottom: 32px; border-bottom: 1px solid #2e2e2e; }
+.modernFooter .footerIdentity img { background: #f5f1ea; border-radius: 12px; }
+.modernFooter .footerIdentity p { color: #a8a29a; }
+.modernFooter .footerAllIndia { color: #ff9a3c; }
+.modernFooter h2 { color: #fff; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.modernFooter nav a,
+.modernFooter nav button,
+.modernFooter .footerMain a { color: #d8d2c8; }
+.modernFooter nav a:hover,
+.modernFooter nav button:hover { color: #ff9a3c; }
+
+.modernFooter .footerPay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.modernFooter .footerPay li {
+  padding: 6px 12px;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #d8d2c8;
+}
+.modernFooter .footerBase { position: relative; z-index: 1; border-top: 0; color: #a8a29a; }
+.modernFooter .footerBase a { color: #d8d2c8; }
+.modernFooter .footerWordmark {
+  margin: 8px 0 -0.18em;
+  font: 400 clamp(3.5rem, 14vw, 11rem) / 1 "Yatra One", var(--font-display);
+  color: transparent;
+  -webkit-text-stroke: 1px #3a3a3a;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .modernFooter .footerApp { padding: 24px 20px; transform: translateY(-28px); }
+  .modernFooter .footerAppActions a { flex: 1 1 auto; justify-content: center; }
+}
+.store .marketFooter.modernFooter h2 { color: #fff; }
+.store .marketFooter.modernFooter .footerAllIndia { color: #ff9a3c; }
+.store .marketFooter.modernFooter .footerSupportContacts p { color: var(--text-muted); }

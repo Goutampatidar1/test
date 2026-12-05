@@ -18,42 +18,25 @@ export default function MarketFooter({
   const { translate, categoryName } = useStoreI18n();
   return (
     <footer className="marketFooter modernFooter">
-      <div className="footerConnections">
-        <a href="/refer-and-earn" className="footerConnection">
-          <span className="footerConnectionIcon">
-            <Gift size={23} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>
-              {translate(
-                "Good finds are worth sharing.",
-                "अच्छी पसंद, अपनों के साथ।",
-              )}
-            </strong>
-            <span>{translate("Discover Refer & Earn", "रेफ़र करें और कमाएँ")}</span>
-          </span>
-          <ArrowRight size={21} aria-hidden="true" />
-        </a>
-        <a href="/#download-app" className="footerConnection">
-          <span className="footerConnectionIcon">
-            <Smartphone size={23} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>
-              {translate(
-                "Take your bazaar with you.",
-                "आपका बाज़ार, अब आपकी जेब में।",
-              )}
-            </strong>
-            <span>
-              {translate(
-                "Get the OHO Android app",
-                "ओहो Android ऐप डाउनलोड करें",
-              )}
-            </span>
-          </span>
-          <ArrowRight size={21} aria-hidden="true" />
-        </a>
+      <div className="footerApp">
+        <div>
+          <p className="footerAppKicker">{translate("OHO E-BAZAR APP", "ओहो ई-बाज़ार ऐप")}</p>
+          <p className="footerAppTitle">
+            {translate("Take your bazaar with you.", "आपका बाज़ार, अब आपकी जेब में।")}
+          </p>
+          <p>{translate("Order from local shops, pay your way and track every delivery.", "स्थानीय दुकानों से ऑर्डर करें, अपने तरीके से भुगतान करें और हर डिलीवरी ट्रैक करें।")}</p>
+        </div>
+        <div className="footerAppActions">
+          <a href="/#download-app" className="footerAppPrimary">
+            <Smartphone size={18} aria-hidden="true" />
+            {translate("Get the Android app", "Android ऐप डाउनलोड करें")}
+          </a>
+          <a href="/refer-and-earn" className="footerAppSecondary">
+            <Gift size={18} aria-hidden="true" />
+            {translate("Refer & Earn", "रेफ़र करें और कमाएँ")}
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
       </div>
       <div className="footerMain">
         <div className="footerIdentity">
@@ -112,6 +95,14 @@ export default function MarketFooter({
         </nav>
         <FooterSupport />
       </div>
+      <ul className="footerPay" aria-label={translate("Ways to pay", "भुगतान के तरीके")}>
+        <li>{translate("Cash on delivery", "डिलीवरी पर भुगतान")}</li>
+        <li>UPI</li>
+        <li>{translate("Cards", "कार्ड")}</li>
+        <li>{translate("Net banking", "नेट बैंकिंग")}</li>
+        <li>{translate("OHO wallet", "ओहो वॉलेट")}</li>
+      </ul>
+      <p className="footerWordmark" aria-hidden="true">ओहो ई-बाज़ार</p>
       <div className="footerBase">
         <span>© OHO E-Bazar</span>
         <a href="#storefront-top">
