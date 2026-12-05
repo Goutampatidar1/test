@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { request } from "./api";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 
 type SavedReview = { rating: number; review?: string };
 
@@ -12,6 +13,7 @@ export default function ReviewForm({
   token: string;
   onSaved: () => void;
 }) {
+  const { translate } = useStoreI18n();
   const [saved, setSaved] = useState<SavedReview | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -41,20 +43,20 @@ export default function ReviewForm({
   if (loading)
     return (
       <p role="status">
-        {message || "Loading your review…"}{" "}
+        {message || translate("Loading your review…", "आपकी समीक्षा लोड हो रही है…")}{" "}
         {message && (
           <button
             className="textBtn"
             onClick={() => retry((value) => value + 1)}
           >
-            Retry
+            {translate("Retry", "फिर कोशिश करें")}
           </button>
         )}
       </p>
     );
   return (
     <details className="reviewEditor">
-      <summary>{saved ? "Edit your review" : "Write a review"}</summary>
+      <summary>{saved ? translate("Edit your review", "अपनी समीक्षा बदलें") : translate("Write a review", "समीक्षा लिखें")}</summary>
       <form
         className="formGrid"
         onSubmit={async (event) => {
@@ -80,7 +82,7 @@ export default function ReviewForm({
         }}
       >
         <label>
-          Your rating
+          {translate("Your rating", "आपकी रेटिंग")}
           <select
             name="rating"
             required
@@ -88,17 +90,17 @@ export default function ReviewForm({
             disabled={busy}
           >
             <option value="" disabled>
-              Choose a rating
+              {translate("Choose a rating", "रेटिंग चुनें")}
             </option>
             {[5, 4, 3, 2, 1].map((rating) => (
               <option key={rating} value={rating}>
-                {rating} out of 5
+                {translate(`${rating} out of 5`, `5 में से ${rating}`)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Your review
+          {translate("Your review", "आपकी समीक्षा")}
           <textarea
             name="review"
             rows={4}
@@ -108,9 +110,9 @@ export default function ReviewForm({
           />
         </label>
         <button className="primary" disabled={busy}>
-          {busy ? "Saving…" : "Save review"}
+          {busy ? translate("Saving…", "सहेजा जा रहा है…") : translate("Save review", "समीक्षा सहेजें")}
         </button>
-        {message && <p role="status">{message}</p>}
+        {message && <p role="status">{message === "Your review has been saved." ? translate(message, "आपकी समीक्षा सहेज ली गई है।") : message}</p>}
       </form>
     </details>
   );

@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import ProductStudio from "../shop/ProductStudio";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 import { photo } from "../shop/api";
 import {
   allIndiaPath,
@@ -31,17 +32,18 @@ import {
 } from "./commerce";
 
 function IndiaNavigation() {
+  const { translate } = useStoreI18n();
   return (
     <header className="indiaNavigation">
-      <a href="/" className="indiaLogo" aria-label="OHO E-Bazar home">
+      <a href="/" className="indiaLogo" aria-label={translate("OHO E-Bazar home", "ओहो ई-बाज़ार होम")}>
         <img src="/oho-logo.png" alt="OHO E-Bazar" width="96" height="50" />
       </a>
-      <nav aria-label="Shopping navigation">
-        <a href="/shop">Local shop</a>
+      <nav aria-label={translate("Shopping navigation", "खरीदारी नेविगेशन")}>
+        <a href="/shop">{translate("Local shop", "स्थानीय दुकान")}</a>
         <a href="/all-india" aria-current="page">
-          All India
+          {translate("All India", "पूरे भारत में")}
         </a>
-        <a href="/story">Our story</a>
+        <a href="/#download-app">{translate("Get the app", "ऐप डाउनलोड करें")}</a>
       </nav>
       <IndiaAccountLink />
     </header>
@@ -55,6 +57,7 @@ function ProductInformation({
   product: AllIndiaProduct;
   full?: boolean;
 }) {
+  const { translate, categoryName } = useStoreI18n();
   const [shared, setShared] = useState(false);
   const [shareError, setShareError] = useState("");
   const gallery = [
@@ -84,18 +87,18 @@ function ProductInformation({
       </div>
       <div className="indiaProductInfo">
         <span className="indiaEyebrow">
-          {product.category?.name || "All India collection"}
+          {product.category?.name ? categoryName(product.category.name) : translate("All India collection", "देशभर का संग्रह")}
         </span>
         <h1>{product.name}</h1>
         <AllIndiaPrice product={product} />
         <p>{product.shortDescription || product.description}</p>
         <p className="indiaCoverage">
-          <Globe2 size={18} aria-hidden="true" /> All India collection
+          <Globe2 size={18} aria-hidden="true" /> {translate("All India collection", "देशभर का संग्रह")}
         </p>
         <IndiaPurchaseControls key={product._id} product={product} />
         {!full && (
           <a className="indiaBrowse" href={allIndiaPath(product)}>
-            View product details <ArrowUpRight size={17} aria-hidden="true" />
+            {translate("View product details", "उत्पाद का विवरण देखें")} <ArrowUpRight size={17} aria-hidden="true" />
           </a>
         )}
         <button
@@ -121,29 +124,29 @@ function ProductInformation({
           ) : (
             <Share2 size={16} aria-hidden="true" />
           )}
-          {shared ? "Link shared" : "Share product"}
+          {shared ? translate("Link shared", "लिंक साझा किया गया") : translate("Share product", "उत्पाद साझा करें")}
         </button>
-        {shareError && <p role="status">{shareError}</p>}
+        {shareError && <p role="status">{translate(shareError, "लिंक साझा नहीं हो सका। कृपया पेज का पता कॉपी करें।")}</p>}
         {full && (
           <section className="indiaSpecifications">
-            <h2>Product details</h2>
+            <h2>{translate("Product details", "उत्पाद का विवरण")}</h2>
             {product.description && <p>{product.description}</p>}
             <dl>
               <div>
-                <dt>Category</dt>
-                <dd>{product.category?.name || "All India"}</dd>
+                <dt>{translate("Category", "श्रेणी")}</dt>
+                <dd>{product.category?.name ? categoryName(product.category.name) : translate("All India", "पूरे भारत में")}</dd>
               </div>
               <div>
-                <dt>Item code</dt>
+                <dt>{translate("Item code", "उत्पाद कोड")}</dt>
                 <dd>{product.sku || "—"}</dd>
               </div>
               <div>
-                <dt>Minimum quantity</dt>
+                <dt>{translate("Minimum quantity", "न्यूनतम मात्रा")}</dt>
                 <dd>{product.moq || 1}</dd>
               </div>
               <div>
-                <dt>Collection</dt>
-                <dd>All India</dd>
+                <dt>{translate("Collection", "संग्रह")}</dt>
+                <dd>{translate("All India", "पूरे भारत में")}</dd>
               </div>
             </dl>
           </section>
@@ -160,6 +163,7 @@ const empty: AllIndiaCatalogue = {
 };
 
 function AllIndiaContent() {
+  const { translate, categoryName } = useStoreI18n();
   const commercePage = /^\/all-india\/(cart|checkout|orders)(?:\/|$)/.exec(
     location.pathname,
   )?.[1] as "cart" | "checkout" | "orders" | undefined;
@@ -266,7 +270,7 @@ function AllIndiaContent() {
   return (
     <div className="indiaPage">
       <a className="indiaSkip" href="#india-main">
-        Skip to content
+        {translate("Skip to content", "सीधे सामग्री पर जाएँ")}
       </a>
       <IndiaNavigation />
       <main id="india-main">
@@ -275,10 +279,10 @@ function AllIndiaContent() {
         ) : id ? (
           <section className="indiaDetailPage">
             <a href="/all-india" className="indiaBack">
-              <ArrowLeft size={17} aria-hidden="true" /> All India Products
+              <ArrowLeft size={17} aria-hidden="true" /> {translate("All India Products", "देशभर के उत्पाद")}
             </a>
             {loading ? (
-              <p role="status">Loading product…</p>
+              <p role="status">{translate("Loading product…", "उत्पाद लोड हो रहा है…")}</p>
             ) : (
               detail && <ProductInformation product={detail} full />
             )}
@@ -288,20 +292,18 @@ function AllIndiaContent() {
             <section className="indiaHero">
               <div className="indiaHeroCopy">
                 <span className="indiaEyebrow">
-                  <Globe2 size={16} aria-hidden="true" /> A collection for every
-                  city
+                  <Globe2 size={16} aria-hidden="true" /> {translate("A collection for every city", "हर शहर के लिए एक संग्रह")}
                 </span>
                 <h1>
-                  All India.
+                  {translate("All India.", "पूरा भारत।")}
                   <br />
-                  <em>All your favourites.</em>
+                  <em>{translate("All your favourites.", "आपकी हर पसंद।")}</em>
                 </h1>
                 <p>
-                  Discover home, style and everyday essentials in one
-                  collection. Browse from wherever you are.
+                  {translate("Discover home, style and everyday essentials in one collection. Browse from wherever you are.", "घर, स्टाइल और रोज़मर्रा की ज़रूरतों का खास संग्रह। आप जहाँ भी हों, अपनी पसंद के उत्पाद खोजें।")}
                 </p>
                 <a className="indiaBrowse" href="#india-products">
-                  Explore products <ArrowRight size={18} aria-hidden="true" />
+                  {translate("Explore products", "उत्पाद देखें")} <ArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
               <div className="indiaHeroImages" aria-hidden="true">
@@ -323,11 +325,11 @@ function AllIndiaContent() {
             >
               <div className="indiaCollectionHeading">
                 <div>
-                  <h2 id="india-collection-title">Discover the collection</h2>
+                  <h2 id="india-collection-title">{translate("Discover the collection", "संग्रह में अपनी पसंद खोजें")}</h2>
                   <p aria-live="polite">
                     {loading
-                      ? "Loading products…"
-                      : result.pagination.total + " products"}
+                      ? translate("Loading products…", "उत्पाद लोड हो रहे हैं…")
+                      : translate(result.pagination.total + " products", result.pagination.total + " उत्पाद")}
                   </p>
                 </div>
                 <form
@@ -338,8 +340,8 @@ function AllIndiaContent() {
                   <Search size={18} aria-hidden="true" />
                   <input
                     type="search"
-                    aria-label="Search All India products"
-                    placeholder="Search the collection"
+                    aria-label={translate("Search All India products", "देशभर के उत्पाद खोजें")}
+                    placeholder={translate("Search the collection", "संग्रह में खोजें")}
                     value={search}
                     onChange={(event) => {
                       setSearch(event.target.value);
@@ -351,7 +353,7 @@ function AllIndiaContent() {
               <div className="indiaFilters">
                 <div
                   className="indiaCategories"
-                  aria-label="Filter by category"
+                  aria-label={translate("Filter by category", "श्रेणी के अनुसार छाँटें")}
                 >
                   <button
                     className={!category ? "selected" : ""}
@@ -361,7 +363,7 @@ function AllIndiaContent() {
                       setPage(1);
                     }}
                   >
-                    All products
+                    {translate("All products", "सभी उत्पाद")}
                   </button>
                   {result.categories.map((item) => (
                     <button
@@ -373,13 +375,13 @@ function AllIndiaContent() {
                         setPage(1);
                       }}
                     >
-                      {item.name}
+                      {categoryName(item.name)}
                     </button>
                   ))}
                 </div>
                 <label className="indiaSort">
                   <SlidersHorizontal size={16} aria-hidden="true" />
-                  <span className="indiaVisuallyHidden">Sort products</span>
+                  <span className="indiaVisuallyHidden">{translate("Sort products", "उत्पादों का क्रम चुनें")}</span>
                   <select
                     value={sort}
                     onChange={(event) => {
@@ -387,17 +389,17 @@ function AllIndiaContent() {
                       setPage(1);
                     }}
                   >
-                    <option value="newest">Newest first</option>
-                    <option value="price_asc">Price low to high</option>
-                    <option value="price_desc">Price high to low</option>
-                    <option value="name_asc">Name A–Z</option>
+                    <option value="newest">{translate("Newest first", "सबसे नए पहले")}</option>
+                    <option value="price_asc">{translate("Price low to high", "कीमत कम से ज़्यादा")}</option>
+                    <option value="price_desc">{translate("Price high to low", "कीमत ज़्यादा से कम")}</option>
+                    <option value="name_asc">{translate("Name A–Z", "नाम A–Z")}</option>
                   </select>
                 </label>
               </div>
               {!error && !loading && result.data.length === 0 && (
                 <div className="indiaEmpty">
-                  <h3>No matching products</h3>
-                  <p>Try another search or browse every category.</p>
+                  <h3>{translate("No matching products", "इस खोज से कोई उत्पाद नहीं मिला")}</h3>
+                  <p>{translate("Try another search or browse every category.", "कुछ और खोजें या सभी श्रेणियों के उत्पाद देखें।")}</p>
                   <button
                     className="indiaBrowse"
                     onClick={() => {
@@ -405,7 +407,7 @@ function AllIndiaContent() {
                       setCategory("");
                     }}
                   >
-                    Clear filters
+                    {translate("Clear filters", "फ़िल्टर हटाएँ")}
                   </button>
                 </div>
               )}
@@ -430,21 +432,21 @@ function AllIndiaContent() {
                 </div>
               )}
               {result.pagination.pages > 1 && !error && (
-                <nav className="indiaPagination" aria-label="Product pages">
+                <nav className="indiaPagination" aria-label={translate("Product pages", "उत्पादों के पेज")}>
                   <button
                     disabled={loading || page <= 1}
                     onClick={() => changePage(page - 1)}
                   >
-                    <ArrowLeft size={16} aria-hidden="true" /> Previous
+                    <ArrowLeft size={16} aria-hidden="true" /> {translate("Previous", "पिछला")}
                   </button>
                   <span>
-                    Page {page} of {result.pagination.pages}
+                    {translate(`Page ${page} of ${result.pagination.pages}`, `${result.pagination.pages} में से पेज ${page}`)}
                   </span>
                   <button
                     disabled={loading || page >= result.pagination.pages}
                     onClick={() => changePage(page + 1)}
                   >
-                    Next <ArrowRight size={16} aria-hidden="true" />
+                    {translate("Next", "अगला")} <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </nav>
               )}
@@ -453,12 +455,16 @@ function AllIndiaContent() {
         )}
         {error && (
           <div className="indiaError" role="alert">
-            <p>{error}</p>
+            <p>{translate(error, ({
+              "This product is currently unavailable.": "यह उत्पाद अभी उपलब्ध नहीं है।",
+              "This product could not be loaded. Please try again.": "उत्पाद लोड नहीं हो सका। कृपया फिर कोशिश करें।",
+              "The collection could not be loaded. Please try again.": "संग्रह लोड नहीं हो सका। कृपया फिर कोशिश करें।",
+            } as Record<string, string>)[error] || error)}</p>
             <button
               className="indiaBrowse"
               onClick={() => setRetry((value) => value + 1)}
             >
-              Try again
+              {translate("Try again", "फिर कोशिश करें")}
             </button>
           </div>
         )}
@@ -468,14 +474,14 @@ function AllIndiaContent() {
           <a href="/" className="indiaLogo">
             <img src="/oho-logo.png" alt="OHO E-Bazar" width="96" height="50" />
           </a>
-          <p>Your everyday finds, across India.</p>
+          <p>{translate("Your everyday finds, across India.", "आपकी रोज़मर्रा की पसंद, पूरे भारत में।")}</p>
         </div>
-        <nav aria-label="Footer navigation">
-          <a href="/shop">Local shop</a>
-          <a href="/all-india">All India Products</a>
-          <a href="/story">Our story</a>
-          <a href="/account">My account</a>
-          <a href="/refer-and-earn">Refer &amp; Earn</a>
+        <nav aria-label={translate("Footer navigation", "फ़ुटर नेविगेशन")}>
+          <a href="/shop">{translate("Local shop", "स्थानीय दुकान")}</a>
+          <a href="/all-india">{translate("All India Products", "देशभर के उत्पाद")}</a>
+          <a href="/refer-and-earn">{translate("Refer & Earn", "रेफ़र करें और कमाएँ")}</a>
+          <a href="/account">{translate("My account", "मेरा खाता")}</a>
+          <a href="/refer-and-earn">{translate("Refer & Earn", "साझा करें और कमाएँ")}</a>
         </nav>
         <p>© {new Date().getFullYear()} OHO E-Bazar</p>
       </footer>
@@ -490,9 +496,9 @@ function AllIndiaContent() {
       >
         <div className="indiaQuickBody">
           <div className="indiaQuickHeader">
-            <span id="india-modal-title">All India · Product preview</span>
+            <span id="india-modal-title">{translate("All India · Product preview", "देशभर के उत्पाद · उत्पाद की झलक")}</span>
             <button
-              aria-label="Close product preview"
+              aria-label={translate("Close product preview", "उत्पाद की झलक बंद करें")}
               onClick={() => setSelected(null)}
             >
               <X size={21} />

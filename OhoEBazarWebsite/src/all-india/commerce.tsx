@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import SignIn from "../shop/SignIn";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 import { collectPayment } from "../shop/Checkout";
 import {
   request,
@@ -109,6 +110,7 @@ export function AllIndiaCommerceProvider({
 }: {
   children: ReactNode;
 }) {
+  const { translate } = useStoreI18n();
   const [token, setToken] = useState(
     () => sessionStorage.getItem(SESSION_KEY) || "",
   );
@@ -258,9 +260,9 @@ export function AllIndiaCommerceProvider({
       {children}
       {notice && (
         <div className="indiaGlobalNotice" role="status">
-          {notice} <a href="/all-india/cart">View cart</a>
+          {translate(notice, "आपकी कार्ट में जोड़ दिया गया।")} <a href="/all-india/cart">{translate("View cart", "कार्ट देखें")}</a>
           <button
-            aria-label="Dismiss confirmation"
+            aria-label={translate("Dismiss confirmation", "पुष्टि संदेश बंद करें")}
             onClick={() => setNotice("")}
           >
             <X size={16} />
@@ -270,7 +272,7 @@ export function AllIndiaCommerceProvider({
       {error && !showLogin && (
         <div className="indiaGlobalError" role="alert">
           {error}
-          <button aria-label="Dismiss message" onClick={() => setError("")}>
+          <button aria-label={translate("Dismiss message", "संदेश बंद करें")} onClick={() => setError("")}>
             <X size={16} />
           </button>
         </div>
@@ -278,7 +280,7 @@ export function AllIndiaCommerceProvider({
       <dialog
         ref={authDialog}
         className="indiaAuthDialog"
-        aria-label="Sign in to shop"
+        aria-label={translate("Sign in to shop", "खरीदारी के लिए लॉगिन करें")}
         onCancel={() => {
           pending.current = undefined;
           setShowLogin(false);
@@ -287,7 +289,7 @@ export function AllIndiaCommerceProvider({
         <button
           type="button"
           className="indiaDialogClose"
-          aria-label="Close sign in"
+          aria-label={translate("Close sign in", "लॉगिन बंद करें")}
           onClick={() => {
             pending.current = undefined;
             setShowLogin(false);
@@ -295,8 +297,8 @@ export function AllIndiaCommerceProvider({
         >
           <X size={21} />
         </button>
-        <p className="indiaEyebrow">Your OHO account</p>
-        <p>Sign in to add products and continue shopping.</p>
+        <p className="indiaEyebrow">{translate("Your OHO account", "आपका ओहो खाता")}</p>
+        <p>{translate("Sign in to add products and continue shopping.", "उत्पाद जोड़ने और खरीदारी जारी रखने के लिए लॉगिन करें।")}</p>
         {showLogin && (
           <SignIn
             busy={busy}
@@ -322,15 +324,16 @@ export function AllIndiaCommerceProvider({
 }
 
 export function IndiaAccountLink() {
+  const { translate } = useStoreI18n();
   const { token, lines, login } = useIndiaCommerce();
   return token ? (
     <a className="indiaLogin" href="/all-india/cart">
-      <ShoppingBag size={17} /> Cart{" "}
+      <ShoppingBag size={17} /> {translate("Cart", "कार्ट")}{" "}
       <span>{lines.reduce((sum, line) => sum + line.quantity, 0)}</span>
     </a>
   ) : (
     <button className="indiaLogin" onClick={() => login()}>
-      Login <ArrowRight size={16} />
+      {translate("Login", "लॉगिन")} <ArrowRight size={16} />
     </button>
   );
 }
@@ -402,6 +405,7 @@ export function IndiaPurchaseControls({
 }: {
   product: AllIndiaProduct;
 }) {
+  const { translate } = useStoreI18n();
   const commerce = useIndiaCommerce();
   const variants =
     product.variantType === "multi" ? product.combinations || [] : [];
@@ -432,7 +436,7 @@ export function IndiaPurchaseControls({
     <div className="indiaPurchase">
       {variants.length > 0 && (
         <label>
-          Choose an option
+          {translate("Choose an option", "विकल्प चुनें")}
           <select
             value={sku}
             onChange={(event) => {
@@ -448,7 +452,7 @@ export function IndiaPurchaseControls({
               >
                 {variantLabel(item)} ·{" "}
                 {currency(variantSellingPrice(product, item))}
-                {item.stock < minimum ? " · Out of stock" : ""}
+                {item.stock < minimum ? translate(" · Out of stock", " · स्टॉक में नहीं है") : ""}
               </option>
             ))}
           </select>
@@ -460,10 +464,10 @@ export function IndiaPurchaseControls({
         </p>
       )}
       <div className="indiaPurchaseMeta">
-        <span>{unavailable ? "Out of stock" : "In stock"}</span>
-        <div className="indiaQuantity" aria-label="Quantity">
+        <span>{unavailable ? translate("Out of stock", "स्टॉक में नहीं है") : translate("In stock", "स्टॉक में है")}</span>
+        <div className="indiaQuantity" aria-label={translate("Quantity", "मात्रा")}>
           <button
-            aria-label="Decrease quantity"
+            aria-label={translate("Decrease quantity", "मात्रा घटाएँ")}
             disabled={busy || quantity <= minimum}
             onClick={() => setQuantity((value) => Math.max(minimum, value - 1))}
           >
@@ -471,7 +475,7 @@ export function IndiaPurchaseControls({
           </button>
           <output aria-live="polite">{quantity}</output>
           <button
-            aria-label="Increase quantity"
+            aria-label={translate("Increase quantity", "मात्रा बढ़ाएँ")}
             disabled={busy || quantity >= stock}
             onClick={() => setQuantity((value) => Math.min(stock, value + 1))}
           >
@@ -485,18 +489,18 @@ export function IndiaPurchaseControls({
         onClick={() => void purchase(false)}
       >
         <ShoppingBag size={18} />
-        {busy ? "Adding…" : unavailable ? "Out of stock" : "Add to cart"}
+        {busy ? translate("Adding…", "जोड़ा जा रहा है…") : unavailable ? translate("Out of stock", "स्टॉक में नहीं है") : translate("Add to cart", "कार्ट में जोड़ें")}
       </button>
       <button
         className="indiaSecondary"
         disabled={busy || unavailable}
         onClick={() => void purchase(true)}
       >
-        Buy now <ArrowRight size={17} />
+        {translate("Buy now", "अभी खरीदें")} <ArrowRight size={17} />
       </button>
       {message && (
         <p className="indiaActionSuccess" role="status">
-          {message} <a href="/all-india/cart">View cart</a>
+          {translate(message, "आपकी कार्ट में जोड़ दिया गया।")} <a href="/all-india/cart">{translate("View cart", "कार्ट देखें")}</a>
         </p>
       )}
       {error && (
@@ -509,24 +513,25 @@ export function IndiaPurchaseControls({
 }
 
 function Summary({ summary }: { summary: IndiaSummary }) {
+  const { translate } = useStoreI18n();
   return (
     <dl className="indiaTotals">
       <div>
-        <dt>Subtotal</dt>
+        <dt>{translate("Subtotal", "उप-योग")}</dt>
         <dd>{currency(summary.subTotal)}</dd>
       </div>
       <div>
-        <dt>Tax</dt>
+        <dt>{translate("Tax", "कर")}</dt>
         <dd>{currency(summary.taxTotal)}</dd>
       </div>
       <div>
-        <dt>Delivery</dt>
+        <dt>{translate("Delivery", "डिलीवरी")}</dt>
         <dd>
-          {summary.shippingCharge ? currency(summary.shippingCharge) : "Free"}
+          {summary.shippingCharge ? currency(summary.shippingCharge) : translate("Free", "मुफ़्त")}
         </dd>
       </div>
       <div className="indiaGrandTotal">
-        <dt>Total</dt>
+        <dt>{translate("Total", "कुल")}</dt>
         <dd>{currency(summary.grandTotal)}</dd>
       </div>
     </dl>
@@ -540,6 +545,7 @@ function CartLines({
   editable?: boolean;
   lines: IndiaLine[];
 }) {
+  const { translate } = useStoreI18n();
   const { run, update, remove, busy } = useIndiaCommerce();
   return (
     <div className="indiaCartLines">
@@ -569,7 +575,7 @@ function CartLines({
               <div className="indiaLineActions">
                 <div className="indiaQuantity">
                   <button
-                    aria-label={"Decrease " + line.productName}
+                    aria-label={translate("Decrease " + line.productName, line.productName + " की मात्रा घटाएँ")}
                     disabled={busy || line.quantity <= 1}
                     onClick={() =>
                       void run(() => update(line, line.quantity - 1))
@@ -579,7 +585,7 @@ function CartLines({
                   </button>
                   <output>{line.quantity}</output>
                   <button
-                    aria-label={"Increase " + line.productName}
+                    aria-label={translate("Increase " + line.productName, line.productName + " की मात्रा बढ़ाएँ")}
                     disabled={busy}
                     onClick={() =>
                       void run(() => update(line, line.quantity + 1))
@@ -593,11 +599,11 @@ function CartLines({
                   disabled={busy}
                   onClick={() => void run(() => remove(line))}
                 >
-                  <Trash2 size={15} /> Remove
+                  <Trash2 size={15} /> {translate("Remove", "हटाएँ")}
                 </button>
               </div>
             ) : (
-              <p className="indiaMuted">Quantity {line.quantity}</p>
+              <p className="indiaMuted">{translate("Quantity", "मात्रा")} {line.quantity}</p>
             )}
           </div>
           <strong className="indiaLineTotal">
@@ -614,41 +620,42 @@ export function AllIndiaCommercePage({
 }: {
   page: "cart" | "checkout" | "orders";
 }) {
+  const { translate } = useStoreI18n();
   const commerce = useIndiaCommerce();
   if (!commerce.token)
     return (
       <section className="indiaCommercePage">
         <h1>
           {page === "cart"
-            ? "Your cart"
+            ? translate("Your cart", "आपकी कार्ट")
             : page === "checkout"
-              ? "Checkout"
-              : "Your orders"}
+              ? translate("Checkout", "चेकआउट")
+              : translate("Your orders", "आपके ऑर्डर")}
         </h1>
         <div className="indiaEmpty">
-          <h2>Sign in to continue</h2>
-          <p>Your OHO account keeps your cart and orders together.</p>
+          <h2>{translate("Sign in to continue", "आगे बढ़ने के लिए लॉगिन करें")}</h2>
+          <p>{translate("Your OHO account keeps your cart and orders together.", "आपके ओहो खाते में कार्ट और ऑर्डर एक साथ सुरक्षित रहते हैं।")}</p>
           <button className="indiaPrimary" onClick={() => commerce.login()}>
-            Login or register <ArrowRight size={17} />
+            {translate("Login or register", "लॉगिन या रजिस्टर करें")} <ArrowRight size={17} />
           </button>
         </div>
       </section>
     );
   return (
     <section className="indiaCommercePage">
-      <nav className="indiaCommerceTabs" aria-label="Your shopping">
-        <a href="/all-india">Continue shopping</a>
+      <nav className="indiaCommerceTabs" aria-label={translate("Your shopping", "आपकी खरीदारी")}>
+        <a href="/all-india">{translate("Continue shopping", "खरीदारी जारी रखें")}</a>
         <a
           href="/all-india/cart"
           aria-current={page === "cart" ? "page" : undefined}
         >
-          Cart
+          {translate("Cart", "कार्ट")}
         </a>
         <a
           href="/all-india/orders"
           aria-current={page === "orders" ? "page" : undefined}
         >
-          My orders
+          {translate("My orders", "मेरे ऑर्डर")}
         </a>
       </nav>
       {commerce.error && (
@@ -658,25 +665,25 @@ export function AllIndiaCommercePage({
       )}
       {page === "cart" ? (
         <>
-          <h1>Your cart</h1>
+          <h1>{translate("Your cart", "आपकी कार्ट")}</h1>
           {commerce.loading && !commerce.lines.length ? (
-            <p role="status">Loading your cart…</p>
+            <p role="status">{translate("Loading your cart…", "आपकी कार्ट लोड हो रही है…")}</p>
           ) : !commerce.lines.length ? (
             <div className="indiaEmpty">
-              <h2>Your cart is waiting</h2>
-              <p>Explore the collection and add your favourites.</p>
+              <h2>{translate("Your cart is waiting", "आपकी कार्ट तैयार है")}</h2>
+              <p>{translate("Explore the collection and add your favourites.", "संग्रह देखें और अपनी पसंद के उत्पाद जोड़ें।")}</p>
               <a className="indiaBrowse" href="/all-india">
-                Explore products <ArrowRight size={18} />
+                {translate("Explore products", "उत्पाद देखें")} <ArrowRight size={18} />
               </a>
             </div>
           ) : (
             <div className="indiaCheckoutLayout">
               <CartLines editable lines={commerce.lines} />
               <aside className="indiaOrderSummary">
-                <h2>Order summary</h2>
+                <h2>{translate("Order summary", "ऑर्डर का सारांश")}</h2>
                 <Summary summary={commerce.summary} />
                 <a className="indiaPrimary" href="/all-india/checkout">
-                  Proceed to checkout <ArrowRight size={18} />
+                  {translate("Proceed to checkout", "चेकआउट पर जाएँ")} <ArrowRight size={18} />
                 </a>
               </aside>
             </div>
@@ -692,6 +699,7 @@ export function AllIndiaCommercePage({
 }
 
 function IndiaCheckout() {
+  const { translate } = useStoreI18n();
   const { token, lines, summary, loading, reload } = useIndiaCommerce();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -722,19 +730,19 @@ function IndiaCheckout() {
     await reload().catch(() => {});
     location.assign("/all-india/orders/" + encodeURIComponent(id));
   }
-  if (loading && !lines.length) return <p role="status">Loading checkout…</p>;
+  if (loading && !lines.length) return <p role="status">{translate("Loading checkout…", "चेकआउट लोड हो रहा है…")}</p>;
   if (!lines.length && !pendingOrder)
     return (
       <div className="indiaEmpty">
-        <h1>Your cart is empty</h1>
+        <h1>{translate("Your cart is empty", "आपकी कार्ट खाली है")}</h1>
         <a className="indiaBrowse" href="/all-india">
-          Explore products <ArrowRight size={17} />
+          {translate("Explore products", "उत्पाद देखें")} <ArrowRight size={17} />
         </a>
       </div>
     );
   return (
     <>
-      <h1>Checkout</h1>
+      <h1>{translate("Checkout", "चेकआउट")}</h1>
       <div className="indiaCheckoutLayout">
         <form
           className="indiaAddressForm"
@@ -799,17 +807,17 @@ function IndiaCheckout() {
             })();
           }}
         >
-          <h2>Delivery address</h2>
+          <h2>{translate("Delivery address", "डिलीवरी का पता")}</h2>
           <div className="indiaAddressFields">
             {(
               [
-                ["fullName", "Full name", "name"],
-                ["phone", "Mobile number", "tel"],
-                ["houseNoBuilding", "House number / building", "address-line1"],
-                ["roadAreaColony", "Road / area / colony", "address-line2"],
-                ["city", "City", "address-level2"],
-                ["state", "State", "address-level1"],
-                ["pincode", "PIN code", "postal-code"],
+                ["fullName", translate("Full name", "पूरा नाम"), "name"],
+                ["phone", translate("Mobile number", "मोबाइल नंबर"), "tel"],
+                ["houseNoBuilding", translate("House number / building", "मकान नंबर / भवन"), "address-line1"],
+                ["roadAreaColony", translate("Road / area / colony", "सड़क / क्षेत्र / कॉलोनी"), "address-line2"],
+                ["city", translate("City", "शहर"), "address-level2"],
+                ["state", translate("State", "राज्य"), "address-level1"],
+                ["pincode", translate("PIN code", "पिन कोड"), "postal-code"],
               ] as const
             ).map(([field, label, complete]) => (
               <label key={field}>
@@ -840,7 +848,7 @@ function IndiaCheckout() {
             ))}
           </div>
           <fieldset className="indiaPaymentMethods">
-            <legend>Payment method</legend>
+            <legend>{translate("Payment method", "भुगतान का तरीका")}</legend>
             {methods.map((value) => (
               <label key={value}>
                 <input
@@ -852,19 +860,18 @@ function IndiaCheckout() {
                   onChange={() => setMethod(value)}
                 />
                 {value === "test"
-                  ? "Test order"
+                  ? translate("Test order", "परीक्षण ऑर्डर")
                   : value === "cod"
-                    ? "Cash on delivery"
-                    : "Pay online · UPI, cards and net banking"}
+                    ? translate("Cash on delivery", "डिलीवरी पर नकद भुगतान")
+                    : translate("Pay online · UPI, cards and net banking", "ऑनलाइन भुगतान · UPI, कार्ड और नेट बैंकिंग")}
               </label>
             ))}
           </fieldset>
           {summary.isTestOrder && (
             <div className="indiaTestNotice">
-              <strong>Test checkout</strong>
+              <strong>{translate("Test checkout", "परीक्षण चेकआउट")}</strong>
               <p>
-                This cart contains testing products. A test order records the
-                complete flow with no payment collected or delivery scheduled.
+                {translate("This cart contains testing products. A test order records the complete flow with no payment collected or delivery scheduled.", "इस कार्ट में परीक्षण उत्पाद हैं। परीक्षण ऑर्डर से पूरी प्रक्रिया दर्ज होती है। कोई भुगतान नहीं लिया जाता और डिलीवरी तय नहीं होती।")}
               </p>
               <label>
                 <input
@@ -873,7 +880,7 @@ function IndiaCheckout() {
                   onChange={(event) => setConsent(event.target.checked)}
                   required
                 />{" "}
-                I understand this is a test order.
+                {translate("I understand this is a test order.", "मैं समझता/समझती हूँ कि यह एक परीक्षण ऑर्डर है।")}
               </label>
             </div>
           )}
@@ -891,19 +898,19 @@ function IndiaCheckout() {
             }
           >
             {busy
-              ? "Processing…"
+              ? translate("Processing…", "प्रक्रिया जारी है…")
               : pendingOrder
-                ? "Continue payment"
+                ? translate("Continue payment", "भुगतान जारी रखें")
                 : selectedMethod === "test"
-                  ? "Place test order"
+                  ? translate("Place test order", "परीक्षण ऑर्डर करें")
                   : selectedMethod === "online"
-                    ? "Continue to payment"
-                    : "Place order"}
+                    ? translate("Continue to payment", "भुगतान के लिए आगे बढ़ें")
+                    : translate("Place order", "ऑर्डर करें")}
             <ArrowRight size={18} />
           </button>
         </form>
         <aside className="indiaOrderSummary">
-          <h2>Your order</h2>
+          <h2>{translate("Your order", "आपका ऑर्डर")}</h2>
           <CartLines lines={pendingOrder?.items || lines} />
           <Summary summary={pendingOrder?.summary || summary} />
         </aside>
@@ -913,6 +920,7 @@ function IndiaCheckout() {
 }
 
 function IndiaOrders() {
+  const { translate, lang } = useStoreI18n();
   const { token } = useIndiaCommerce();
   const orderId = /^\/all-india\/orders\/([a-f\d]{24})\/?$/i.exec(
     location.pathname,
@@ -942,9 +950,9 @@ function IndiaOrders() {
   }, [token, orderId, retry]);
   return (
     <>
-      <h1>{orderId ? "Order details" : "Your orders"}</h1>
+      <h1>{orderId ? translate("Order details", "ऑर्डर का विवरण") : translate("Your orders", "आपके ऑर्डर")}</h1>
       {loading ? (
-        <p role="status">Loading orders…</p>
+        <p role="status">{translate("Loading orders…", "ऑर्डर लोड हो रहे हैं…")}</p>
       ) : error ? (
         <div role="alert">
           <p>{error}</p>
@@ -955,14 +963,14 @@ function IndiaOrders() {
               setRetry((value) => value + 1);
             }}
           >
-            Try again
+            {translate("Try again", "फिर कोशिश करें")}
           </button>
         </div>
       ) : !orders.length ? (
         <div className="indiaEmpty">
-          <h2>No orders yet</h2>
+          <h2>{translate("No orders yet", "अभी कोई ऑर्डर नहीं है")}</h2>
           <a className="indiaBrowse" href="/all-india">
-            Explore products
+            {translate("Explore products", "उत्पाद देखें")}
           </a>
         </div>
       ) : (
@@ -971,11 +979,11 @@ function IndiaOrders() {
             <div className="indiaOrderHeading">
               <div>
                 <span className="indiaEyebrow">
-                  {order.isTestOrder ? "Test order" : "Order"}
+                  {order.isTestOrder ? translate("Test order", "परीक्षण ऑर्डर") : translate("Order", "ऑर्डर")}
                 </span>
                 <h2>{order.orderNumber || order._id}</h2>
                 {order.createdAt && (
-                  <p>{new Date(order.createdAt).toLocaleDateString("en-IN")}</p>
+                  <p>{new Date(order.createdAt).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN")}</p>
                 )}
               </div>
               <span className="indiaOrderStatus">
@@ -985,14 +993,14 @@ function IndiaOrders() {
             </div>
             {order.isTestOrder && (
               <p className="indiaTestNotice">
-                Test order recorded. No payment collected or delivery scheduled.
+                {translate("Test order recorded. No payment collected or delivery scheduled.", "परीक्षण ऑर्डर दर्ज किया गया। कोई भुगतान नहीं लिया गया और डिलीवरी तय नहीं हुई है।")}
               </p>
             )}
             <CartLines lines={order.items || []} />
             <Summary summary={order.summary || emptySummary} />
             {order.shippingAddress && (
               <p className="indiaMuted">
-                Delivery address · {order.shippingAddress.fullName},{" "}
+                {translate("Delivery address", "डिलीवरी का पता")} · {order.shippingAddress.fullName},{" "}
                 {order.shippingAddress.houseNoBuilding},{" "}
                 {order.shippingAddress.roadAreaColony},{" "}
                 {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
@@ -1000,7 +1008,7 @@ function IndiaOrders() {
               </p>
             )}
             <p className="indiaMuted">
-              Payment · {order.paymentMethod} · {order.paymentStatus}
+              {translate("Payment", "भुगतान")} · {order.paymentMethod} · {order.paymentStatus}
             </p>
             {order.requiresPayment && (
               <button
@@ -1015,7 +1023,7 @@ function IndiaOrders() {
                     .finally(() => setPaying(""));
                 }}
               >
-                {paying === order._id ? "Opening payment…" : "Pay now"}
+                {paying === order._id ? translate("Opening payment…", "भुगतान खुल रहा है…") : translate("Pay now", "अभी भुगतान करें")}
                 <ArrowRight size={17} />
               </button>
             )}
@@ -1027,7 +1035,7 @@ function IndiaOrders() {
                   encodeURIComponent(order.orderId || order._id)
                 }
               >
-                View order <ArrowRight size={17} />
+                {translate("View order", "ऑर्डर देखें")} <ArrowRight size={17} />
               </a>
             )}
           </article>

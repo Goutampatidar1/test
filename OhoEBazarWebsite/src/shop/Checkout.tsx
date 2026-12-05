@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { request, currency, type Option, type Totals } from "./api";
 import { Banknote, CreditCard, Wallet } from "lucide-react";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 
 /** Online order awaiting payment: kept so a dismissed payment can be retried on the same Razorpay order. */
 export type PendingPayment = {
@@ -100,6 +101,7 @@ export default function Checkout({
   onPlaced: (id: string) => void;
   onSubmitting: (value: boolean) => void;
 }) {
+  const { lang, translate } = useStoreI18n();
   const [addresses, setAddresses] = useState<Address[]>([]),
     [address, setAddress] = useState(""),
     [adding, setAdding] = useState(false);
@@ -216,7 +218,7 @@ export default function Checkout({
         order = r.data[0] ?? null;
       }
       const id = order?.orderNumber || order?.orderId;
-      if (!order || !id) throw Error("The server did not return an order confirmation.");
+      if (!order || !id) throw Error(translate("The server did not return an order confirmation.", "सर्वर से ऑर्डर की पुष्टि नहीं मिली।"));
       if (order.requiresPayment) {
         pending.current = pending.current || {
           orderId: order.orderId,
@@ -241,9 +243,9 @@ export default function Checkout({
     } catch (e) {
       setError(
         pending.current
-          ? (e as Error).message + " Your order " + (pending.current.orderNumber || "") + " is saved and waiting for payment. Press Retry payment to pay now."
+          ? (e as Error).message + translate(" Your order ", " आपका ऑर्डर ") + (pending.current.orderNumber || "") + translate(" is saved and waiting for payment. Press Retry payment to pay now.", " सहेजा गया है और भुगतान बाकी है। भुगतान करने के लिए फिर से भुगतान करें दबाएँ।")
           : (e as Error).message +
-              " Check your order history before retrying if the connection was interrupted.",
+              translate(" Check your order history before retrying if the connection was interrupted.", " कनेक्शन टूटने पर दोबारा कोशिश करने से पहले अपने ऑर्डर देखें।"),
       );
     } finally {
       placing.current = false;
@@ -252,19 +254,19 @@ export default function Checkout({
     }
   }
   return (
-    <div className="checkout">
-      <h2>Checkout</h2>
-      {awaitingPayment && <p className="checkoutProvider" role="status">Order {awaitingPayment} is awaiting payment confirmation. Your saved order total is {currency(bill.grandTotal)}. Resume below or check your <a href="/orders">order history</a>.</p>}
+    <div className="checkout" lang={lang}>
+      <h2>{translate("Checkout", "ऑर्डर पूरा करें")}</h2>
+      {awaitingPayment && <p className="checkoutProvider" role="status">{translate("Order", "ऑर्डर")} {awaitingPayment} {translate("is awaiting payment confirmation. Your saved order total is", "के भुगतान की पुष्टि बाकी है। आपके सुरक्षित ऑर्डर का कुल मूल्य है")} {currency(bill.grandTotal)}. {translate("Resume below or check your", "नीचे से आगे बढ़ें या देखें")} <a href="/orders">{translate("order history", "अपने ऑर्डर")}</a>.</p>}
       {error && (
         <p role="alert">
           {error}{" "}
-          <button onClick={() => retry((v) => v + 1)}>Reload checkout</button>
+          <button onClick={() => retry((v) => v + 1)}>{translate("Reload checkout", "चेकआउट फिर लोड करें")}</button>
         </p>
       )}
-      <fieldset className="checkoutDelivery" aria-label="Delivery address" disabled={!!awaitingPayment || busy}>
-      <h3>Delivery address</h3>
+      <fieldset className="checkoutDelivery" aria-label={translate("Delivery address", "डिलीवरी का पता")} disabled={!!awaitingPayment || busy}>
+      <h3>{translate("Delivery address", "डिलीवरी का पता")}</h3>
       {busy && !addresses.length && !adding ? (
-        <p role="status">Loading delivery and payment options…</p>
+        <p role="status">{translate("Loading delivery and payment options…", "डिलीवरी और भुगतान के विकल्प लोड हो रहे हैं…")}</p>
       ) : adding ? (
         <form
           className="formGrid"
@@ -275,11 +277,11 @@ export default function Checkout({
         >
           {(
             [
-              ["fullName", "Full name"],
-              ["phone", "Mobile number"],
-              ["houseNoBuilding", "House or building"],
-              ["roadAreaColony", "Street or locality"],
-              ["pincode", "PIN code"],
+              ["fullName", translate("Full name", "पूरा नाम")],
+              ["phone", translate("Mobile number", "मोबाइल नंबर")],
+              ["houseNoBuilding", translate("House or building", "मकान या भवन")],
+              ["roadAreaColony", translate("Street or locality", "सड़क या मोहल्ला")],
+              ["pincode", translate("PIN code", "पिन कोड")],
             ] as const
           ).map(([key, label]) => (
             <label key={key}>
@@ -314,13 +316,13 @@ export default function Checkout({
             </label>
           ))}
           <label>
-            City
+            {translate("City", "शहर")}
             <select
               value={city}
               required
               onChange={(e) => setCity(e.target.value)}
             >
-              <option value="">Choose city</option>
+              <option value="">{translate("Choose city", "शहर चुनें")}</option>
               {cities.map((c) => (
                 <option key={c._id} value={c._id}>
                   {c.name}
@@ -329,7 +331,7 @@ export default function Checkout({
             </select>
           </label>
           <label>
-            Tehsil
+            {translate("Tehsil", "तहसील")}
             <select
               name="subDistrictId"
               required
@@ -338,7 +340,7 @@ export default function Checkout({
                 editing?.cityId === city ? editing.subDistrictId : ""
               }
             >
-              <option value="">Choose tehsil</option>
+              <option value="">{translate("Choose tehsil", "तहसील चुनें")}</option>
               {districts.map((c) => (
                 <option key={c._id} value={c._id}>
                   {c.name}
@@ -347,11 +349,11 @@ export default function Checkout({
             </select>
           </label>
           <button className="primary" disabled={busy}>
-            Save address
+            {translate("Save address", "पता सहेजें")}
           </button>
           {addresses.length > 0 && (
             <button type="button" onClick={() => setAdding(false)}>
-              Use saved address
+              {translate("Use saved address", "सहेजा गया पता चुनें")}
             </button>
           )}
         </form>
@@ -373,7 +375,7 @@ export default function Checkout({
                   [a.houseNoBuilding, a.roadAreaColony, a.city, a.pincode]
                     .filter(Boolean)
                     .join(", ")}
-                {a.ecomAvailable === false && " · Outside delivery area"}
+                {a.ecomAvailable === false && translate(" · Outside delivery area", " · डिलीवरी क्षेत्र के बाहर")}
               </span>
             </label>
           ))}
@@ -389,7 +391,7 @@ export default function Checkout({
                 }
               }}
             >
-              Edit selected address
+              {translate("Edit selected address", "चुना गया पता बदलें")}
             </button>
           )}
           <button
@@ -400,14 +402,14 @@ export default function Checkout({
               setAdding(true);
             }}
           >
-            Add delivery address
+            {translate("Add delivery address", "डिलीवरी का पता जोड़ें")}
           </button>
         </>
       )}
       </fieldset>
       {!adding && (
-        <aside className="checkoutPayment" aria-label="Payment and order summary">
-          <h3>Payment</h3>
+        <aside className="checkoutPayment" aria-label={translate("Payment and order summary", "भुगतान और ऑर्डर का सारांश")}>
+          <h3>{translate("Payment", "भुगतान")}</h3>
           {methods.map((m) => (
             <label className="choice" key={m.type}>
               <input
@@ -418,27 +420,27 @@ export default function Checkout({
                 onChange={() => setMethod(m.type)}
               />
               {m.type === "cod" ? <Banknote /> : m.type === "online" ? <CreditCard /> : <Wallet />}
-              {m.type === "cod" ? "Cash on delivery" : m.type === "online" ? "UPI, card or net banking" : "OHO wallet"}
+              {m.type === "cod" ? translate("Cash on delivery", "डिलीवरी पर नकद भुगतान") : m.type === "online" ? translate("UPI, card or net banking", "UPI, कार्ड या नेट बैंकिंग") : translate("OHO wallet", "ओहो वॉलेट")}
             </label>
           ))}
           {!busy && !methods.length && (
-            <p>No supported payment method is currently available.</p>
+            <p>{translate("No supported payment method is currently available.", "अभी कोई समर्थित भुगतान विकल्प उपलब्ध नहीं है।")}</p>
           )}
-          {method === "online" && <p className="checkoutProvider">Secure payment through Razorpay</p>}
+          {method === "online" && <p className="checkoutProvider">{translate("Secure payment through Razorpay", "Razorpay से सुरक्षित भुगतान")}</p>}
           <div className="bill">
-            <span>Subtotal</span>
+            <span>{translate("Subtotal", "उप-योग")}</span>
             <span>{currency(bill.subTotal)}</span>
           </div>
           <div className="bill">
-            <span>Tax</span>
+            <span>{translate("Tax", "कर")}</span>
             <span>{currency(bill.taxTotal)}</span>
           </div>
           <div className="bill">
-            <span>Delivery</span>
+            <span>{translate("Delivery", "डिलीवरी")}</span>
             <span>{currency(bill.shippingCharge)}</span>
           </div>
           <div className="bill">
-            <span>Order total</span>
+            <span>{translate("Order total", "ऑर्डर का कुल मूल्य")}</span>
             <strong>{currency(bill.grandTotal)}</strong>
           </div>
           <button
@@ -447,12 +449,12 @@ export default function Checkout({
             onClick={place}
           >
             {busy
-              ? "Please wait…"
+              ? translate("Please wait…", "कृपया प्रतीक्षा करें…")
               : awaitingPayment
-                ? pending.current?.proof ? "Verify payment" : "Retry payment"
+                ? pending.current?.proof ? translate("Verify payment", "भुगतान सत्यापित करें") : translate("Retry payment", "फिर से भुगतान करें")
                 : method === "online"
-                  ? "Pay " + currency(totals.grandTotal)
-                  : "Place order"}
+                  ? translate("Pay ", "भुगतान करें ") + currency(totals.grandTotal)
+                  : translate("Place order", "ऑर्डर करें")}
           </button>
         </aside>
       )}

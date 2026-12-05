@@ -1,10 +1,11 @@
 import "./styles/tokens.css";
-import { lazy, StrictMode, Suspense } from "react";
+import { Component, lazy, StrictMode, Suspense, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { productIdFromPath } from "./lib/store-routes";
 import { applyMetadata } from "./lib/client-metadata";
 import type { SeoProduct } from "./lib/metadata";
 import { captureReferralFromLocation } from "./lib/referral-attribution";
+import { LanguageProvider } from "./i18n/LanguageProvider";
 captureReferralFromLocation();
 const path = location.pathname.replace(/\/$/, "") || "/";
 const previewId = /^studio-preview-(\d+)$/.exec(new URLSearchParams(location.search).get("product") ?? "")?.[1];
@@ -40,7 +41,8 @@ const NotFound = lazy(() => import("./NotFound"));
 const DesignSystem = import.meta.env.DEV ? lazy(() => import("./pages/DesignSystem")) : NotFound;
 const allIndia = /^\/all-india(?:\/(?:cart|checkout|orders(?:\/[a-f\d]{24})?|products\/[a-f\d]{24}))?$/i.test(path);
 const referrals = path === "/refer-and-earn" || /^\/refer\/[^/]+$/.test(path);
-const App = path === "/" || path === "/story" ? Home : referrals ? Referrals : allIndia ? AllIndia : shopping ? Store : path === "/design-system" ? DesignSystem : NotFound;
+// "/" is the store; the cinematic brand story lives on /story.
+const App = path === "/story" ? Home : path === "/" ? Store : referrals ? Referrals : allIndia ? AllIndia : shopping ? Store : path === "/design-system" ? DesignSystem : NotFound;
 document.documentElement.lang = "en";
 if (!productIdFromPath(path) || !document.querySelector("#store-schema")) applyMetadata();
 window.addEventListener("oho-product", (e) => applyMetadata((e as CustomEvent<SeoProduct | null>).detail));
@@ -49,11 +51,44 @@ window.addEventListener("oho-product", (e) => applyMetadata((e as CustomEvent<Se
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 window.scrollTo(0, 0);
 
-// The static splash from index.html doubles as the loading state, so nothing flashes between them.
+// Keep the lazy-route loading screen aligned with the static first frame.
 const rootEl = document.getElementById("root")!;
-const splash = rootEl.innerHTML;
+const loadingScreen = (
+  <div className="ohoSplash" role="status" aria-label="Loading OHO E-Bazar">
+    <img src="/oho-logo.png" alt="OHO E-Bazar" width="160" height="76" />
+    <span className="ohoSplashMark" aria-hidden="true" />
+    <p lang="en">Loading your bazaar…<span lang="hi">आपका बाज़ार खुल रहा है…</span></p>
+  </div>
+);
+
+class StartupBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) {
+      const hindi = document.documentElement.lang === "hi";
+      return (
+        <main className="ohoSplash" role="alert">
+          <img src="/oho-logo.png" alt="OHO E-Bazar" width="160" height="76" />
+          <p>{hindi ? "पेज लोड नहीं हो सका। कृपया फिर कोशिश करें।" : "This page could not load. Please try again."}</p>
+          <button onClick={() => location.reload()}>{hindi ? "फिर कोशिश करें" : "Try again"}</button>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 createRoot(rootEl).render(
   <StrictMode>
-    <Suspense fallback={<div dangerouslySetInnerHTML={{ __html: splash }} />}><App /></Suspense>
+    <StartupBoundary>
+      <LanguageProvider>
+        <Suspense fallback={loadingScreen}><App /></Suspense>
+      </LanguageProvider>
+    </StartupBoundary>
   </StrictMode>,
 );

@@ -14,6 +14,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { photo } from "./api";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 import "./productStudio.css";
 
 type ProductStudioProps = {
@@ -30,11 +31,12 @@ function clampTilt(angle: number) {
 }
 
 function PhotoPrint({ src, name }: { src: string; name: string }) {
+  const { translate } = useStoreI18n();
   const [failed, setFailed] = useState(false);
   return failed ? (
     <span className="ohoGallery-missing">
       <ImageOff size={26} aria-hidden="true" />
-      Photo unavailable
+      {translate("Photo unavailable", "तस्वीर उपलब्ध नहीं है")}
     </span>
   ) : (
     <img
@@ -53,6 +55,7 @@ export default function ProductStudio({
   onSelect,
   children,
 }: ProductStudioProps) {
+  const { translate } = useStoreI18n();
   const [spatial, setSpatial] = useState(false);
   const [tilt, setTilt] = useState(0);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -63,12 +66,12 @@ export default function ProductStudio({
   if (!selected)
     // Same frame and an invisible tools row while photos are unknown, so the details below do not jump when they load.
     return (
-      <section className="productStudio ohoGallery" aria-label={name + " product photos"}>
+      <section className="productStudio ohoGallery" aria-label={translate(name + " product photos", name + " की तस्वीरें")}>
         <div className="ohoGallery-frame">{children}</div>
         <div className="ohoGallery-tools" aria-hidden="true" style={{ visibility: "hidden" }}>
           <div className="viewModes ohoGallery-modes">
             <button type="button" tabIndex={-1}>
-              Photo &amp; zoom
+              {translate("Photo & zoom", "तस्वीर और ज़ूम")}
             </button>
           </div>
         </div>
@@ -97,7 +100,7 @@ export default function ProductStudio({
   return (
     <section
       className="productStudio ohoGallery"
-      aria-label={name + " product photos"}
+      aria-label={translate(name + " product photos", name + " की तस्वीरें")}
     >
       <div
         className="ohoGallery-frame"
@@ -153,7 +156,7 @@ export default function ProductStudio({
         <div
           className="viewModes ohoGallery-modes"
           role="group"
-          aria-label="Product view"
+          aria-label={translate("Product view", "उत्पाद का दृश्य")}
         >
           <button
             type="button"
@@ -161,7 +164,7 @@ export default function ProductStudio({
             onClick={() => setSpatial(false)}
           >
             <ImageIcon size={15} aria-hidden="true" />
-            Photo &amp; zoom
+            {translate("Photo & zoom", "तस्वीर और ज़ूम")}
           </button>
           <button
             type="button"
@@ -169,28 +172,28 @@ export default function ProductStudio({
             onClick={() => setSpatial(true)}
           >
             <Box size={16} aria-hidden="true" />
-            3D gallery
+            {translate("3D gallery", "3D गैलरी")}
           </button>
           <button type="button" onClick={() => full.current?.showModal()}>
-            Full screen
+            {translate("Full screen", "पूरी स्क्रीन")}
           </button>
         </div>
         {images.length > 1 && (
           <div
             className="ohoGallery-nav"
             role="group"
-            aria-label="Gallery navigation"
+            aria-label={translate("Gallery navigation", "गैलरी में आगे-पीछे जाएँ")}
           >
             <button
               type="button"
-              aria-label="Previous product photo"
+              aria-label={translate("Previous product photo", "उत्पाद की पिछली तस्वीर")}
               onClick={() => move(-1)}
             >
               <ChevronLeft size={18} />
             </button>
             <button
               type="button"
-              aria-label="Next product photo"
+              aria-label={translate("Next product photo", "उत्पाद की अगली तस्वीर")}
               onClick={() => move(1)}
             >
               <ChevronRight size={18} />
@@ -201,19 +204,19 @@ export default function ProductStudio({
       <dialog
         className="fullProductPhoto"
         ref={full}
-        aria-label={name + " full-screen photo"}
+        aria-label={translate(name + " full-screen photo", name + " की पूरी स्क्रीन तस्वीर")}
       >
         <button type="button" onClick={() => full.current?.close()}>
-          Close photo
+          {translate("Close photo", "तस्वीर बंद करें")}
         </button>
         <PhotoPrint key={selected} src={selected} name={name} />
         {images.length > 1 && (
           <div>
             <button type="button" onClick={() => move(-1)}>
-              Previous
+              {translate("Previous", "पिछली")}
             </button>
             <button type="button" onClick={() => move(1)}>
-              Next
+              {translate("Next", "अगली")}
             </button>
           </div>
         )}
@@ -221,17 +224,17 @@ export default function ProductStudio({
       {spatial && (
         <div className="ohoGallery-adjust">
           <label>
-            Photo tilt
+            {translate("Photo tilt", "तस्वीर का झुकाव")}
             <input
               type="range"
               min={-tiltLimit}
               max={tiltLimit}
               value={tilt}
-              aria-label="Photo tilt"
+              aria-label={translate("Photo tilt", "तस्वीर का झुकाव")}
               aria-valuetext={
                 tilt === 0
-                  ? "Centered"
-                  : Math.abs(tilt) + " degrees " + (tilt < 0 ? "left" : "right")
+                  ? translate("Centered", "केंद्र में")
+                  : translate(Math.abs(tilt) + " degrees " + (tilt < 0 ? "left" : "right"), Math.abs(tilt) + " डिग्री " + (tilt < 0 ? "बाएँ" : "दाएँ"))
               }
               onChange={(e) => setTilt(Number(e.target.value))}
             />
@@ -239,7 +242,7 @@ export default function ProductStudio({
           <button
             type="button"
             disabled={tilt === 0}
-            aria-label="Reset viewing angle"
+            aria-label={translate("Reset viewing angle", "देखने का कोण रीसेट करें")}
             onClick={() => setTilt(0)}
           >
             <RotateCcw size={16} aria-hidden="true" />

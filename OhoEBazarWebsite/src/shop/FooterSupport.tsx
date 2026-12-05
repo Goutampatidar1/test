@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Mail, Phone, RotateCcw } from "lucide-react";
 import type { AppConfig } from "../lib/types";
 import { request } from "./api";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 import "./FooterSupport.css";
 
 function contactLinks(config: AppConfig | null) {
@@ -20,6 +21,7 @@ function contactLinks(config: AppConfig | null) {
 }
 
 export function FooterSupport() {
+  const { translate } = useStoreI18n();
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
@@ -41,19 +43,19 @@ export function FooterSupport() {
   const links = contactLinks(config);
   return (
     <section className="footerSupport" aria-labelledby="footerSupportTitle">
-      <h2 id="footerSupportTitle">Get in touch</h2>
+      <h2 id="footerSupportTitle">{translate("Get in touch", "हमसे संपर्क करें")}</h2>
       <div className="footerSupportContacts" aria-busy={status === "loading"}>
-        {status === "loading" && <p role="status">Loading contact details…</p>}
+        {status === "loading" && <p role="status">{translate("Loading contact details…", "संपर्क विवरण लोड हो रहे हैं…")}</p>}
         {status === "error" && (
           <>
-            <p role="status">Contact details are unavailable.</p>
+            <p role="status">{translate("Contact details are unavailable.", "संपर्क विवरण उपलब्ध नहीं हैं।")}</p>
             <button
               onClick={() => {
                 setStatus("loading");
                 setAttempt((value) => value + 1);
               }}
             >
-              <RotateCcw size={15} aria-hidden="true" /> Retry
+              <RotateCcw size={15} aria-hidden="true" /> {translate("Retry", "फिर कोशिश करें")}
             </button>
           </>
         )}
@@ -72,7 +74,7 @@ export function FooterSupport() {
               </a>
             )}
             {!links.email && !links.phone && (
-              <p>Contact details have yet to be configured.</p>
+              <p>{translate("Contact details have yet to be configured.", "संपर्क विवरण अभी जोड़े जाने बाकी हैं।")}</p>
             )}
           </>
         )}

@@ -9,16 +9,19 @@ type LanguageContextValue = {
   setLang: (lang: Lang) => void;
   /** Localised display name for an API category, falling back to the API value. */
   categoryName: (name: string) => string;
+  translate: (english: string, hindi: string) => string;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 function initialLang(): Lang {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "hi";
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === "en" || saved === "hi") return saved;
   } catch {
-    return "hi";
+    // Use the route default when browser storage is unavailable.
   }
+  return window.location.pathname.replace(/\/$/, "") === "/story" ? "hi" : "en";
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -26,19 +29,26 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = dictionary[lang].meta.title;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      /* storage unavailable (private mode) — keep in memory only */
-    }
   }, [lang]);
 
-  const setLang = useCallback((next: Lang) => setLangState(next), []);
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Keep the chosen language in memory when storage is unavailable.
+    }
+  }, []);
 
   const value = useMemo<LanguageContextValue>(() => {
     const t = dictionary[lang];
-    return { lang, t, setLang, categoryName: (name) => t.categoryNames[name] ?? name };
+    return {
+      lang,
+      t,
+      setLang,
+      categoryName: (name) => t.categoryNames[name] ?? name,
+      translate: (english, hindi) => lang === "hi" ? hindi : english,
+    };
   }, [lang, setLang]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
@@ -48,4 +58,9 @@ export function useI18n() {
   const ctx = useContext(LanguageContext);
   if (!ctx) throw new Error("useI18n must be used inside LanguageProvider");
   return ctx;
+}
+
+/** Shared storefront language, including the existing API category translations. */
+export function useStoreI18n() {
+  return useI18n();
 }

@@ -1,0 +1,292 @@
+/* Shared retail typography and motion for both scripts. */
+.store {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.store:lang(hi) {
+  font-family: var(--font-body);
+}
+.store:lang(hi) :is(h1, h2, h3, .cardName, .kicker, .commerceIntroEyebrow) {
+  font-family: var(--font-body);
+  letter-spacing: normal;
+}
+.store:lang(hi) :is(h1, h2, h3) {
+  line-height: 1.3;
+  font-weight: 600;
+}
+.store:lang(hi) .commerceIntro h1 {
+  font-size: clamp(2.8rem, 4.5vw, 4.75rem);
+  line-height: 1.2;
+}
+.store:lang(hi) .commerceIntro h1 em {
+  font-style: normal;
+}
+.store:lang(hi) :is(.cardCategory, .kicker, .commerceIntroEyebrow) {
+  text-transform: none;
+}
+.store:lang(hi) .card .cardName {
+  line-height: 1.5;
+  min-height: 3em;
+}
+.store .barTools .navLanguageButton {
+  border: 1px solid #d7c5b1;
+  border-radius: 9px;
+  padding-inline: 10px;
+  font: 600 0.92rem/1.4 var(--font-body);
+  color: #573c25;
+}
+.retailStore .catalog {
+  padding-top: clamp(32px, 5vw, 64px);
+}
+.retailStore .catalog .grid {
+  gap: clamp(12px, 1.5vw, 22px);
+}
+.retailStore .card {
+  padding: 12px;
+  border-color: #e1d9ce;
+  border-radius: 18px;
+}
+.retailStore .card .cardArt {
+  background: #f4f0e9;
+  border-radius: 11px;
+}
+.retailStore .card .cardName {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.retailStore .card .cardCategory {
+  color: #76624f;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  padding-top: 4px;
+}
+.retailStore .card .cardAdd {
+  background: #fff8ee;
+  color: #77330e;
+  border: 1px solid #dcc2a6;
+  border-radius: 9px;
+}
+.retailStore .card .cardAdd:hover {
+  background: #ff7a1a;
+  border-color: #ff7a1a;
+  color: #251507;
+}
+.retailStore .card .cardAdd:disabled {
+  color: #6c5e50;
+  background: #eee7dc;
+  border-color: #ded5c8;
+}
+.retailPage .detail {
+  gap: clamp(24px, 4vw, 60px);
+}
+.retailPage .detail .productVisual {
+  padding: clamp(14px, 2vw, 28px);
+  background: #f2ede5;
+  border-color: #e1d8cb;
+  border-radius: 22px;
+}
+.retailPage .detail .productInformation {
+  padding: clamp(22px, 3vw, 38px);
+  border-radius: 22px;
+  border-color: #e3dace;
+}
+.retailPage .productInformation .kicker {
+  font-size: 0.73rem;
+  color: #8b461e;
+  letter-spacing: 0.11em;
+}
+.retailPage .productInformation h1 {
+  margin: 12px 0 18px;
+  font: 500 clamp(2.1rem, 3.4vw, 3.4rem)/1.12 var(--font-display);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.store:lang(hi) .productInformation h1 {
+  font-family: var(--font-body);
+  line-height: 1.3;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+.productInformation .productSummary {
+  color: var(--text-muted);
+  line-height: 1.75;
+  max-width: 56ch;
+}
+.productInformation .detailPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-block: 18px 12px;
+}
+.productInformation .detailPrice strong {
+  font: 600 1.65rem/1.25 var(--font-body);
+  letter-spacing: -0.025em;
+}
+.retailPage .detailPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-block: 22px 10px;
+}
+.retailPage .detailPrice strong {
+  font: 600 clamp(1.8rem, 2.4vw, 2.3rem)/1.2 var(--font-body);
+  letter-spacing: -0.025em;
+}
+.detailPrice del {
+  color: #796d60;
+  font-size: 1rem;
+}
+.productStock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #226242;
+  font: 600 0.8rem/1.5 var(--font-body);
+}
+.productStock > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.retailPage .productInformation .quantity {
+  margin-block: 20px 14px;
+  border-color: #d9cdbd;
+  border-radius: 10px;
+}
+.retailPage .productInformation > .primary {
+  min-height: 54px;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.retailPage .productInformation > .primary + .cartLoginStatus + .textBtn {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #cfbba2;
+  border-radius: 12px;
+  margin-top: 10px;
+  text-decoration: none;
+  justify-content: center;
+  background: #fffaf3;
+  color: #49301f;
+}
+.productInformation .productFacts {
+  margin-top: 28px;
+}
+.retailPage .productFacts > details {
+  border-color: #e3dace;
+  padding-block: 18px;
+}
+.retailPage .productFacts summary {
+  font-weight: 600;
+  min-height: 30px;
+}
+.retailPage .productSpecs dl {
+  margin-top: 18px;
+}
+.retailPage .productSpecs dl > div {
+  gap: 16px;
+  padding-block: 12px;
+  border-color: #e9e1d7;
+}
+.retailPage .productSpecs dt {
+  color: #776553;
+}
+.retailPage .productVisual .ohoGallery-frame {
+  background: #f5f0e8;
+  border-color: #dfd2c2;
+  border-radius: 15px;
+}
+.productVisual .ohoGallery-modes {
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .retailStore .card {
+    animation: product-arrival 420ms cubic-bezier(.2,.65,.3,1) backwards;
+    animation-delay: var(--product-delay, 0ms);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .retailPage .detail,
+  .commerceIntroCopy {
+    animation: product-arrival 480ms cubic-bezier(.2,.65,.3,1) both;
+  }
+  .store .sheet[open] {
+    animation: product-dialog-arrival 220ms cubic-bezier(.2,.65,.3,1) both;
+  }
+  .sheet[open]::backdrop {
+    animation: product-backdrop-arrival 180ms ease both;
+  }
+  .productVisual img,
+  .ohoGallery-print img,
+  .fullProductPhoto img {
+    animation: product-image-arrival 240ms ease-out;
+  }
+  .cardArt img,
+  .productInformation > .primary {
+    transition: transform 240ms cubic-bezier(.2,.65,.3,1), background-color 180ms ease;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .retailStore .card:hover .cardArt img {
+    transform: translateY(-5px) scale(1.045);
+  }
+  .productInformation > .primary:active {
+    transform: scale(.985);
+  }
+}
+@keyframes product-arrival {
+  from { opacity: .7; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes product-dialog-arrival {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes product-backdrop-arrival {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes product-image-arrival {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+@media (max-width: 600px) {
+  .store .barTools .navSavedTrigger {
+    display: none;
+  }
+  .store .barTools .navLanguageButton {
+    width: 44px;
+    padding-inline: 0;
+  }
+  .store:lang(hi) .commerceIntro h1 {
+    font-size: clamp(2rem, 8.5vw, 2.6rem);
+  }
+  .retailStore .card {
+    padding: 8px;
+    border-radius: 14px;
+  }
+  .retailStore .card .cardName {
+    font-size: .92rem;
+  }
+  .retailPage .detail .productInformation {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+  .retailPage .detail .productVisual {
+    border-radius: 18px;
+  }
+  .retailPage .productInformation h1 {
+    font-size: clamp(2rem, 8vw, 2.65rem);
+  }
+  .ohoGallery-tools {
+    row-gap: 10px;
+  }
+  .store:lang(hi) .ohoGallery-modes button {
+    padding-inline: 10px;
+    font-size: .8rem;
+  }
+}

@@ -12,7 +12,7 @@ import { HeroSection } from "@/components/hero/HeroSection";
 import { BrandStory } from "@/components/sections/BrandStory";
 import { MarketFilm } from "@/components/sections/MarketFilm";
 import { useLandingData } from "@/hooks/useLandingData";
-import { LanguageProvider, useI18n } from "@/i18n/LanguageProvider";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { ScrollTrigger } from "@/lib/gsap";
 import { Marquee, ScrollProgressBar, SmoothScroll } from "@/lib/motion";
 import Shop from "@/shop/Shop";
@@ -101,8 +101,12 @@ function DeferredChapters({ children }: { children: ReactNode }) {
 
 function Story() {
   const data = useLandingData();
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
   const ready = data.status === "ready";
+
+  useEffect(() => {
+    document.title = t.meta.title;
+  }, [t.meta.title]);
 
   // Pinned chapters are measured from the top; re-measure after data arrives or the script changes height.
   useEffect(() => {
@@ -150,7 +154,7 @@ function Story() {
   );
 
   return (
-    <div lang="en">
+    <div lang={lang}>
       <ScrollProgressBar />
       <Shop intro={intro} outro={outro} />
       <div aria-hidden className="grain-overlay" />
@@ -158,13 +162,11 @@ function Story() {
   );
 }
 
-/** "/" — the brand story merged with the storefront: one header, one bag, one checkout. */
+/** The cinematic brand story shares the storefront language and shopping flow. */
 export default function Home() {
   return (
-    <LanguageProvider>
-      <SmoothScroll>
-        <Story />
-      </SmoothScroll>
-    </LanguageProvider>
+    <SmoothScroll>
+      <Story />
+    </SmoothScroll>
   );
 }

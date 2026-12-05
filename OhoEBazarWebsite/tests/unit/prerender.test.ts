@@ -25,7 +25,7 @@ const template =
 afterEach(() => vi.unstubAllEnvs());
 
 test("brand entry pages preload only the responsive hero image", () => {
-  for (const route of ["/", "/story"]) {
+  for (const route of ["/story", "/story/"]) {
     const html = renderPrerenderHtml(template, "https://ohoebazar.com", route);
     expect(html).toContain('href="/media/products/headphones-sm.webp"');
     expect(html).toContain(
@@ -43,6 +43,15 @@ test("brand entry pages preload only the responsive hero image", () => {
 test("retail collection entries preload the matching responsive editorial image", () => {
   const html = renderPrerenderHtml(template, "https://ohoebazar.com", "/shop");
   expect(html).toContain('imagesizes="(min-width: 761px) 40vw, 57vw"');
+  expect(html.match(/rel="preload"/g)).toHaveLength(1);
+});
+
+test("shopping home metadata and image preload match the compact retail layout", () => {
+  const meta = pageMeta("https://ohoebazar.com", "/");
+  expect(meta.title).toBe("OHO E-Bazar | Shop the bazaar");
+  expect(meta.description).toContain("Explore products");
+  const html = renderPrerenderHtml(template, "https://ohoebazar.com", "/");
+  expect(html).toContain('media="(min-width: 601px)"');
   expect(html.match(/rel="preload"/g)).toHaveLength(1);
 });
 
@@ -105,6 +114,26 @@ test("public HTML has readable semantic product content before JavaScript", () =
   expect(html).not.toContain("<noscript>");
 });
 
+test.each(["/", "/products/" + product._id])(
+  "startup HTML on %s uses a readable light fallback before JavaScript",
+  (route) => {
+    const normalized = normalizeSeoProduct(product);
+    const html = renderPrerenderHtml(template, "https://ohoebazar.com", route, {
+      ...(route === "/" ? {} : { product: normalized }),
+      products: [normalized],
+    });
+    const fallback = html.match(/<main data-storefront-fallback[\s\S]*?<\/main>/)?.[0];
+    expect(fallback).toBeDefined();
+    expect(fallback).toContain("background:#f5f3ef;color:#211b16");
+    expect(fallback).toContain('style="color:#9b3c0a"');
+    expect(fallback).not.toContain("#f5f1ea");
+    expect(fallback).not.toContain("#ffb35c");
+    expect(fallback).toContain("Cotton &lt;shirt&gt;");
+    expect(fallback).toContain('aria-label="Main navigation"');
+    expect(html).toContain('src="/app.js"');
+  },
+);
+
 test("private pages and local previews retain noindex while public production HTML is indexable", () => {
   for (const route of [
     "/cart",
@@ -139,7 +168,8 @@ test("sitemap includes public collections and both canonical product families on
   expect(xml).toContain("https://ohoebazar.com/shop</loc>");
   expect(xml).toContain("https://ohoebazar.com/all-india</loc>");
   expect(xml).toContain("/all-india/products/" + product._id);
-  expect(xml.match(/<url>/g)).toHaveLength(5);
+  expect(xml).toContain("https://ohoebazar.com/story</loc>");
+  expect(xml.match(/<url>/g)).toHaveLength(6);
   expect(xml).not.toContain("/checkout");
 });
 

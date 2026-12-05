@@ -190,3 +190,15 @@
     right: 16px;
   }
 }
+/* Phones: a compact banner (headline + search) so categories and products show on the first screen. */
+@media (max-width: 600px) {
+  .commerceIntroArt {
+    display: none;
+  }
+  .commerceIntroCopy {
+    padding: 22px 18px 18px;
+  }
+  .commerceIntro h1 {
+    font-size: clamp(1.9rem, 8.5vw, 2.5rem);
+  }
+}

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { request } from "./api";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 
 type Profile = { name: string; email?: string };
 type Address = { _id: string; addressLine: string; fullName: string };
 
 export default function AccountProfile({ token }: { token: string }) {
+  const { lang, translate } = useStoreI18n();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [busy, setBusy] = useState(false);
@@ -42,7 +44,7 @@ export default function AccountProfile({ token }: { token: string }) {
     }
   }
   return (
-    <div className="accountProfile productFacts">
+    <div className="accountProfile productFacts" lang={lang}>
       {profile ? (
         <>
           <p>
@@ -50,7 +52,7 @@ export default function AccountProfile({ token }: { token: string }) {
             {profile.email && <> · {profile.email}</>}
           </p>
           <details>
-            <summary>Edit profile</summary>
+            <summary>{translate("Edit profile", "प्रोफ़ाइल बदलें")}</summary>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -58,7 +60,7 @@ export default function AccountProfile({ token }: { token: string }) {
               }}
             >
               <label>
-                Full name
+                {translate("Full name", "पूरा नाम")}
                 <input
                   required
                   maxLength={100}
@@ -68,12 +70,12 @@ export default function AccountProfile({ token }: { token: string }) {
                 />
               </label>
               <button className="textBtn" disabled={busy}>
-                Save name
+                {translate("Save name", "नाम सहेजें")}
               </button>
             </form>
           </details>
           <details>
-            <summary>Saved addresses ({addresses.length})</summary>
+            <summary>{translate("Saved addresses", "सहेजे गए पते")} ({addresses.length})</summary>
             {addresses.length ? (
               addresses.map((a) => (
                 <p key={a._id}>
@@ -83,18 +85,18 @@ export default function AccountProfile({ token }: { token: string }) {
                 </p>
               ))
             ) : (
-              <p>Add your first delivery address during checkout.</p>
+              <p>{translate("Add your first delivery address during checkout.", "चेकआउट के समय अपना पहला डिलीवरी पता जोड़ें।")}</p>
             )}
           </details>
         </>
       ) : (
-        !message && <p role="status">Loading account…</p>
+        !message && <p role="status">{translate("Loading account…", "खाता लोड हो रहा है…")}</p>
       )}
       {message && (
         <p role="status">
-          {message}{" "}
+          {message === "Profile saved." ? translate("Profile saved.", "प्रोफ़ाइल सहेज दी गई।") : message}{" "}
           {!profile && (
-            <button onClick={() => refresh((n) => n + 1)}>Retry</button>
+            <button onClick={() => refresh((n) => n + 1)}>{translate("Retry", "फिर कोशिश करें")}</button>
           )}
         </p>
       )}

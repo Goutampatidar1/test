@@ -36,7 +36,7 @@ function plainText(value: string) {
     .trim();
 }
 export function pageMeta(origin: string, path: string, p?: SeoProduct | null) {
-  const story = path === "/" || /^\/story\/?$/.test(path);
+  const story = /^\/story\/?$/.test(path);
   const allIndia =
     /^\/all-india(?:\/(?:cart|checkout|orders(?:\/[a-f\d]{24})?|products\/[a-f\d]{24}))?$/i.test(
       path,
@@ -61,9 +61,7 @@ export function pageMeta(origin: string, path: string, p?: SeoProduct | null) {
   const title = p
     ? p.name + " | OHO E-Bazar"
     : story
-      ? path === "/"
-        ? "OHO E-Bazar | Your local bazaar"
-        : "Our story | OHO E-Bazar"
+      ? "Our story | OHO E-Bazar"
       : allIndia
         ? "All India Products | OHO E-Bazar"
         : referrals

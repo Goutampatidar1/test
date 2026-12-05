@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 import { request } from "./api";
 import { clearPendingReferral, readPendingReferral, savePendingReferral } from "../lib/referral-attribution";
 export default function SignIn({
@@ -10,6 +11,7 @@ export default function SignIn({
   run: (operation: () => Promise<void>) => Promise<void>;
   onToken: (token: string) => Promise<void>;
 }) {
+  const { lang, translate } = useStoreI18n();
   const [mode, setMode] = useState<"login" | "register" | "phone">("phone");
   const [sentTo, setSentTo] = useState("");
   const [registrationToken, setRegistrationToken] = useState("");
@@ -20,9 +22,10 @@ export default function SignIn({
   const [showPassword,setShowPassword]=useState(false);
   return (
     <>
-      <h2>{mode === "register" ? "Create account" : "Welcome back."}</h2>
+      <h2 lang={lang}>{mode === "register" ? translate("Create account", "खाता बनाएँ") : translate("Welcome back.", "फिर से स्वागत है।")}</h2>
       <form
         className="authForm"
+        lang={lang}
         key={mode + sentTo + (collectingProfile ? ":profile" : "")}
         onSubmit={(e) => {
           e.preventDefault();
@@ -41,7 +44,7 @@ export default function SignIn({
                 "/user/auth/otp/verify", "", { phone: sentTo, otp: fields.otp, purpose },
               );
               const verifiedToken = verified.data[0]?.registrationToken;
-              if (!verifiedToken) throw Error("Phone verification did not complete.");
+              if (!verifiedToken) throw Error(translate("Phone verification did not complete.", "मोबाइल सत्यापन पूरा नहीं हुआ।"));
               setRegistrationToken(verifiedToken);
               return;
             }
@@ -53,7 +56,7 @@ export default function SignIn({
                 : collectingProfile ? { ...fields, registrationToken, ...(referralCode ? { referralCode } : {}) } : fields,
             );
             const token = r.data[0]?.token;
-            if (!token) throw Error("Sign-in did not complete.");
+            if (!token) throw Error(translate("Sign-in did not complete.", "लॉगिन पूरा नहीं हुआ।"));
             if (r.data[0]?.referral?.status === "applied") clearPendingReferral();
             await onToken(token);
           });
@@ -62,11 +65,11 @@ export default function SignIn({
         {collectingProfile && (
           <>
             <label>
-              Full name
+              {translate("Full name", "पूरा नाम")}
               <input name="name" autoComplete="name" required />
             </label>
             <label>
-              Referral code (optional)
+              {translate("Referral code (optional)", "रेफ़रल कोड (वैकल्पिक)")}
               <input
                 name="referralCode"
                 value={referralCode}
@@ -81,13 +84,13 @@ export default function SignIn({
                   else clearPendingReferral();
                 }}
               />
-              <small>For new accounts. Rewards follow the Refer &amp; Earn rules.</small>
+              <small>{translate("For new accounts. Rewards follow the Refer & Earn rules.", "नए खातों के लिए। इनाम रेफ़र करें और कमाएँ के नियमों के अनुसार मिलेंगे।")}</small>
             </label>
           </>
         )}
         {usingOtp && !sentTo && (
           <label>
-            Mobile number
+            {translate("Mobile number", "मोबाइल नंबर")}
             <input
               name="phone"
               autoComplete="tel"
@@ -100,7 +103,7 @@ export default function SignIn({
         {usingOtp && !collectingProfile ? (
           sentTo && (
             <label>
-              Code sent to {sentTo}
+              {translate("Code sent to", "कोड भेजा गया")} {sentTo}
               <input
                 name="otp"
                 autoComplete="one-time-code"
@@ -113,11 +116,11 @@ export default function SignIn({
         ) : (
           <>
             <label>
-              Email
+              {translate("Email", "ईमेल")}
               <input name="email" type="email" autoComplete="email" required={!collectingProfile} />
             </label>
             <label>
-              Password
+              {translate("Password", "पासवर्ड")}
               <input
                 name="password"
                 type={showPassword?"text":"password"}
@@ -128,17 +131,17 @@ export default function SignIn({
                 required={!collectingProfile}
               />
             </label>
-            <button type="button" className="textBtn" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?"Hide password":"Show password"}</button>
+            <button type="button" className="textBtn" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword ? translate("Hide password", "पासवर्ड छिपाएँ") : translate("Show password", "पासवर्ड दिखाएँ")}</button>
           </>
         )}
         <button className="primary" disabled={busy}>
-          {busy && usingOtp && !sentTo ? "Sending code…"
-            : collectingProfile ? "Create account"
-            : usingOtp ? sentTo ? "Verify code" : "Send code"
-              : "Sign in"}
+          {busy && usingOtp && !sentTo ? translate("Sending code…", "कोड भेज रहे हैं…")
+            : collectingProfile ? translate("Create account", "खाता बनाएँ")
+            : usingOtp ? sentTo ? translate("Verify code", "कोड सत्यापित करें") : translate("Send code", "कोड भेजें")
+              : translate("Sign in", "लॉगिन करें")}
         </button>
         {busy && usingOtp && !sentTo && (
-          <p role="status">Sending your code. This can take up to a minute.</p>
+          <p role="status">{translate("Sending your code. This can take up to a minute.", "आपका कोड भेजा जा रहा है। इसमें एक मिनट तक लग सकता है।")}</p>
         )}
       </form>
       {usingOtp && sentTo && (
@@ -147,7 +150,7 @@ export default function SignIn({
           disabled={busy}
           onClick={() => { setSentTo(""); setRegistrationToken(""); }}
         >
-          Change number or request another code
+          {translate("Change number or request another code", "नंबर बदलें या नया कोड मँगाएँ")}
         </button>
       )}
       <button
@@ -160,8 +163,8 @@ export default function SignIn({
         }}
       >
         {usingOtp
-          ? "Use email and password"
-          : "Use a mobile sign-in code"}
+          ? translate("Use email and password", "ईमेल और पासवर्ड से लॉगिन करें")
+          : translate("Use a mobile sign-in code", "मोबाइल कोड से लॉगिन करें")}
       </button>
       <button
         disabled={busy}
@@ -173,8 +176,8 @@ export default function SignIn({
         }}
       >
         {mode === "register"
-          ? "Already registered? Sign in"
-          : "New here? Create an account"}
+          ? translate("Already registered? Sign in", "पहले से खाता है? लॉगिन करें")
+          : translate("New here? Create an account", "नए हैं? खाता बनाएँ")}
       </button>
     </>
   );

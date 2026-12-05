@@ -1,3 +1,4 @@
+import { useStoreI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -6,6 +7,7 @@ import {
   Menu,
   Search,
   ShoppingBag,
+  Smartphone,
   UserRound,
   X,
 } from "lucide-react";
@@ -28,6 +30,7 @@ type Props = {
   onBag: () => void;
 };
 export default function ShopNavigation(p: Props) {
+  const { translate, lang, setLang, categoryName } = useStoreI18n();
   // Hide on downward travel and reveal on upward travel, with one measurement per frame.
   const [chrome, setChrome] = useState({ top: true, hidden: false });
   useEffect(() => {
@@ -94,7 +97,7 @@ export default function ShopNavigation(p: Props) {
       return;
     }
     const ac = new AbortController();
-    setStatus("Searching…");
+    setStatus(translate("Searching…", "खोज जारी है…"));
     const timer = window.setTimeout(async () => {
       try {
         const r = await request<Product>(
@@ -108,18 +111,18 @@ export default function ShopNavigation(p: Props) {
         );
         if (!ac.signal.aborted) {
           setMatches(r.data);
-          setStatus(r.data.length ? "" : "No matching products.");
+          setStatus(r.data.length ? "" : translate("No matching products.", "कोई उत्पाद नहीं मिला।"));
         }
       } catch {
         if (!ac.signal.aborted)
-          setStatus("Suggestions are unavailable. Try the full catalog.");
+          setStatus(translate("Suggestions are unavailable. Try the full catalog.", "सुझाव उपलब्ध नहीं हैं। पूरी उत्पाद सूची में खोजें।"));
       }
     }, 220);
     return () => {
       clearTimeout(timer);
       ac.abort();
     };
-  }, [term, mode, p.catalogArea]);
+  }, [term, mode, p.catalogArea, translate]);
   function remember(q: string) {
     if (!q) return;
     const list = [q, ...recent.filter((item) => item !== q)].slice(0, 5);
@@ -136,21 +139,19 @@ export default function ShopNavigation(p: Props) {
     p.onCatalog(category, q.trim());
   }
   const categoryMatches = p.categories.filter((c) =>
-    c.name.toLowerCase().includes(term.trim().toLowerCase()),
+    [c.name, categoryName(c.name)].some(name => name.toLowerCase().includes(term.trim().toLowerCase())),
   );
   return (
     <>
-      <a className="shopSkip" href="#shopping-main">
-        Skip to products
-      </a>
+      <a className="shopSkip" href="#shopping-main">{translate("Skip to products", "उत्पादों पर जाएँ")}</a>
       <header className="bar" data-top={chrome.top} data-hidden={chrome.hidden}>
-        <a className="brand" href="/" aria-label="OHO E-Bazar home">
+        <a className="brand" href="/" aria-label={translate("OHO E-Bazar home", "ओहो ई-बाज़ार होम")}>
           <img src="/oho-logo.png" alt="OHO E-Bazar" width="80" height="42" />
         </a>
         <form
           className="navDesktopSearch"
           role="search"
-          aria-label="Search the catalogue"
+          aria-label={translate("Search the catalogue", "उत्पाद सूची में खोजें")}
           onSubmit={(event) => {
             event.preventDefault();
             browse("", term);
@@ -158,103 +159,109 @@ export default function ShopNavigation(p: Props) {
         >
           <Search size={19} aria-hidden="true" />
           <input
-            aria-label="Search entire catalogue"
-            placeholder="What are you looking for?"
+            aria-label={translate("Search entire catalogue", "पूरी उत्पाद सूची में खोजें")}
+            placeholder={translate("What are you looking for?", "आप क्या ढूँढ रहे हैं?")}
             value={term}
             onChange={(event) => setTerm(event.target.value)}
             maxLength={150}
             autoComplete="off"
           />
-          <button type="submit" aria-label="Search products in catalogue">
+          <button type="submit" aria-label={translate("Search products in catalogue", "उत्पाद सूची में उत्पाद खोजें")}>
             <ArrowRight size={19} aria-hidden="true" />
           </button>
         </form>
-        <nav aria-label="Shopping navigation">
+        <nav aria-label={translate("Shopping navigation", "खरीदारी नेविगेशन")}>
           <a
             href={p.catalogHref}
             onClick={p.catalogHref === "#catalog" ? () => browse() : undefined}
-          >
-            Shop
-          </a>
-          <button onClick={() => setMode("menu")}>
-            Categories <ChevronDown size={13} />
+          >{translate("Shop", "खरीदारी")}</a>
+          <button aria-haspopup="dialog" aria-expanded={mode === "menu"} aria-controls="shopping-navigation-dialog" onClick={() => setMode("menu")}>{translate("Categories", "श्रेणियाँ")}<ChevronDown size={13} />
           </button>
-          <button onClick={p.onOrders}>My orders</button>
-          <a href="/story">Our story</a>
-          <a href="/all-india">All India</a>
-          <a href="/refer-and-earn">Refer &amp; Earn</a>
+          <button onClick={p.onOrders}>{translate("My orders", "मेरे ऑर्डर")}</button>
+          <a href="/all-india">{translate("All India", "पूरे भारत में")}</a>
+          <a href="/refer-and-earn">{translate("Refer & Earn", "रेफ़र करें और कमाएँ")}</a>
+          <a className="navDownloadLink" href="/#download-app"><Smartphone size={16} aria-hidden="true" />{translate("Get the app", "ऐप डाउनलोड करें")}</a>
         </nav>
         <div className="barTools">
           <button
             className="navMobileMenu"
-            aria-label="Open shopping menu"
+            aria-haspopup="dialog"
+            aria-expanded={mode === "menu"}
+            aria-controls="shopping-navigation-dialog"
+            aria-label={translate("Open shopping menu", "खरीदारी मेन्यू खोलें")}
             onClick={() => setMode("menu")}
           >
             <Menu />
           </button>
           <button
             className="navSearchTrigger"
-            aria-label="Search catalog"
+            aria-haspopup="dialog"
+            aria-expanded={mode === "search"}
+            aria-controls="shopping-navigation-dialog"
+            aria-label={translate("Search catalog", "उत्पाद सूची में खोजें")}
             onClick={() => setMode("search")}
           >
             <Search />
           </button>
           <button
-            aria-label={"Saved products (" + p.savedCount + ")"}
+            className="navLanguageButton"
+            aria-label={lang === "en" ? "हिंदी — Switch to Hindi" : "EN — Switch to English"}
+            onClick={() => setLang(lang === "en" ? "hi" : "en")}
+          >
+            <span lang={lang === "en" ? "hi" : "en"}>{lang === "en" ? "हिंदी" : "EN"}</span>
+          </button>
+          <button
+            className="navSavedTrigger"
+            aria-label={translate("Saved products (", "सहेजे उत्पाद (") + p.savedCount + ")"}
             aria-pressed={p.savedActive}
             onClick={p.onSaved}
           >
             <Heart fill={p.savedActive ? "currentColor" : "none"} />
           </button>
           {p.signedIn && (
-            <button aria-label="Account" onClick={p.onAccount}>
+            <button aria-label={translate("Account", "खाता")} onClick={p.onAccount}>
               <UserRound />
             </button>
           )}
           {p.signedIn ? (
             <button
               className="bagButton"
-              aria-label={`Cart, ${p.quantity} items`}
+              aria-label={translate(`Cart, ${p.quantity} items`, `कार्ट में ${p.quantity} उत्पाद`)}
               onClick={p.onBag}
             >
               <ShoppingBag size={17} aria-hidden="true" />
-              <span>Bag</span> <b>{p.quantity}</b>
+              <span>{translate("Bag", "कार्ट")}</span> <b>{p.quantity}</b>
               <span className="sr-only">
-                {p.quantity === 1 ? " item" : " items"}
+                {translate(p.quantity === 1 ? " item" : " items", " उत्पाद")}
               </span>
             </button>
           ) : (
             <button
               className="bagButton"
-              aria-label="Login"
+              aria-label={translate("Login", "लॉगिन")}
               onClick={p.onAccount}
             >
               <UserRound size={17} aria-hidden="true" />
-              <span>Login</span>
+              <span>{translate("Login", "लॉगिन")}</span>
             </button>
           )}
         </div>
       </header>
-      <nav className="shopDock" aria-label="Mobile shopping shortcuts">
+      <nav className="shopDock" aria-label={translate("Mobile shopping shortcuts", "मोबाइल खरीदारी के विकल्प")}>
         <button onClick={() => browse()}>
-          <ShoppingBag />
-          Shop
-        </button>
+          <ShoppingBag />{translate("Shop", "खरीदारी")}</button>
         <button onClick={() => setMode("search")}>
-          <Search />
-          Search
-        </button>
+          <Search />{translate("Search", "खोजें")}</button>
         <button onClick={p.onSaved} aria-pressed={p.savedActive}>
-          <Heart />
-          Saved
-        </button>
+          <Heart />{translate("Saved", "सहेजे हुए")}</button>
         <button onClick={p.signedIn ? p.onOrders : p.onAccount}>
           <UserRound />
-          {p.signedIn ? "Orders" : "Login"}
+          {p.signedIn ? translate("Orders", "ऑर्डर") : translate("Login", "लॉगिन")}
         </button>
       </nav>
       {mode && (
         <dialog
+          id="shopping-navigation-dialog"
           className="shopNavDialog"
           data-mode={mode}
           ref={dialog}
@@ -291,9 +298,9 @@ export default function ShopNavigation(p: Props) {
         >
           <div className="navHeading">
             <h2 id="navDialogTitle">
-              {mode === "search" ? "Search the bazaar" : "Departments"}
+              {mode === "search" ? translate("Search the bazaar", "बाज़ार में खोजें") : translate("Departments", "श्रेणियाँ")}
             </h2>
-            <button aria-label="Close navigation" onClick={() => setMode("")}>
+            <button aria-label={translate("Close navigation", "मेन्यू बंद करें")} onClick={() => setMode("")}>
               <X />
             </button>
           </div>
@@ -311,18 +318,18 @@ export default function ShopNavigation(p: Props) {
                   ref={input}
                   value={term}
                   onChange={(e) => setTerm(e.target.value)}
-                  aria-label="Find products or categories"
-                  placeholder="Find products or categories"
+                  aria-label={translate("Find products or categories", "उत्पाद या श्रेणियाँ खोजें")}
+                  placeholder={translate("Find products or categories", "उत्पाद या श्रेणियाँ खोजें")}
                   autoComplete="off"
                   maxLength={150}
                 />
-                <button aria-label="Show all results">
+                <button aria-label={translate("Show all results", "सभी नतीजे देखें")}>
                   <ArrowRight />
                 </button>
               </form>
               {!term && recent.length > 0 && (
                 <>
-                  <h3>Recent searches</h3>
+                  <h3>{translate("Recent searches", "हाल की खोजें")}</h3>
                   <div className="navChips">
                     {recent.map((s) => (
                       <button
@@ -338,7 +345,7 @@ export default function ShopNavigation(p: Props) {
               )}
               {categoryMatches.length > 0 && (
                 <>
-                  <h3>Categories</h3>
+                  <h3>{translate("Categories", "श्रेणियाँ")}</h3>
                   <div className="navChips">
                     {categoryMatches.slice(0, 6).map((c) => (
                       <button
@@ -346,7 +353,7 @@ export default function ShopNavigation(p: Props) {
                         key={c._id}
                         onClick={() => browse(c._id)}
                       >
-                        {c.name}
+                        {categoryName(c.name)}
                       </button>
                     ))}
                   </div>
@@ -378,32 +385,29 @@ export default function ShopNavigation(p: Props) {
               ))}
             </>
           ) : (
-            <>
+            <div className="navMenuLayout">
               <div className="navDepartmentList">
-                <button onClick={() => browse()}>
-                  All products <ArrowRight />
+                <button onClick={() => browse()}>{translate("All products", "सभी उत्पाद")}<ArrowRight />
                 </button>
                 {p.categories.map((c) => (
                   <button key={c._id} onClick={() => browse(c._id)}>
-                    {c.name}
+                    {categoryName(c.name)}
                     <ArrowRight />
                   </button>
                 ))}
               </div>
-              <div className="navChips">
+              <nav className="navMenuLinks" aria-label={translate("More from OHO E-Bazar", "ओहो ई-बाज़ार के साथ और भी")}>
                 <button
                   onClick={() => {
                     setMode("");
                     p.onOrders();
                   }}
-                >
-                  My orders
-                </button>
-                <a href="/story">Our story · हमारी कहानी</a>
-                <a href="/all-india">All India Products</a>
-                <a href="/refer-and-earn">Refer &amp; Earn</a>
-              </div>
-            </>
+                >{translate("My orders", "मेरे ऑर्डर")}</button>
+                <a href="/all-india">{translate("All India Products", "पूरे भारत के उत्पाद")}</a>
+                <a href="/refer-and-earn">{translate("Refer & Earn", "रेफ़र करें और कमाएँ")}</a>
+                <a className="navDownloadLink" href="/#download-app" onClick={() => setMode("")}><Smartphone size={18} aria-hidden="true" />{translate("Get the app", "ऐप डाउनलोड करें")}</a>
+              </nav>
+            </div>
           )}
         </dialog>
       )}

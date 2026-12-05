@@ -121,10 +121,11 @@ test("@e2e console stays clean on the home page", async ({ page }) => {
   expect(messages.filter((m) => !/ERR_FAILED|net::/.test(m) && !advisory.test(m))).toEqual([]);
 });
 
-test("@e2e /story redirects to the home page and keeps the fragment", async ({ page }) => {
+test("@e2e /story retains the animated story and its fragment", async ({ page }) => {
   await page.route(/https:\/\//, (route) => route.abort());
   await page.goto("/story#market-film");
-  await expect(page).toHaveURL(/\/#market-film$/);
+  await expect(page).toHaveURL(/\/story#market-film$/);
+  await expect(page.locator(".grain-overlay")).toHaveCSS("position", "fixed");
 });
 
 test("@e2e browse, open a product and add it to the bag", async ({ page }) => {

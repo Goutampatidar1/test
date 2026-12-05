@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowUpRight, Search } from "lucide-react";
 import "./CommerceIntro.css";
 import { Cutout } from "../components/media/Photo";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 
 type CommerceIntroProps = {
   productCount?: number;
@@ -13,18 +15,19 @@ export function CommerceIntro({
   onBrowse,
   onSearch,
 }: CommerceIntroProps) {
+  const showArt = useMediaQuery("(min-width: 601px)");
+  const { translate } = useStoreI18n();
   return (
     <section className="commerceIntro" aria-labelledby="commerceIntroTitle">
       <div className="commerceIntroCopy">
-        <span className="commerceIntroEyebrow">THE OHO EDIT</span>
+        <span className="commerceIntroEyebrow">{translate("THE OHO EDIT", "आपका अपना ओहो बाज़ार")}</span>
         <h1 id="commerceIntroTitle">
-          Everyday finds.
+          {translate("Everyday finds.", "रोज़ की ज़रूरतें।")}
           <br />
-          <em>A little extraordinary.</em>
+          <em>{translate("A little extraordinary.", "कुछ ख़ास आपके लिए।")}</em>
         </h1>
         <p>
-          Explore products from local sellers. Find your next favourite, from
-          everyday essentials to something just for you.
+          {translate("Explore products from local sellers. Find your next favourite, from everyday essentials to something just for you.", "अपने शहर की दुकानों से मनपसंद उत्पाद चुनें। रोज़मर्रा की ज़रूरतों से लेकर आपके लिए कुछ ख़ास तक।")}
         </p>
         <form
           className="commerceIntroSearch"
@@ -39,8 +42,8 @@ export function CommerceIntro({
           <Search size={19} aria-hidden="true" />
           <input
             name="query"
-            aria-label="Find a product"
-            placeholder="Search your next find"
+            aria-label={translate("Find a product", "उत्पाद खोजें")}
+            placeholder={translate("Search your next find", "अपना मनपसंद उत्पाद खोजें")}
             maxLength={150}
           />
           <button type="submit" aria-label="Find products">
@@ -48,10 +51,10 @@ export function CommerceIntro({
           </button>
         </form>
         <button className="commerceIntroBrowse" onClick={onBrowse}>
-          Explore the collection <ArrowDown size={17} aria-hidden="true" />
+          {translate("Explore the collection", "कलेक्शन देखें")} <ArrowDown size={17} aria-hidden="true" />
         </button>
       </div>
-      <div className="commerceIntroArt" aria-hidden="true">
+      {showArt && <div className="commerceIntroArt" aria-hidden="true">
         <div className="commerceIntroArch" />
         <Cutout
           className="commerceIntroHeadphones"
@@ -68,11 +71,11 @@ export function CommerceIntro({
           fetchPriority="low"
           sizes="(min-width: 761px) 18vw, 27vw"
         />
-        <span className="commerceIntroCaption">Discover your everyday</span>
-      </div>
+        <span className="commerceIntroCaption">{translate("Discover your everyday", "हर दिन, आपके लिए")}</span>
+      </div>}
       {typeof productCount === "number" && productCount > 0 && (
         <span className="commerceIntroCount">
-          {productCount.toLocaleString("en-IN")} products to explore
+          {productCount.toLocaleString("en-IN")} {translate("products to explore", "उत्पाद आपके लिए")}
         </span>
       )}
     </section>

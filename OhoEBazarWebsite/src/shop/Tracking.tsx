@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { request, currency } from "./api";
 import { API_BASE } from "../lib/api";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 type Order = {
   orderNumber: string;
   canCancel?: boolean;
@@ -26,6 +27,7 @@ export default function Tracking({
   token: string;
   onBack: () => void;
 }) {
+  const { lang, translate } = useStoreI18n();
   const [row, setRow] = useState<Order | null>(null),
     [error, setError] = useState(""),
     [version, retry] = useState(0);
@@ -43,7 +45,7 @@ export default function Tracking({
         },
       );
       if (!r.ok || !r.headers.get("content-type")?.includes("application/pdf"))
-        throw Error("The invoice is currently unavailable.");
+        throw Error(translate("The invoice is currently unavailable.", "अभी बिल उपलब्ध नहीं है।"));
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement("a");
       a.href = url;
@@ -73,12 +75,12 @@ export default function Tracking({
   return (
     <>
       <button className="textBtn" onClick={onBack}>
-        All orders
+        {translate("All orders", "सभी ऑर्डर")}
       </button>
-      <h2>Track order.</h2>
+      <h2 lang={lang}>{translate("Track order.", "ऑर्डर ट्रैक करें।")}</h2>
       {error && (
         <p role="alert">
-          {error} <button onClick={() => retry((v) => v + 1)}>Retry</button>
+          {error} <button onClick={() => retry((v) => v + 1)}>{translate("Retry", "फिर कोशिश करें")}</button>
         </p>
       )}
       {row ? (
@@ -86,12 +88,12 @@ export default function Tracking({
           <strong>{row.orderNumber}</strong>
           {row.canDownloadInvoice && (
             <button className="textBtn" disabled={working} onClick={invoice}>
-              Download invoice
+              {translate("Download invoice", "बिल डाउनलोड करें")}
             </button>
           )}
           {row.canCancel && (
             <details className="productFacts">
-              <summary>Cancel this order</summary>
+              <summary>{translate("Cancel this order", "यह ऑर्डर रद्द करें")}</summary>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -116,11 +118,11 @@ export default function Tracking({
                 }}
               >
                 <label>
-                  Reason
+                  {translate("Reason", "कारण")}
                   <input required name="reason" maxLength={500} />
                 </label>
                 <button className="textBtn" disabled={working}>
-                  Confirm cancellation
+                  {translate("Confirm cancellation", "ऑर्डर रद्द करने की पुष्टि करें")}
                 </button>
               </form>
             </details>
@@ -137,7 +139,7 @@ export default function Tracking({
           </ol>
           {row.deliveryOtp?.otp && (
             <div className="notice">
-              <b>Delivery code · {row.deliveryOtp.otp}</b>
+              <b>{translate("Delivery code", "डिलीवरी कोड")} · {row.deliveryOtp.otp}</b>
               <p>{row.deliveryOtp.message}</p>
             </div>
           )}
@@ -152,7 +154,7 @@ export default function Tracking({
           </div>
         </>
       ) : (
-        !error && <p>Loading order…</p>
+        !error && <p>{translate("Loading order…", "ऑर्डर लोड हो रहा है…")}</p>
       )}
     </>
   );

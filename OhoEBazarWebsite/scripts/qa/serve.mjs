@@ -28,6 +28,7 @@ const fixtures = new Map([
   ["/api/public/vendors", []],
   ["/api/public/hot-deals", []],
   ["/api/public/product-reviews/" + product._id, []],
+  ["/api/website/all-india-products", []],
 ]);
 const dist = ".qa/dist";
 await build({ build: { outDir: dist, emptyOutDir: true } });

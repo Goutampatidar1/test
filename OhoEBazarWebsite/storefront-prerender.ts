@@ -7,7 +7,7 @@ import {
   type SeoProduct,
 } from "./src/lib/metadata.ts";
 
-const PUBLIC_PATHS = ["/", "/shop", "/all-india"];
+const PUBLIC_PATHS = ["/", "/shop", "/story", "/all-india"];
 export const escapeHtml = (value: string) =>
   value
     .replace(/&/g, "&amp;")
@@ -99,15 +99,15 @@ export function renderPrerenderHtml(
     meta.title.startsWith("Page unavailable");
   const head = [
     "<title>" + esc(meta.title) + "</title>",
-    ...(["/", "/story", "/story/"].includes(route)
+    ...(["/story", "/story/"].includes(route)
       ? [
           '<link rel="preload" as="image" href="/media/products/headphones-sm.webp" imagesrcset="/media/products/headphones-sm.webp 433w, /media/products/headphones.webp 832w" imagesizes="(min-width: 1024px) 26vw, 56vw" fetchpriority="high">',
         ]
       : []),
-    ...(["/shop", "/shop/", "/products"].includes(route) ||
+    ...(["/", "/shop", "/shop/", "/products"].includes(route) ||
     /^\/(?:category|shop)\/[^/]+\/?$/.test(route)
       ? [
-          '<link rel="preload" as="image" href="/media/products/headphones-sm.webp" imagesrcset="/media/products/headphones-sm.webp 433w, /media/products/headphones.webp 832w" imagesizes="(min-width: 761px) 40vw, 57vw" fetchpriority="high">',
+          '<link rel="preload" as="image" media="(min-width: 601px)" href="/media/products/headphones-sm.webp" imagesrcset="/media/products/headphones-sm.webp 433w, /media/products/headphones.webp 832w" imagesizes="(min-width: 761px) 40vw, 57vw" fetchpriority="high">',
         ]
       : []),
     '<meta name="description" content="' + esc(meta.description) + '">',
@@ -143,7 +143,7 @@ export function renderPrerenderHtml(
     .slice(0, 100)
     .map(
       (item) =>
-        '<li><a style="color:#ffb35c" href="' +
+        '<li><a style="color:#9b3c0a" href="' +
         esc(seoProductPath(item)) +
         '">' +
         esc(item.name) +
@@ -155,8 +155,8 @@ export function renderPrerenderHtml(
     )
     .join("");
   const body =
-    '<main data-storefront-fallback style="min-height:100vh;box-sizing:border-box;padding:32px;max-width:1200px;margin:auto;color:#f5f1ea;font-family:system-ui,sans-serif">' +
-    '<nav aria-label="Main navigation"><a style="color:#ffb35c" href="/">OHO E-Bazar</a> · <a style="color:#ffb35c" href="/shop">Shop</a> · <a style="color:#ffb35c" href="/all-india">All India products</a></nav>' +
+    '<main data-storefront-fallback style="min-height:100vh;box-sizing:border-box;padding:32px;max-width:1200px;margin:auto;background:#f5f3ef;color:#211b16;font-family:system-ui,sans-serif">' +
+    '<nav aria-label="Main navigation"><a style="color:#9b3c0a" href="/">OHO E-Bazar</a> · <a style="color:#9b3c0a" href="/shop">Shop</a> · <a style="color:#9b3c0a" href="/all-india">All India products</a></nav>' +
     "<h1>" +
     esc(title) +
     "</h1><p>" +

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Package, Truck } from "lucide-react";
 import { currency, photo } from "../shop/api";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 import {
   allIndiaPath,
   getAllIndiaCatalogue,
@@ -15,6 +16,7 @@ export function AllIndiaImage({
   product: AllIndiaProduct;
   eager?: boolean;
 }) {
+  const { translate } = useStoreI18n();
   const [failed, setFailed] = useState(false);
   const source = photo(product.thumbnail || product.image);
   return source && !failed ? (
@@ -29,7 +31,7 @@ export function AllIndiaImage({
   ) : (
     <span className="indiaMissing">
       <Package aria-hidden="true" />
-      <span>Image unavailable</span>
+      <span>{translate("Image unavailable", "तस्वीर उपलब्ध नहीं है")}</span>
     </span>
   );
 }
@@ -55,6 +57,7 @@ export function AllIndiaCard({
   onOpen?: (product: AllIndiaProduct) => void;
   eager?: boolean;
 }) {
+  const { translate, categoryName } = useStoreI18n();
   const content = (
     <>
       <div className="indiaCardImage">
@@ -65,7 +68,7 @@ export function AllIndiaCard({
       </div>
       <div className="indiaCardBody">
         <span className="indiaCategory">
-          {product.category?.name || "All India"}
+          {product.category?.name ? categoryName(product.category.name) : translate("All India", "पूरे भारत में")}
         </span>
         <h3>{product.name}</h3>
         <AllIndiaPrice product={product} />
@@ -92,6 +95,7 @@ export function AllIndiaCard({
 }
 
 export default function AllIndiaSection() {
+  const { translate } = useStoreI18n();
   const [products, setProducts] = useState<AllIndiaProduct[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -114,13 +118,13 @@ export default function AllIndiaSection() {
       <div className="indiaSectionHeading">
         <div>
           <span className="indiaEyebrow">
-            <Truck size={16} aria-hidden="true" /> Across India
+            <Truck size={16} aria-hidden="true" /> {translate("Across India", "पूरे भारत में")}
           </span>
-          <h2 id="all-india-heading">All India Products</h2>
-          <p>Explore a collection available to browse from every city.</p>
+          <h2 id="all-india-heading">{translate("All India Products", "देशभर के उत्पाद")}</h2>
+          <p>{translate("Explore a collection available to browse from every city.", "हर शहर से देखें हमारा खास उत्पाद संग्रह।")}</p>
         </div>
         <a href="/all-india" className="indiaBrowse">
-          Explore collection <ArrowUpRight size={18} aria-hidden="true" />
+          {translate("Explore collection", "संग्रह देखें")} <ArrowUpRight size={18} aria-hidden="true" />
         </a>
       </div>
       <div className="indiaPreviewGrid" aria-busy={loading}>
@@ -144,7 +148,7 @@ export default function AllIndiaSection() {
             ))}
         {!loading && products.length === 0 && (
           <p className="indiaPreviewUnavailable" role="status">
-            This collection is currently unavailable. Try exploring the shop.
+            {translate("This collection is currently unavailable. Try exploring the shop.", "यह संग्रह अभी उपलब्ध नहीं है। दुकान में दूसरे उत्पाद देखें।")}
           </p>
         )}
       </div>

@@ -345,46 +345,69 @@
 .departmentHead {
   gap: 16px;
 }
-.store .categoryMarquee {
-  overflow: hidden;
-  scroll-snap-type: none;
-}
-.departmentTrack {
-  display: flex;
-  width: max-content;
-  animation: category-drift 42s linear infinite;
-}
-.departmentGroup {
-  display: flex;
-  flex-shrink: 0;
+/* Category tiles: a static grid, round icon above a centred label. */
+.store .categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: 12px;
-  padding-right: 12px;
+  overflow: visible;
+  padding: 8px 0 4px;
 }
-.categoryMarquee:is(:hover, :focus-within) .departmentTrack,
-.categoryMarquee[data-paused="true"] .departmentTrack {
-  animation-play-state: paused;
+.store .categoryGrid button {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  min-height: 132px;
+  padding: 18px 10px 14px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-@keyframes category-drift {
-  to {
-    transform: translateX(-50%);
+.store .categoryGrid button:hover {
+  border-color: var(--saffron);
+  box-shadow: 0 8px 22px rgb(33 27 22 / 0.07);
+}
+.store .categoryGrid .departmentArt {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fbefe4;
+  color: var(--saffron);
+}
+.store .categoryGrid .departmentArt svg {
+  width: 26px;
+  height: 26px;
+}
+@media (max-width: 600px) {
+  .store .categoryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .store .categoryGrid button {
+    min-height: 112px;
+    padding: 14px 6px 10px;
+    font-size: 0.8rem;
+  }
+  .store .categoryGrid .departmentArt {
+    width: 46px;
+    height: 46px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .departmentHead .departmentMotion {
-    display: none;
-  }
-  .departmentTrack {
-    animation: none;
-    width: 100%;
-  }
-  .departmentGroup {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    width: 100%;
-    padding: 0;
-  }
-  .departmentGroup[aria-hidden="true"] {
-    display: none;
+/* Catalog: five products a row on wide screens. */
+@media (min-width: 1280px) {
+  .retailStore .catalog .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 @media (max-width: 760px) {
@@ -700,4 +723,173 @@
 .store .primary {
   background: #ff7a1a;
   color: #251507;
+}
+
+/* Product cards: retail layout (badge, 2-line name, rating, price + MRP + % off, full-width add). */
+.retailStore .card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 10px 12px;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.retailStore .card:hover {
+  border-color: #cfc3b3;
+  box-shadow: 0 10px 28px rgb(33 27 22 / 0.08);
+}
+.retailStore .card .cardArt {
+  position: relative;
+  aspect-ratio: 1;
+  background: #f4f1eb;
+  border: 0;
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+.retailStore .cardBadge {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--saffron);
+  color: #fff;
+  font: 700 0.72rem/1.4 var(--font-body);
+  letter-spacing: 0.02em;
+}
+.retailStore .cardCategory {
+  text-transform: uppercase;
+}
+.retailStore .card .cardName {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.7em;
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.retailStore .card .cardName:hover {
+  text-decoration: underline;
+}
+.retailStore .card .cardRating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: fit-content;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #1f7a4d;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.retailStore .card .cardRatingCount {
+  font-weight: 500;
+  opacity: 0.85;
+}
+.retailStore .card .cardBottom {
+  margin-top: auto;
+}
+.retailStore .card .cardPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+.retailStore .card .cardPrice del {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 0.86rem;
+}
+.retailStore .card .cardOff {
+  color: #1f7a4d;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.retailStore .cardAdd {
+  min-height: 44px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  font: 600 0.92rem var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.retailStore .cardAdd:hover {
+  background: #000;
+}
+.retailStore .cardAdd:disabled {
+  background: var(--bg-elev-2);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.retailStore .cardAdd:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+}
+.store .card .save {
+  min-width: 44px;
+  min-height: 44px;
+}
+.store .filters .pills button {
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .retailStore .card { padding: 8px 8px 10px; }
+  .retailStore .card .cardName { font-size: 0.9rem; }
+  .retailStore .cardAdd { font-size: 0.86rem; }
+}
+
+/* Trust strip */
+.trustStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 1440px;
+  margin: 8px auto 32px;
+  padding: 0 var(--oho-gutter, 5vw);
+  list-style: none;
+}
+.trustStrip li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.trustStrip svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--saffron);
+}
+.trustStrip span {
+  display: grid;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.trustStrip b {
+  color: var(--text);
+  font-size: 0.92rem;
+}
+@media (max-width: 900px) {
+  .trustStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .trustStrip li { padding: 10px 12px; gap: 8px; }
+  .trustStrip svg { width: 22px; height: 22px; }
 }

@@ -3,19 +3,19 @@ import AxeBuilder from "@axe-core/playwright";
 test("production routes load their layout styles on a direct visit", async ({ page }) => {
   await page.route(/https:\/\//, route => route.abort());
   await page.goto("/");
-  await expect(page.locator(".grain-overlay")).toHaveCSS("position", "fixed");
+  await expect(page.locator(".commerceIntro")).toHaveCSS("display", "grid");
   await page.goto("/shop");
   await expect(page.locator(".commerceIntro")).toHaveCSS("display", "grid");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Everyday finds.");
   await page.goto("/story");
   await expect(page.locator(".grain-overlay")).toHaveCSS("position", "fixed");
 });
-test("products open in a preview while preserving the animated home", async ({ page }) => {
+test("products open in a preview while preserving the shopping home", async ({ page }) => {
   await page.route(/https:\/\//, route => route.abort());
   await page.goto("/");
   await page.locator(".cardName").filter({ hasText: "QA headphones" }).click();
   await expect(page.getByRole("dialog", { name: "product", exact: true })).toBeVisible();
-  await expect(page).toHaveURL("http://127.0.0.1:5197/");
+  await expect(page).toHaveURL(new URL("/", page.url()).href);
   await expect(page.getByRole("link", { name: "View product" })).toBeVisible();
   await expect(page.locator(".cartLoginStatus")).toBeHidden();
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
@@ -30,7 +30,7 @@ test("products open in a preview while preserving the animated home", async ({ p
     expect(spaceBelow).toBeLessThan(40);
   }
   await page.getByRole("button", { name: "Close panel" }).click();
-  await expect(page.locator(".store")).not.toHaveClass(/retailStore/);
+  await expect(page.locator(".store")).toHaveClass(/retailStore/);
 });
 test("a delayed multi-variant product uses the selected option's stock ceiling", async ({page})=>{
   await page.route(/https:\/\//,route=>route.abort());
@@ -49,6 +49,59 @@ test("a delayed multi-variant product uses the selected option's stock ceiling",
   await variant.selectOption("QA-L");
   await page.getByRole("button",{name:"Increase quantity"}).click();
   await expect(page.getByRole("button",{name:"Add to cart",exact:true})).toBeEnabled();
+});
+
+test("card quick-add prompts guests to log in without writing to the cart", async ({ page }) => {
+  const writes = [];
+  page.on("request", request => {
+    if (request.method() !== "GET" && request.url().includes("/user/cart")) writes.push(request.url());
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add to bag: QA headphones", exact: true }).click();
+  await expect(page.locator(".cartLoginStatus")).toContainText("Please log in first.");
+  expect(writes).toEqual([]);
+});
+
+test("the compact phone banner avoids downloading hidden decorative art", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const artRequests = [];
+  page.on("request", request => {
+    if (/\/media\/products\/(headphones|watch)(-sm)?\.webp/.test(request.url())) artRequests.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.locator(".commerceIntro h1")).toBeVisible();
+  await expect(page.locator(".commerceIntroArt")).toHaveCount(0);
+  expect(artRequests).toEqual([]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator(".commerceIntroArt")).toBeVisible();
+});
+
+test("closing a pending quick-add cancels it before the product is reopened", async ({ page }) => {
+  await page.route("**/api/public/product-detail/qa-headphones", async route => {
+    const response = await route.fetch();
+    await new Promise(resolve => setTimeout(resolve, 500));
+    await route.fulfill({ response });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add to bag: QA headphones", exact: true }).click();
+  await page.getByRole("button", { name: "Close panel" }).click();
+  await page.waitForTimeout(700);
+  await page.locator(".cardName").filter({ hasText: "QA headphones" }).click();
+  await expect(page.getByRole("button", { name: "Add to cart", exact: true })).toBeEnabled();
+  await expect(page.locator(".cartLoginStatus")).toBeHidden();
+});
+
+test("quick-add waits for options when details reveal a multi-variant product", async ({ page }) => {
+  await page.route("**/api/public/product-detail/qa-headphones", async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    Object.assign(body.data[0], {variantType:"multi", combinations:[{sku:"QA-S",size:"Small",price:950,stock:1}]});
+    await route.fulfill({ json: body });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add to bag: QA headphones", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Variant", exact: true })).toHaveValue("QA-S");
+  await expect(page.locator(".cartLoginStatus")).toBeHidden();
 });
 test("browse the catalog and open a product", async ({ page }) => {
   await page.route(/https:\/\//, (route) => route.abort());

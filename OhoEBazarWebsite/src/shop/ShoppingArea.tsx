@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from "react";
 import { request, type Option } from "./api";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 
 export type DeliveryArea = {
   city?: string;
@@ -16,6 +17,7 @@ export default function ShoppingArea({ token, current, onSaved }: {
   current: DeliveryArea | null;
   onSaved: (area: DeliveryArea) => void;
 }) {
+  const { lang, translate } = useStoreI18n();
   const [cities, setCities] = useState<Option[]>([]);
   const [districts, setDistricts] = useState<Option[]>([]);
   const [city, setCity] = useState(current?.cityId || "");
@@ -54,7 +56,7 @@ export default function ShoppingArea({ token, current, onSaved }: {
         city: selected.name, cityId: city, subDistrictId: district,
       }, undefined, "PATCH");
       const area = r.data[0]?.user;
-      if (!hasDeliveryArea(area)) throw Error("The delivery area could not be saved.");
+      if (!hasDeliveryArea(area)) throw Error(translate("The delivery area could not be saved.", "डिलीवरी क्षेत्र सहेजा नहीं जा सका।"));
       onSaved(area);
     } catch (e) {
       setError((e as Error).message);
@@ -64,26 +66,26 @@ export default function ShoppingArea({ token, current, onSaved }: {
   }
 
   return <>
-    <h2>Choose your delivery area</h2>
-    <form className="authForm" onSubmit={e => { e.preventDefault(); void save(); }}>
-      <label>City
+    <h2 lang={lang}>{translate("Choose your delivery area", "अपना डिलीवरी क्षेत्र चुनें")}</h2>
+    <form className="authForm" lang={lang} onSubmit={e => { e.preventDefault(); void save(); }}>
+      <label>{translate("City", "शहर")}
         <select required value={city} onChange={e => {
           setCity(e.target.value);
           setDistrict("");
           setDistricts([]);
         }}>
-          <option value="">Choose city</option>
+          <option value="">{translate("Choose city", "शहर चुनें")}</option>
           {cities.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
         </select>
       </label>
-      <label>Tehsil
+      <label>{translate("Tehsil", "तहसील")}
         <select required value={district} disabled={!districts.length} onChange={e => setDistrict(e.target.value)}>
-          <option value="">Choose tehsil</option>
+          <option value="">{translate("Choose tehsil", "तहसील चुनें")}</option>
           {districts.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
         </select>
       </label>
       {error && <p role="alert">{error}</p>}
-      <button className="primary" disabled={busy || !city || !district}>Show products in my area</button>
+      <button className="primary" disabled={busy || !city || !district}>{translate("Show products in my area", "मेरे क्षेत्र के उत्पाद दिखाएँ")}</button>
     </form>
   </>;
 }

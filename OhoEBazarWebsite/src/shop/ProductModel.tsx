@@ -1,7 +1,8 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Bounds, Center, ContactShadows, Environment, OrbitControls, useGLTF } from "@react-three/drei";
+import { Bounds, Center, ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
 import { Box } from "lucide-react";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 
 /** A missing or broken .glb hides the 3D view instead of taking the product dialog down; the photos remain. */
 class ModelBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -48,6 +49,7 @@ export default function ProductModel(props: { src: string; name: string; poster?
 }
 
 function ProductModelView({ src, name, poster }: { src: string; name: string; poster?: string }) {
+  const { translate } = useStoreI18n();
   const [reduced, setReduced] = useState(false);
   const [android, setAndroid] = useState(false);
   useEffect(() => {
@@ -56,24 +58,25 @@ function ProductModelView({ src, name, poster }: { src: string; name: string; po
   }, []);
   return (
     <figure className="productModel">
-      <div className="productModel-stage" role="img" aria-label={"3D model of " + name + ". Drag to rotate, pinch to zoom."}>
+      <div className="productModel-stage" role="img" aria-label={translate("3D model of " + name + ". Drag to rotate, pinch to zoom.", name + " का 3D मॉडल। घुमाने के लिए खींचें, ज़ूम करने के लिए पिंच करें।")}>
         {poster && <img className="productModel-poster" src={poster} alt="" aria-hidden="true" />}
         <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.6, 3], fov: 40 }} frameloop={reduced ? "demand" : "always"}>
+          <hemisphereLight args={["#fff5e6", "#645044", 1.5]} />
+          <directionalLight position={[4, 6, 3]} intensity={3} />
           <Suspense fallback={null}>
             <Bounds fit clip observe margin={1.2}>
               <Model src={src} />
             </Bounds>
             <ContactShadows position={[0, -0.8, 0]} opacity={0.5} blur={2.4} scale={6} />
-            <Environment preset="city" />
           </Suspense>
           <OrbitControls makeDefault autoRotate={!reduced} autoRotateSpeed={1.2} enablePan={false} />
         </Canvas>
       </div>
       <figcaption>
-        <Box size={16} aria-hidden="true" /> 3D view
+        <Box size={16} aria-hidden="true" /> {translate("3D view", "3D दृश्य")}
         {android && (
           <a className="productModel-ar" href={sceneViewerUrl(src, name)}>
-            View in your room
+            {translate("View in your room", "अपने कमरे में देखें")}
           </a>
         )}
       </figcaption>
