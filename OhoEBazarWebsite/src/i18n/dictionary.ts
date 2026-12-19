@@ -105,7 +105,7 @@ const hi: Dictionary = {
     eyebrow: "श्रेणियाँ",
     lines: [[{ t: "हर ज़रूरत की " }], [{ t: "एक दुनिया", accent: true }]],
     body: "फ़ैशन से रसोई तक — हर श्रेणी में आस-पास की दुकानों के उत्पाद।",
-    count: (n) => `${n.toLocaleString("hi-IN-u-nu-deva")} श्रेणियाँ`,
+    count: (n) => `${n.toLocaleString("hi-IN-u-nu-deva")} ${n === 1 ? "श्रेणी" : "श्रेणियाँ"}`,
     swipe: "स्वाइप करें",
   },
   products: {
@@ -149,7 +149,7 @@ const hi: Dictionary = {
     eyebrow: "ओहो ई-बाज़ार",
     lines: [[{ t: "रोज़ की ज़रूरतें।" }], [{ t: "ख़ास मौकों", accent: true }, { t: " की तैयारी।" }]],
     body: "दुकानें और सेवाएँ एक ही मंच पर — जो चाहिए, जब चाहिए।",
-    deals: (n) => `${n.toLocaleString("hi-IN-u-nu-deva")} लाइव हॉट डील्स`,
+    deals: (n) => `${n.toLocaleString("hi-IN-u-nu-deva")} लाइव हॉट ${n === 1 ? "डील" : "डील्स"}`,
     caption: "प्रतिनिधि चित्र",
   },
   story: {
