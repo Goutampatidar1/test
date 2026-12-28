@@ -507,7 +507,7 @@ test("vendor demo fixed-OTP number does not send SMS", async () => {
   assert.equal(smsCalls.length, 0);
 });
 
-test("user and vendor OTPs retain their full lifetime after the deliberate SMS wait", async (context) => {
+test("customer OTPs send without a deliberate wait and OTP expiry starts after delivery is accepted", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   context.mock.method(timers, "setTimeout", async (delay) => context.mock.timers.tick(delay));
   const requests = [
@@ -528,7 +528,12 @@ test("user and vendor OTPs retain their full lifetime after the deliberate SMS w
     const startedAt = Date.now();
     const response = await call("POST", path, body);
     assert.equal(response.status, 200, response.text);
-    assert.ok(Date.now() - startedAt >= smsGateway.MIN_SEND_DELAY_MS + 250);
+    const elapsed = Date.now() - startedAt;
+    if (path === "/api/user/auth/otp/send") {
+      assert.equal(elapsed, 250, "customer OTP waits only for the SMS provider");
+    } else {
+      assert.ok(elapsed >= smsGateway.MIN_SEND_DELAY_MS + 250, path);
+    }
     assert.equal(new Date(store.otps[0].otpExpire).getTime() - Date.now(), require("../utils/otp").OTP_TTL_MS, path);
   }
 });

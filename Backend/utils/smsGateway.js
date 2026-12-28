@@ -102,7 +102,7 @@ async function getSmsSettingsForAdmin() {
  * @param {string} phone normalized 10-digit Indian mobile
  * @param {string} otp OTP exactly as stored for verification (leading zeros kept)
  */
-async function sendOtpSms(phone, otp, { smartTemplateId } = {}) {
+async function sendOtpSms(phone, otp, { smartTemplateId, skipSendDelay = false } = {}) {
   const phoneDigits = String(phone ?? "");
   const otpValue = String(otp ?? "");
   if (!MOBILE_REGEX.test(phoneDigits)) {
@@ -142,9 +142,9 @@ async function sendOtpSms(phone, otp, { smartTemplateId } = {}) {
       numbers: phoneDigits,
     };
 
-    // Keep this request open until the delayed provider call has actually succeeded.
-    // The provider's timeout starts only after the intentional outgoing delay.
-    await timers.setTimeout(crypto.randomInt(MIN_SEND_DELAY_MS, MAX_SEND_DELAY_MS + 1));
+    if (!skipSendDelay) {
+      await timers.setTimeout(crypto.randomInt(MIN_SEND_DELAY_MS, MAX_SEND_DELAY_MS + 1));
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
     let response;

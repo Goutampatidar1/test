@@ -413,6 +413,7 @@ exports.sendOtp = asyncHandler(async (req, res) => {
       // Send before saving: a failed send leaves earlier OTP state untouched and does not start the cooldown.
       await sendOtpSms(phoneNorm, otp, {
         smartTemplateId: process.env.FAST2SMS_SHOPPER_OTP_ID?.trim(),
+        skipSendDelay: true,
       });
     } catch (err) {
       const devWithoutSms = err?.errorCode === "SMS_NOT_CONFIGURED" && process.env.NODE_ENV === "development";
