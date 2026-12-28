@@ -18,6 +18,8 @@ function toPublicProfile(doc, options = {}) {
   delete o.otpExpire;
   delete o.resetPasswordToken;
   delete o.resetPasswordExpire;
+  delete o.referralPhoneVerifiedAt;
+  delete o.referralWalletReceipts;
 
   if (options.forMobile) {
     if (o.dob) {

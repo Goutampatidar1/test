@@ -159,9 +159,10 @@ function loadSslMaterials() {
 }
 
 function listenHttpOnly(app, port, onListening) {
-  const server = app.listen(port, "0.0.0.0", () => {
+  const host = process.env.HOST || "0.0.0.0";
+  const server = app.listen(port, host, () => {
     if (typeof onListening === "function") {
-      onListening({ mode: "http-only", http: `0.0.0.0:${port}`, apachePort: port });
+      onListening({ mode: "http-only", http: `${host}:${port}`, apachePort: port });
     }
   });
   server.on("error", (err) => {

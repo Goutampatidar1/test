@@ -7,13 +7,27 @@ const {
   listPromotedProducts,
 } = require("../../utils/promotionEngine");
 
-const { resolveShoppingArea } = require("../../utils/catalogLocation");
+const {
+  resolveShoppingArea,
+  promotionTargetAreaIds,
+} = require("../../utils/catalogLocation");
+
+/**
+ * Resolve the customer's selected shopping area for promotion matching.
+ * Ignores ecom "all locations" so tehsil/city query params from the user app still apply.
+ * Prefers ids over names; matches PromotionSubscription.target city/tehsil (upload target).
+ */
+async function resolvePromotionArea(req) {
+  const area = await resolveShoppingArea(req, { ignoreAllLocations: true });
+  return {
+    area,
+    ...promotionTargetAreaIds(area),
+  };
+}
 
 /** GET /api/user/promotional-banners */
 exports.listPromotionalBanners = asyncHandler(async (req, res) => {
-  const area = await resolveShoppingArea(req);
-  const cityId = area.cityId;
-  const subDistrictId = area.scope === "city" ? null : area.subDistrictId;
+  const { cityId, subDistrictId } = await resolvePromotionArea(req);
   if (!cityId && !subDistrictId) {
     return sendSuccess(res, "cityId or subDistrictId is required", []);
   }
@@ -23,14 +37,12 @@ exports.listPromotionalBanners = asyncHandler(async (req, res) => {
     ownerType: req.query.ownerType || req.query.type || "",
     baseUrl: getPublicBaseUrl(req),
   });
-  sendSuccess(res, "Promotional banners fetched", items);
+  sendSuccess(res, "Promotional banners fetched successfully", items);
 });
 
 /** GET /api/user/verified-vendors */
 exports.listVerifiedVendors = asyncHandler(async (req, res) => {
-  const area = await resolveShoppingArea(req);
-  const cityId = area.cityId;
-  const subDistrictId = area.scope === "city" ? null : area.subDistrictId;
+  const { cityId, subDistrictId } = await resolvePromotionArea(req);
   if (!cityId && !subDistrictId) {
     return sendSuccess(res, "cityId or subDistrictId is required", []);
   }
@@ -44,9 +56,7 @@ exports.listVerifiedVendors = asyncHandler(async (req, res) => {
 
 /** GET /api/user/promoted-products */
 exports.listPromotedProducts = asyncHandler(async (req, res) => {
-  const area = await resolveShoppingArea(req);
-  const cityId = area.cityId;
-  const subDistrictId = area.scope === "city" ? null : area.subDistrictId;
+  const { cityId, subDistrictId } = await resolvePromotionArea(req);
   if (!cityId && !subDistrictId) {
     return sendSuccess(res, "cityId or subDistrictId is required", []);
   }

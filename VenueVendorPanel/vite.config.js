@@ -32,6 +32,13 @@ export default defineConfig(({ mode }) => ({
     cssTarget: "safari13",
   },
   server: {
+    proxy: {
+      "^/(?:favicon[^/]*|apple-touch-icon|default-image)\\.": {
+        target: "https://ohoebazar.com",
+        changeOrigin: true,
+        rewrite: (url) => "/vendor" + url,
+      },
+    },
     ...server,
     // main.jsx imports ../../AdminPannel/src/admin-panel.css
     fs: { allow: [path.resolve(root, "..")] },

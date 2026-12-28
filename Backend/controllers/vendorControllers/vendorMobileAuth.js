@@ -18,6 +18,7 @@ const { resolveVendorApprovalRequired } = require("../../utils/vendorApproval");
 const { queueNotifyAllAdmins } = require("../../utils/adminInbox");
 const { resolveOtpForPhone, otpExpiryDate, registrationSessionExpiryDate, isOtpExpired, OTP_TTL_MS, REGISTER_SESSION_TTL_MS, devOnlyOtp } = require("../../utils/otp");
 const { sendSuccess } = require("../../utils/apiResponse");
+const { deliverOtpBySms } = require("../../utils/smsGateway");
 const { assertObjectId } = require("../../utils/assertObjectId");
 const { publicUploadPathFromFile } = require("../../utils/publicUploadPath");
 const {
@@ -35,7 +36,7 @@ const {
   buildPanelSession,
 } = require("../../utils/vendorPanelAccount");
 
-const MAX_SHOP_IMAGES = 5;
+const MAX_SHOP_IMAGES = 10;
 const OTP_PURPOSE_REGISTER = "vendor_register";
 const OTP_PURPOSE_LOGIN = "vendor_login";
 const ALLOWED_OTP_PURPOSES = new Set([OTP_PURPOSE_REGISTER, OTP_PURPOSE_LOGIN]);
@@ -395,6 +396,7 @@ exports.sendOtp = asyncHandler(async (req, res) => {
   }
 
   const otp = resolveOtpForPhone(phoneNorm);
+  await deliverOtpBySms(phoneNorm, otp);
   const otpExpire = otpExpiryDate();
   await saveVendorPhoneOtp(phoneNorm, otpPurpose, otp, otpExpire);
 

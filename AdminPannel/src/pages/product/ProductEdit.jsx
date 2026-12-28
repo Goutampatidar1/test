@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import Select from "react-select";
 import { adminListAttributeTitles, adminListAttributeValues } from "../../api/adminAttributes.js";
 import { adminListCategories } from "../../api/adminCategories.js";
-import { adminGetProductById, adminUpdateProduct } from "../../api/adminProducts.js";
+import { getAdminProductsApi } from "../../api/adminProducts.js";
 import { adminListSubCategories } from "../../api/adminSubCategories.js";
 import { mediaUrl } from "../../media.js";
 import { logout } from "../../store/authSlice.js";
@@ -275,7 +275,11 @@ function FormSectionTitle({ children }) {
   );
 }
 
-export function ProductEdit() {
+export function ProductEdit({ catalogue = "local" } = {}) {
+  const isAllIndia = catalogue === "all-india";
+  const [isDemo, setIsDemo] = useState(false);
+  const productBasePath = isAllIndia ? "/admin/all-india-products" : "/admin/products";
+  const { adminGetProductById, adminUpdateProduct } = getAdminProductsApi(catalogue);
   const { productId } = useParams();
   const formId = useId();
   const fid = (name) => `${formId}-${name}`;
@@ -402,6 +406,7 @@ export function ProductEdit() {
         setSubCategories(subs);
         setAttributeTitles(mergeById(titles, attributeTitlesFromCombinations(product)));
         setAttributeValues(mergeById(values, attributeValuesFromCombinations(product)));
+        setIsDemo(Boolean(product.isDemo));
         setProductMeta({
           role: product.role || "Admin",
           addedById: product.addedById?._id || product.addedById || adminId,
@@ -453,7 +458,7 @@ export function ProductEdit() {
     return () => {
       cancelled = true;
     };
-  }, [adminId, adminToken, dispatch, productId]);
+  }, [adminId, adminToken, dispatch, productId, adminGetProductById]);
 
   const subCategoryOptions = useMemo(() => {
     if (!form.category) return [];
@@ -774,6 +779,7 @@ export function ProductEdit() {
       }
 
       const payload = {
+        ...(isAllIndia ? { isDemo } : {}),
         name: form.name.trim(),
         slug: toSlug(form.name),
         sku: String(form.sku || "").trim() || generateProductSku(),
@@ -826,7 +832,7 @@ export function ProductEdit() {
       setSaving(true);
       await adminUpdateProduct(adminToken, productId, requestPayload);
       await Swal.fire({ icon: "success", title: "Product updated", timer: 1200 });
-      navigate("/admin/products");
+      navigate(productBasePath);
     } catch (error) {
       if (error?.status === 401) return dispatch(logout());
       await Swal.fire({ icon: "error", title: "Update failed", text: error.message || "Could not update product." });
@@ -859,13 +865,13 @@ export function ProductEdit() {
           </svg>
         </button>
         <div className="user-page__toolbar-text flex-grow-1 min-w-0">
-          <h2 className="user-page__title h4 mb-0">Edit product</h2>
-          <p className="user-page__subtitle text-muted small mb-0 mt-1">Update product details, pricing, and variant combinations.</p>
+          <h2 className="user-page__title h4 mb-0">{isAllIndia ? "Edit All India product" : "Edit product"}</h2>
+          <p className="user-page__subtitle text-muted small mb-0 mt-1">{isAllIndia ? "Manage this website product, pricing and inventory across India." : "Update product details, pricing, and variant combinations."}</p>
         </div>
-        <Link to={`/admin/products/${productId}`} className="btn btn-outline-secondary btn-sm text-nowrap">
+        <Link to={`${productBasePath}/${productId}`} className="btn btn-outline-secondary btn-sm text-nowrap">
           View product
         </Link>
-        <Link to="/admin/products" className="btn btn-outline-secondary btn-sm text-nowrap">
+        <Link to={productBasePath} className="btn btn-outline-secondary btn-sm text-nowrap">
           Back to list
         </Link>
       </div>
@@ -874,6 +880,18 @@ export function ProductEdit() {
         <div className="card-body">
           <form onSubmit={onSubmit}>
             <div className="row g-3">
+              {isAllIndia ? (
+                <div className="col-12">
+                  <div className="rounded-3 border bg-light p-3">
+                    <p className="small text-muted mb-2">Website only · Available across India</p>
+                    <label className="form-check mb-0">
+                      <input className="form-check-input" type="checkbox" checked={isDemo} onChange={(event) => setIsDemo(event.target.checked)} />
+                      <span className="form-check-label">Demo product</span>
+                    </label>
+                    <p className="small text-muted mt-2 mb-0">Test products use test checkout without payment.</p>
+                  </div>
+                </div>
+              ) : null}
               <FormSectionTitle>Basic information</FormSectionTitle>
 
               <div className="col-12 col-lg-6">

@@ -1,0 +1,13 @@
+const express = require("express");
+const { protectUser } = require("../middleware/auth");
+const controller = require("../controllers/publicControllers/allIndiaCommerceController");
+const router = express.Router();
+router.use(protectUser);
+router.get("/cart", controller.getCart);
+router.post("/cart-add/:id", controller.addCart);
+router.delete("/cart-remove/:id", controller.removeCart);
+router.post("/checkout", controller.checkout);
+router.post("/confirm-order-payment/:orderId", controller.confirmPayment);
+router.get("/orders", controller.listOrders);
+router.get("/orders/:id", controller.getOrder);
+module.exports = router;

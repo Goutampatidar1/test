@@ -66,7 +66,7 @@ export function LoginPage() {
         <div className="auth-brand">
           <span className="auth-brand__mark" aria-hidden="true">
             {brandLogoUrl ? (
-              <img src={brandLogoUrl} alt="" className="auth-brand__logo-img" width={200} height="auto" />
+              <img data-brand-logo src={brandLogoUrl} alt="" className="auth-brand__logo-img" width={200} height="auto" />
             ) : (
               null
             )}

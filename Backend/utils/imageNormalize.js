@@ -10,6 +10,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const media = require("./s3Media");
 
 let sharpLib;
 function getSharp() {
@@ -48,6 +49,7 @@ async function normalizeImageFile(fileOrPath, opts = {}) {
 
   const { maxWidth = 1600, maxHeight = 1600, quality = 82 } = opts;
   const ext = path.extname(filePath).toLowerCase();
+  let normalized;
   try {
     let pipeline = sharp(filePath, { failOn: "none" }).rotate(); // honours EXIF orientation
     pipeline = pipeline.resize({
@@ -62,7 +64,7 @@ async function normalizeImageFile(fileOrPath, opts = {}) {
 
     const { data, info } = await pipeline.toBuffer({ resolveWithObject: true });
     await fs.promises.writeFile(filePath, data);
-    return {
+    normalized = {
       width: info.width,
       height: info.height,
       aspectRatio: info.height ? Number((info.width / info.height).toFixed(3)) : 0,
@@ -72,6 +74,8 @@ async function normalizeImageFile(fileOrPath, opts = {}) {
     console.warn(`[image] normalise failed for ${path.basename(filePath)}: ${err.message}`);
     return inspectImageFile(filePath);
   }
+  if (media.enabled) await media.putFile(media.uploadName(filePath), filePath);
+  return normalized;
 }
 
 /** Read dimensions without modifying the file. */

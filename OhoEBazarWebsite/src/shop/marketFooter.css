@@ -143,8 +143,8 @@
   --saffron: #ff9a3c;
   position: relative;
   overflow: hidden;
-  margin-top: 64px;
-  padding: 0 max(20px, calc((100vw - 1240px) / 2)) 0;
+  margin-top: 0;
+  padding: 32px max(20px, calc((100vw - 1240px) / 2)) 0;
   background: #141414;
   color: #d8d2c8;
   border-top: 0;
@@ -157,7 +157,6 @@
   gap: 20px 32px;
   margin: 0 0 48px;
   padding: 32px 36px;
-  transform: translateY(-40px);
   border-radius: 24px;
   background: radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.18), transparent 40%), linear-gradient(120deg, #ff8a1f, #d75b0e);
   color: #fff;
@@ -182,7 +181,7 @@
 .modernFooter .footerAppSecondary { background: rgb(255 255 255 / 0.16); color: #fff; border: 1px solid rgb(255 255 255 / 0.4); }
 .modernFooter .footerAppSecondary:hover { background: rgb(255 255 255 / 0.26); }
 
-.modernFooter .footerMain { margin-top: -24px; padding-bottom: 32px; border-bottom: 1px solid #2e2e2e; }
+.modernFooter .footerMain { margin-top: 0; padding-bottom: 32px; border-bottom: 1px solid #2e2e2e; }
 .modernFooter .footerIdentity img { background: #f5f1ea; border-radius: 12px; }
 .modernFooter .footerIdentity p { color: #a8a29a; }
 .modernFooter .footerAllIndia { color: #ff9a3c; }
@@ -221,9 +220,10 @@
   pointer-events: none;
 }
 @media (max-width: 700px) {
-  .modernFooter .footerApp { padding: 24px 20px; transform: translateY(-28px); }
+  .modernFooter .footerApp { padding: 24px 20px; }
   .modernFooter .footerAppActions a { flex: 1 1 auto; justify-content: center; }
 }
 .store .marketFooter.modernFooter h2 { color: #fff; }
 .store .marketFooter.modernFooter .footerAllIndia { color: #ff9a3c; }
 .store .marketFooter.modernFooter .footerSupportContacts p { color: var(--text-muted); }
+.store .marketFooter.modernFooter .footerSupportContacts :is(a, button) { color: #d8d2c8; }

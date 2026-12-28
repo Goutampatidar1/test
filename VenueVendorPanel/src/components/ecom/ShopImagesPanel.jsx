@@ -5,7 +5,7 @@ import { vendorEcomUpdateShopImages } from "../../api/vendorEcom.js";
 import { AppImage } from "../AppImage.jsx";
 import { setAccountUser } from "../../store/authSlice.js";
 
-const MAX_SHOP_IMAGES = 5;
+const MAX_SHOP_IMAGES = 10;
 
 export function ShopImagesPanel({ user }) {
   const dispatch = useDispatch();

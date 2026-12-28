@@ -25,6 +25,7 @@ const {
 } = require("../../utils/mobilePresenters");
 const {
   resolveProductListSort,
+  productSellingPriceExpression,
   parseProductPriceRange,
   buildProductPriceRangeFilter,
   activePublicProductBaseFilter,
@@ -678,9 +679,10 @@ exports.listProducts = asyncHandler(async (req, res) => {
 
   // vendor=<id> (shop page): do not apply city filter.
   let areaVendorIds = null;
-  if (!vendorId) {
-    const area = await resolveShoppingArea(req);
-    areaVendorIds = await getAreaVendorIds(area);
+  const localCatalog = req.query.catalogScope === "local";
+  if (!vendorId || localCatalog) {
+    const area = await resolveShoppingArea(req, { ignoreAllLocations: localCatalog });
+    areaVendorIds = await getAreaVendorIds(area, { requireDeliveryMatch: localCatalog });
     filter = applyAreaToProductFilter(filter, areaVendorIds);
   }
 
@@ -705,15 +707,22 @@ exports.listProducts = asyncHandler(async (req, res) => {
       ? { vendorProfileScore: -1, createdAt: -1 }
       : resolveProductListSort(sort);
 
+  async function listPage() {
+    const populate = (query) => query.populate("category", "name mode status")
+      .populate("subCategory", "name status").populate("childCategory", "name status");
+    if (!sortSpec.price) return populate(Product.find(filter)).sort(sortSpec).skip(skip).limit(limit).lean();
+    const castFilter = Product.find(filter).cast(Product);
+    const ordered = await Product.aggregate([
+      { $match: castFilter }, { $addFields: { _sellingPrice: productSellingPriceExpression() } },
+      { $sort: { _sellingPrice: sortSpec.price, createdAt: -1, _id: sortSpec.price } },
+      { $skip: skip }, { $limit: limit }, { $project: { _id: 1 } },
+    ]);
+    const rows = await populate(Product.find({ _id: { $in: ordered.map((item) => item._id) } })).lean();
+    const byId = new Map(rows.map((row) => [String(row._id), row]));
+    return ordered.map((row) => byId.get(String(row._id))).filter(Boolean);
+  }
   const [products, total, priceBounds] = await Promise.all([
-    Product.find(filter)
-      .populate("category", "name mode status")
-      .populate("subCategory", "name status")
-      .populate("childCategory", "name status")
-      .sort(sortSpec)
-      .skip(skip)
-      .limit(limit)
-      .lean(),
+    listPage(),
     Product.countDocuments(filter),
     getCatalogPriceBounds(Product),
   ]);

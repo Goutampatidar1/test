@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ohoebazar.user",
+      "sha256_cert_fingerprints": [
+        "8C:DC:AD:F1:A0:0B:B2:5D:84:3F:54:89:17:DC:96:B8:DE:6F:92:24:B4:D6:65:AE:02:2F:33:C2:28:85:59:50",
+        "88:65:EC:A8:1F:A6:E1:C9:53:DB:8A:83:27:F6:B6:2D:60:F9:5D:57:83:50:D8:40:2E:9B:99:A4:29:69:EB:E8",
+        "72:D5:F1:77:5D:A0:90:64:8B:1E:C1:4D:87:3C:58:F1:2B:25:D8:09:73:33:1C:8E:F6:25:FE:2A:A3:B0:B5:15"
+      ]
+    }
+  }
+]

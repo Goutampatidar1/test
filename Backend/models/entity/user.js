@@ -60,6 +60,19 @@ const userSchema = new mongoose.Schema({
         min: 0,
     },
 
+    referralPhoneVerifiedAt: { type: Date, select: false },
+    referralWalletReceipts: {
+        type: [{
+            _id: false,
+            key: { type: String, required: true },
+            amount: { type: Number, required: true },
+            state: { type: String, enum: ["credited", "reversed"], required: true },
+            at: { type: Date, required: true },
+        }],
+        default: undefined,
+        select: false,
+    },
+
 }, { timestamps: true });
 
 userSchema.index({ email: 1 }, { unique: true, sparse: true });

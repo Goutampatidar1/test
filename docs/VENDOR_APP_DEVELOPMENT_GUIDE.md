@@ -417,7 +417,7 @@ Error: "Required" / "Please choose a vendor type."
 | Field | Shown for | Required | Rules |
 |---|---|---|---|
 | Shop Category (dropdown) | **ecom only** | ✅ | options from `GET /public/categories?mode=ecom&limit=100&page=1&includeEmpty=true` → "Please select a shop category." |
-| Shop Images (grid, "+ Add image") | **ecom, both** | ✅ min 1, max 5 | images only, **≤ 5 MB each**. Hint "At least 1 image, up to 5 (max. 5MB each)". Too big → "File too large" / "Each shop image must be 5 MB or less." Limit → "Limit reached" / "You can upload up to 5 shop images." Missing → "Upload at least one shop image." Each tile has **Remove**. |
+| Shop Images (grid, "+ Add image") | **ecom, both** | ✅ min 1, max 10 | images only, **≤ 5 MB each**. Hint "At least 1 image, up to 10 (max. 5MB each)". Too big → "File too large" / "Each shop image must be 5 MB or less." Limit → "Limit reached" / "You can upload up to 10 shop images." Missing → "Upload at least one shop image." Each tile has **Remove**. |
 | Aadhaar Front | **service, both** | ✅ | image or PDF, ≤ 5 MB. Upload zone text "Click to upload … PDF or Image (max. 5MB)"; after pick shows preview (images) + file name + "Click to replace · PDF or Image (max. 5MB)". Missing → "Upload Aadhaar front side." |
 | Aadhaar Back | **service, both** | ✅ | same → "Upload Aadhaar back side." |
 | PAN Card | **service, both** | ❌ | same, optional |
@@ -841,9 +841,9 @@ Documents tab note: "Upload Aadhaar front and back (PDF or image, max 5 MB each)
 
 ### 9.5 Shop Images panel (ecom & both dashboards)
 
-- Title "Shop Images", hint "Add a shop logo and gallery photos so customers recognize your store.", status "N/5 gallery images · Logo added" / "· Logo optional".
+- Title "Shop Images", hint "Add a shop logo and gallery photos so customers recognize your store.", status "N/10 gallery images · Logo added" / "· Logo optional".
 - **Shop logo** slot (square; "Square logo works best"): **+ Add logo** / **Change logo**, **Remove**.
-- **Gallery photos**: existing + new tiles, **max 5 total**, each with **Remove**; removed existing images show **Undo remove** buttons. Over limit → "Limit reached" / "You can upload up to 5 shop images."
+- **Gallery photos**: existing + new tiles, **max 10 total**, each with **Remove**; removed existing images show **Undo remove** buttons. Over limit → "Limit reached" / "You can upload up to 10 shop images."
 - **Save shop images** (enabled only when something changed; "Saving…") → `PATCH /vendor/profile` multipart:
   - `shopImages` = **JSON string of kept existing URLs** (first part), then each new file as another `shopImages` part;
   - `shopLogo` = new file, or `""` (empty string) to remove the logo.
@@ -868,8 +868,8 @@ Documents tab note: "Upload Aadhaar front and back (PDF or image, max 5 MB each)
 | Account number | digits, 9–18 |
 | IFSC | `^[A-Z]{4}0[A-Z0-9]{6}$` (sanitizer: A–Z0–9, uppercase, max 11) |
 | Documents | image or PDF, ≤ 5 MB each; Aadhaar front + back required for service accounts |
-| Shop images | images, ≤ 5 MB each, 1–5 |
-| Product images | images, ≤ 5 MB each, 1–5 |
+| Shop images | images, ≤ 5 MB each, 1–10 |
+| Product images | images, ≤ 5 MB each, 1–10 |
 | Service photos | images, 1–6 |
 | Service name / short desc | ≤ 80 / ≤ 200 |
 | Service price / token | price > 0; 0 ≤ token ≤ price |
@@ -1209,10 +1209,10 @@ From the panel CSS:
 - [ ] Logout clears all tokens (and device token).
 
 ### 20.2 Registration
-- [ ] E-commerce: category + 1–5 shop images required; no address and no Aadhaar step.
+- [ ] E-commerce: category + 1–10 shop images required; no address and no Aadhaar step.
 - [ ] Service: address + Aadhaar front/back required; PAN optional; no shop images.
 - [ ] Both: address + Aadhaar + shop images required; no category picker (auto first ecom category).
-- [ ] 5 MB limits enforced; > 5 shop images blocked.
+- [ ] 5 MB limits enforced; > 10 shop images blocked.
 - [ ] Pending vs approved success message; user lands on Dashboard.
 
 ### 20.3 Service vendor
@@ -1225,7 +1225,7 @@ From the panel CSS:
 - [ ] Profile: 4 tabs, per-tab save, all validations, documents required only when none on file.
 
 ### 20.4 E-commerce vendor
-- [ ] Shop Dashboard: phone switch (no business switch), banners, 4 stats, completion card, Shop Images (logo add/change/remove, gallery max 5, undo remove, save only on change), recent orders, add-product categories.
+- [ ] Shop Dashboard: phone switch (no business switch), banners, 4 stats, completion card, Shop Images (logo add/change/remove, gallery max 10, undo remove, save only on change), recent orders, add-product categories.
 - [ ] Products: list, search, status badges, delete, add (category → sub-category, price ≥ 1, 1–5 images).
 - [ ] Orders: status filter values, client search, badges.
 - [ ] Reels: product reels with active products dropdown.

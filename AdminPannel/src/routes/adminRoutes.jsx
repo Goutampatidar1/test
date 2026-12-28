@@ -57,6 +57,9 @@ import { VenueVendorEdit } from "../pages/venueVendor/VenueVendorEdit.jsx";
 import { VenueVendorView } from "../pages/venueVendor/VenueVendorView.jsx";
 import { OrderAndBookingDetailPage } from "../pages/orderAndBooking/OrderAndBookingDetailPage.jsx";
 import { OrderAndBookingPage } from "../pages/orderAndBooking/OrderAndBookingPage.jsx";
+import { AllIndiaOrdersPage } from "../pages/orderAndBooking/AllIndiaOrdersPage.jsx";
+import { ReferralDashboard } from "../pages/referrals/ReferralDashboard.jsx";
+import { ReferralSettings } from "../pages/referrals/ReferralSettings.jsx";
 import { OrderAndBookingTransactionPage } from "../pages/orderAndBookingTransaction/OrderAndBookingTransactionPage.jsx";
 import { PaymentTransactionDetailPage } from "../pages/orderAndBookingTransaction/PaymentTransactionDetailPage.jsx";
 import { VideoFeedPage } from "../pages/videoFeeds/VideoFeedPage.jsx";
@@ -71,6 +74,9 @@ export const adminRouteTree = (
     <Route path="profile" element={<AdminProfile />} />
     <Route path="settings" element={<BusinessSetting />} />
     <Route path="feature-settings" element={<FeatureSettingsPage />} />
+    <Route path="referrals" element={<ReferralDashboard />} />
+    <Route path="referrals/settings" element={<ReferralSettings />} />
+    <Route path="referrals/:referralId" element={<ReferralDashboard />} />
 
     <Route path="static-pages" element={<Outlet />}>
       <Route index element={<StaticPageList />} />
@@ -124,6 +130,14 @@ export const adminRouteTree = (
       <Route path=":productId/edit" element={<ProductEdit />} />
       <Route path=":productId" element={<ProductView />} />
     </Route>
+    <Route path="all-india-products" element={<Outlet />}>
+      <Route index element={<ProductList key="all-india-list" catalogue="all-india" />} />
+      <Route path="new" element={<ProductAdd key="all-india-add" catalogue="all-india" />} />
+      <Route path=":productId/edit" element={<ProductEdit key="all-india-edit" catalogue="all-india" />} />
+      <Route path=":productId" element={<ProductView key="all-india-view" catalogue="all-india" />} />
+    </Route>
+    <Route path="all-india-orders" element={<AllIndiaOrdersPage />} />
+    <Route path="all-india-orders/:orderId" element={<AllIndiaOrdersPage />} />
     <Route path="mobile-recharge" element={<MobileRechargeList />} />
     <Route path="gas-recharge" element={<GasRechargeList />} />
     <Route path="fastag-recharge" element={<FasttagRechargeList />} />

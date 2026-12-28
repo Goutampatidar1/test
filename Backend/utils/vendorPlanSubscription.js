@@ -5,7 +5,7 @@ const { assertObjectId } = require("./assertObjectId");
 const { deleteUploadFileByPublicUrl } = require("./deleteUploadFile");
 const { toAbsoluteUploadUrl } = require("./mediaUrl");
 const { normalizeAmount } = require("./vendorWallet");
-const { PLAN_TYPE_LABELS } = require("./vendorPlans");
+const { PLAN_TYPE_LABELS, resolveDurationOption } = require("./vendorPlans");
 const { createRazorpayOrder, verifyRazorpayCheckoutPayment } = require("./razorpay");
 const { syncPhonePlanState, PHONE_PLAN_TYPE } = require("./phonePlan");
 
@@ -28,8 +28,11 @@ function isSubscriptionWindowActive(sub, now = new Date()) {
 
 function toPublicSubscription(doc, baseUrl = "") {
   if (!doc) return null;
+  const now = new Date();
+  const isActive = isSubscriptionWindowActive(doc, now);
   return {
     _id: doc._id,
+    subscriptionId: doc._id,
     planId: doc.plan,
     planType: doc.planType,
     planTypeLabel: PLAN_TYPE_LABELS[doc.planType] || doc.planType,
@@ -38,6 +41,7 @@ function toPublicSubscription(doc, baseUrl = "") {
     startDate: doc.startDate ?? null,
     endDate: doc.endDate ?? null,
     status: doc.status,
+    isActive,
     paidVia: doc.paidVia,
     gateway: doc.gateway || "razorpay",
     razorpayOrderId: doc.razorpayOrderId || null,
@@ -46,13 +50,13 @@ function toPublicSubscription(doc, baseUrl = "") {
     presenceTopLimit: Number(doc.presenceTopLimit) || 100,
     presenceMode: doc.presenceMode || "random",
     featuredProductId: doc.featuredProductId || null,
-    canUploadBanner: doc.planType === "banner" && doc.status === "active",
-    canSetFeaturedProduct: doc.planType === "product_presence_first" && doc.status === "active",
+    canUploadBanner: doc.planType === "banner" && isActive,
+    canSetFeaturedProduct: doc.planType === "product_presence_first" && isActive,
     bannerImage: doc.bannerImage ? toAbsoluteUploadUrl(doc.bannerImage, baseUrl) : null,
     bannerTitle: doc.bannerTitle || "",
     hasBanner: Boolean(doc.bannerImage),
     daysRemaining:
-      doc.status === "active" && doc.endDate
+      isActive && doc.endDate
         ? Math.max(0, Math.ceil((new Date(doc.endDate).getTime() - Date.now()) / DAY_MS))
         : 0,
   };
@@ -156,12 +160,28 @@ function planTypeLabel(planType) {
 }
 
 /**
- * Start any vendor plan subscription (banner / get_verified / product_presence_first).
+ * Start any vendor plan subscription (banner / get_verified / product_presence_first / show_phone).
  * price = 0 → activate immediately
  * price > 0 → pending + Razorpay order
+ *
+ * durationType is optional when the plan has a single duration option (current VendorPlan model).
  */
-async function createPlanCheckout({ ownerType, ownerId, planId, baseUrl = "" }) {
-  const { plan, normalizedOwner, price, planType } = await loadPlanForOwner(planId, ownerType);
+async function createPlanCheckout({
+  ownerType,
+  ownerId,
+  planId,
+  durationType = "",
+  baseUrl = "",
+}) {
+  const { plan, normalizedOwner, planType } = await loadPlanForOwner(planId, ownerType);
+
+  let duration;
+  try {
+    duration = resolveDurationOption(plan, durationType);
+  } catch (error) {
+    throw new AppError(error.message || "Invalid durationType", 400);
+  }
+  const price = normalizeAmount(duration.price);
 
   const existing = await findActiveSubscription(normalizedOwner, ownerId, planType);
   if (existing) {
@@ -183,13 +203,17 @@ async function createPlanCheckout({ ownerType, ownerId, planId, baseUrl = "" }) 
 
   const presenceTopLimit = Number(plan.presenceTopLimit) || 100;
   const presenceMode = plan.presenceMode || "random";
+  const planForWindow = {
+    ...plan,
+    durationDays: duration.durationDays > 0 ? duration.durationDays : plan.durationDays,
+  };
   const common = {
     ownerType: normalizedOwner,
     owner: ownerId,
     plan: plan._id,
     planType,
     planName: plan.name,
-    ...resolveSubscriptionWindow(plan),
+    ...resolveSubscriptionWindow(planForWindow),
     bannerImage: null,
     bannerTitle: "",
     presenceTopLimit,
@@ -208,7 +232,9 @@ async function createPlanCheckout({ ownerType, ownerId, planId, baseUrl = "" }) 
     if (planType === PHONE_PLAN_TYPE) await syncPhonePlanState(normalizedOwner, ownerId);
 
     return {
+      subscriptionId: created._id,
       requiresPayment: false,
+      checkout: null,
       subscription: toPublicSubscription(created.toObject(), baseUrl),
     };
   }
@@ -230,24 +256,39 @@ async function createPlanCheckout({ ownerType, ownerId, planId, baseUrl = "" }) 
         ownerType: normalizedOwner,
         ownerId: String(ownerId),
         planType,
+        durationType: duration.type,
       },
     });
 
     pending.razorpayOrderId = order.orderId;
     await pending.save();
 
+    const description = `${planTypeLabel(planType)}: ${plan.name}`;
+    const checkout = {
+      orderId: order.orderId,
+      amountPaise: order.amountPaise,
+      amount: order.amount,
+      keyId: order.keyId,
+      currency: order.currency,
+      description,
+    };
+
     return {
+      subscriptionId: pending._id,
       requiresPayment: true,
+      checkout,
+      // Flat fields kept for older panel / app clients
       keyId: order.keyId,
       orderId: order.orderId,
       amount: order.amount,
       amountPaise: order.amountPaise,
       currency: order.currency,
-      subscriptionId: pending._id,
       planId: plan._id,
       planName: plan.name,
       planType,
-      description: `${planTypeLabel(planType)}: ${plan.name}`,
+      durationType: duration.type,
+      durationDays: duration.durationDays,
+      description,
       subscription: toPublicSubscription(pending.toObject(), baseUrl),
     };
   } catch (error) {

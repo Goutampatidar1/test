@@ -22,7 +22,7 @@ export function Header({
   const admin = useSelector((s) => s.auth.admin);
   const brandLogoUrl = useSelector(selectPanelLogoUrl);
   const appDisplayName = useSelector(selectAppDisplayName);
-  const brandLogoSrc = mediaUrl(brandLogoUrl);
+  const brandLogoSrc = brandLogoUrl;
 
   const [menuOpenState, setMenuOpenState] = useState(false);
   const wrapRef = useRef(null);
@@ -86,7 +86,7 @@ export function Header({
       </button>
 
       <div className="admin-header__brand">
-        {brandLogoSrc ? <img src={brandLogoSrc} alt="" className="admin-header__brand-logo" /> : null}
+        {brandLogoSrc ? <img data-brand-logo src={brandLogoSrc} alt="" className="admin-header__brand-logo" /> : null}
         <div className="admin-header__title-group">
           <p className="admin-header__app-line" title={appDisplayName || "OhoE"}>
             {appDisplayName || "OhoE"}

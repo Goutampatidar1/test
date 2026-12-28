@@ -35,6 +35,15 @@ function titleFromPath(pathname) {
     return "Vendor Management";
   }
 
+  if (p.startsWith("/admin/all-india-products")) {
+    if (/\/new$/.test(p)) return "Add All India product";
+    if (/\/edit$/.test(p)) return "Edit All India product";
+    return "All India Products";
+  }
+  if (p.startsWith("/admin/all-india-orders")) return "All India Orders";
+  if (p === "/admin/referrals/settings") return "Referral Settings";
+  if (p.startsWith("/admin/referrals")) return "Refer & Earn";
+
   if (/^\/admin\/profile\/?$/.test(p)) return "Admin Profile";
   if (/^\/admin\/settings\/?$/.test(p)) return "App Settings";
 

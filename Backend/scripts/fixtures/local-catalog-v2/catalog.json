@@ -1,0 +1,948 @@
+[
+  {
+    "id": 2,
+    "slug": "eyeshadow-palette-with-mirror",
+    "name": "Mirrored Eyeshadow Palette",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Eye Makeup",
+    "price": 749,
+    "shortDescription": "The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks.",
+    "description": "The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks. With a built-in mirror, it's convenient for on-the-go makeup application.",
+    "images": [
+      "eyeshadow-palette-with-mirror-1.webp"
+    ],
+    "source": "https://dummyjson.com/products/2",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp"
+    ]
+  },
+  {
+    "id": 44,
+    "slug": "family-tree-photo-frame",
+    "name": "Family Tree Photo Frame",
+    "category": "Home & Kitchen",
+    "subCategory": "Photo Frames",
+    "price": 999,
+    "shortDescription": "The Family Tree Photo Frame is a sentimental and stylish way to display your cherished family memories.",
+    "description": "The Family Tree Photo Frame is a sentimental and stylish way to display your cherished family memories. With multiple photo slots, it tells the story of your loved ones.",
+    "images": [
+      "family-tree-photo-frame-1.webp"
+    ],
+    "source": "https://dummyjson.com/products/44",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp"
+    ]
+  },
+  {
+    "id": 48,
+    "slug": "bamboo-spatula",
+    "name": "Bamboo Cooking Spatula",
+    "category": "Home & Kitchen",
+    "subCategory": "Cooking Utensils",
+    "price": 189,
+    "shortDescription": "The Bamboo Spatula is a versatile kitchen tool made from eco-friendly bamboo.",
+    "description": "The Bamboo Spatula is a versatile kitchen tool made from eco-friendly bamboo. Ideal for flipping, stirring, and serving various dishes.",
+    "images": [
+      "bamboo-spatula-1.webp"
+    ],
+    "source": "https://dummyjson.com/products/48",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/kitchen-accessories/bamboo-spatula/1.webp"
+    ]
+  },
+  {
+    "id": 49,
+    "slug": "black-aluminium-cup",
+    "name": "Black Aluminium Cup",
+    "category": "Home & Kitchen",
+    "subCategory": "Drinkware",
+    "price": 299,
+    "shortDescription": "The Black Aluminium Cup is a stylish and durable cup suitable for both hot and cold beverages.",
+    "description": "The Black Aluminium Cup is a stylish and durable cup suitable for both hot and cold beverages. Its sleek black design adds a modern touch to your drinkware collection.",
+    "images": [
+      "black-aluminium-cup-1.webp",
+      "black-aluminium-cup-2.webp"
+    ],
+    "source": "https://dummyjson.com/products/49",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-aluminium-cup/1.webp",
+      "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-aluminium-cup/2.webp"
+    ]
+  },
+  {
+    "id": 78,
+    "slug": "apple-macbook-pro-14-inch-space-grey",
+    "name": "Apple MacBook Pro 14-inch · Space Grey",
+    "category": "Electronics",
+    "subCategory": "Laptops",
+    "price": 169900,
+    "shortDescription": "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple's M1 Pro chip for exceptional performance and a stunning Retina display.",
+    "description": "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple's M1 Pro chip for exceptional performance and a stunning Retina display.",
+    "images": [
+      "apple-macbook-pro-14-inch-space-grey-1.webp",
+      "apple-macbook-pro-14-inch-space-grey-2.webp",
+      "apple-macbook-pro-14-inch-space-grey-3.webp"
+    ],
+    "source": "https://dummyjson.com/products/78",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/3.webp"
+    ]
+  },
+  {
+    "id": 99,
+    "slug": "amazon-echo-plus",
+    "name": "Amazon Echo Plus",
+    "category": "Electronics",
+    "subCategory": "Smart Speakers",
+    "price": 10999,
+    "shortDescription": "The Amazon Echo Plus is a smart speaker with built-in Alexa voice control.",
+    "description": "The Amazon Echo Plus is a smart speaker with built-in Alexa voice control. It features premium sound quality and serves as a hub for controlling smart home devices.",
+    "images": [
+      "amazon-echo-plus-1.webp",
+      "amazon-echo-plus-2.webp"
+    ],
+    "source": "https://dummyjson.com/products/99",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp"
+    ]
+  },
+  {
+    "id": 118,
+    "slug": "attitude-super-leaves-hand-soap",
+    "name": "Attitude Super Leaves Hand Soap",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Hand Wash",
+    "price": 549,
+    "shortDescription": "Attitude Super Leaves Hand Soap is a natural and nourishing hand soap enriched with the goodness of super leaves.",
+    "description": "Attitude Super Leaves Hand Soap is a natural and nourishing hand soap enriched with the goodness of super leaves. It cleanses and moisturizes your hands, leaving them feeling fresh and soft.",
+    "images": [
+      "attitude-super-leaves-hand-soap-1.webp",
+      "attitude-super-leaves-hand-soap-2.webp",
+      "attitude-super-leaves-hand-soap-3.webp"
+    ],
+    "source": "https://dummyjson.com/products/118",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/1.webp",
+      "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/2.webp",
+      "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/3.webp"
+    ]
+  },
+  {
+    "id": 137,
+    "slug": "american-football",
+    "name": "American Football",
+    "category": "Sports & Outdoors",
+    "subCategory": "Footballs",
+    "price": 899,
+    "shortDescription": "The American Football is a classic ball used in American football games.",
+    "description": "The American Football is a classic ball used in American football games. It is designed for throwing and catching, making it an essential piece of equipment for the sport.",
+    "images": [
+      "american-football-1.webp"
+    ],
+    "source": "https://dummyjson.com/products/137",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/american-football/1.webp"
+    ]
+  },
+  {
+    "id": 139,
+    "slug": "baseball-glove",
+    "name": "Baseball Fielding Glove",
+    "category": "Sports & Outdoors",
+    "subCategory": "Baseball Gloves",
+    "price": 1799,
+    "shortDescription": "The Baseball Glove is a protective glove worn by baseball players.",
+    "description": "The Baseball Glove is a protective glove worn by baseball players. It is designed to catch and field the baseball, providing players with comfort and control during the game.",
+    "images": [
+      "baseball-glove-1.webp",
+      "baseball-glove-2.webp",
+      "baseball-glove-3.webp"
+    ],
+    "source": "https://dummyjson.com/products/139",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/1.webp",
+      "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/2.webp",
+      "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/3.webp"
+    ]
+  },
+  {
+    "id": 154,
+    "slug": "black-sun-glasses",
+    "name": "Black Frame Sunglasses",
+    "category": "Fashion",
+    "subCategory": "Sunglasses",
+    "price": 699,
+    "shortDescription": "The Black Sun Glasses are a classic and stylish choice, featuring a sleek black frame and tinted lenses.",
+    "description": "The Black Sun Glasses are a classic and stylish choice, featuring a sleek black frame and tinted lenses. They provide both UV protection and a fashionable look.",
+    "images": [
+      "black-sun-glasses-1.webp",
+      "black-sun-glasses-2.webp",
+      "black-sun-glasses-3.webp"
+    ],
+    "source": "https://dummyjson.com/products/154",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/1.webp",
+      "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/2.webp",
+      "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/3.webp"
+    ]
+  },
+  {
+    "id": 172,
+    "slug": "blue-women-s-handbag",
+    "name": "Blue Top-Handle Handbag",
+    "category": "Fashion",
+    "subCategory": "Handbags",
+    "price": 1599,
+    "shortDescription": "The Blue Women's Handbag is a stylish and spacious accessory for everyday use.",
+    "description": "The Blue Women's Handbag is a stylish and spacious accessory for everyday use. With a vibrant blue color and multiple compartments, it combines fashion and functionality.",
+    "images": [
+      "blue-women-s-handbag-1.webp",
+      "blue-women-s-handbag-2.webp",
+      "blue-women-s-handbag-3.webp"
+    ],
+    "source": "https://dummyjson.com/products/172",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/3.webp"
+    ]
+  },
+  {
+    "id": 182,
+    "slug": "green-crystal-earring",
+    "name": "Green Crystal Earrings",
+    "category": "Fashion",
+    "subCategory": "Earrings",
+    "price": 599,
+    "shortDescription": "The Green Crystal Earring is a dazzling accessory that features a vibrant green crystal.",
+    "description": "The Green Crystal Earring is a dazzling accessory that features a vibrant green crystal. With a classic design, it adds a touch of elegance to your ensemble, perfect for formal or special occasions.",
+    "images": [
+      "green-crystal-earring-1.webp",
+      "green-crystal-earring-2.webp",
+      "green-crystal-earring-3.webp"
+    ],
+    "source": "https://dummyjson.com/products/182",
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/3.webp"
+    ]
+  },
+  {
+    "id": 1,
+    "slug": "essence-mascara-lash-princess",
+    "name": "Essence Mascara Lash Princess",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Beauty",
+    "price": 849,
+    "shortDescription": "The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects.",
+    "description": "The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula.",
+    "images": [
+      "preview-1.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/1"
+  },
+  {
+    "id": 11,
+    "slug": "annibale-colombo-bed",
+    "name": "Annibale Colombo Bed",
+    "category": "Home & Kitchen",
+    "subCategory": "Furniture",
+    "price": 161499,
+    "shortDescription": "The Annibale Colombo Bed is a luxurious and elegant bed frame, crafted with high-quality materials for a comfortable and stylish bedroom.",
+    "description": "The Annibale Colombo Bed is a luxurious and elegant bed frame, crafted with high-quality materials for a comfortable and stylish bedroom.",
+    "images": [
+      "preview-11.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/11"
+  },
+  {
+    "id": 79,
+    "slug": "asus-zenbook-pro-dual-screen-laptop",
+    "name": "Asus Zenbook Pro Dual Screen Laptop",
+    "category": "Electronics",
+    "subCategory": "Laptops",
+    "price": 152999,
+    "shortDescription": "The Asus Zenbook Pro Dual Screen Laptop is a high-performance device with dual screens, providing productivity and versatility for creative professionals.",
+    "description": "The Asus Zenbook Pro Dual Screen Laptop is a high-performance device with dual screens, providing productivity and versatility for creative professionals.",
+    "images": [
+      "preview-79.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/79"
+  },
+  {
+    "id": 138,
+    "slug": "baseball-ball",
+    "name": "Baseball Ball",
+    "category": "Sports & Outdoors",
+    "subCategory": "Sports Accessories",
+    "price": 759,
+    "shortDescription": "The Baseball Ball is a standard baseball used in baseball games.",
+    "description": "The Baseball Ball is a standard baseball used in baseball games. It features a durable leather cover and is designed for pitching, hitting, and fielding in the game of baseball.",
+    "images": [
+      "preview-138.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-ball/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/138"
+  },
+  {
+    "id": 83,
+    "slug": "blue-black-check-shirt",
+    "name": "Blue & Black Check Shirt",
+    "category": "Fashion",
+    "subCategory": "Mens Shirts",
+    "price": 2549,
+    "shortDescription": "The Blue & Black Check Shirt is a stylish and comfortable men's shirt featuring a classic check pattern.",
+    "description": "The Blue & Black Check Shirt is a stylish and comfortable men's shirt featuring a classic check pattern. Made from high-quality fabric, it's suitable for both casual and semi-formal occasions.",
+    "images": [
+      "preview-83.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/83"
+  },
+  {
+    "id": 16,
+    "slug": "apple",
+    "name": "Apple",
+    "category": "Groceries",
+    "subCategory": "Groceries",
+    "price": 169,
+    "shortDescription": "Fresh and crisp apples, perfect for snacking or incorporating into various recipes.",
+    "description": "Fresh and crisp apples, perfect for snacking or incorporating into various recipes.",
+    "images": [
+      "preview-16.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/groceries/apple/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/16"
+  },
+  {
+    "id": 3,
+    "slug": "powder-canister",
+    "name": "Powder Canister",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Beauty",
+    "price": 1269,
+    "shortDescription": "The Powder Canister is a finely milled setting powder designed to set makeup and control shine.",
+    "description": "The Powder Canister is a finely milled setting powder designed to set makeup and control shine. With a lightweight and translucent formula, it provides a smooth and matte finish.",
+    "images": [
+      "preview-3.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/beauty/powder-canister/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/3"
+  },
+  {
+    "id": 12,
+    "slug": "annibale-colombo-sofa",
+    "name": "Annibale Colombo Sofa",
+    "category": "Home & Kitchen",
+    "subCategory": "Furniture",
+    "price": 212499,
+    "shortDescription": "The Annibale Colombo Sofa is a sophisticated and comfortable seating option, featuring exquisite design and premium upholstery for your living room.",
+    "description": "The Annibale Colombo Sofa is a sophisticated and comfortable seating option, featuring exquisite design and premium upholstery for your living room.",
+    "images": [
+      "preview-12.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/12"
+  },
+  {
+    "id": 80,
+    "slug": "huawei-matebook-x-pro",
+    "name": "Huawei Matebook X Pro",
+    "category": "Electronics",
+    "subCategory": "Laptops",
+    "price": 118999,
+    "shortDescription": "The Huawei Matebook X Pro is a slim and stylish laptop with a high-resolution touchscreen display, offering a premium experience for users on the go.",
+    "description": "The Huawei Matebook X Pro is a slim and stylish laptop with a high-resolution touchscreen display, offering a premium experience for users on the go.",
+    "images": [
+      "preview-80.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/80"
+  },
+  {
+    "id": 140,
+    "slug": "basketball",
+    "name": "Basketball",
+    "category": "Sports & Outdoors",
+    "subCategory": "Sports Accessories",
+    "price": 1269,
+    "shortDescription": "The Basketball is a standard ball used in basketball games.",
+    "description": "The Basketball is a standard ball used in basketball games. It is designed for dribbling, shooting, and passing in the game of basketball, suitable for both indoor and outdoor play.",
+    "images": [
+      "preview-140.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/basketball/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/140"
+  },
+  {
+    "id": 84,
+    "slug": "gigabyte-aorus-men-tshirt",
+    "name": "Gigabyte Aorus Men Tshirt",
+    "category": "Fashion",
+    "subCategory": "Mens Shirts",
+    "price": 2119,
+    "shortDescription": "The Gigabyte Aorus Men Tshirt is a cool and casual shirt for gaming enthusiasts.",
+    "description": "The Gigabyte Aorus Men Tshirt is a cool and casual shirt for gaming enthusiasts. With the Aorus logo and sleek design, it's perfect for expressing your gaming style.",
+    "images": [
+      "preview-84.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/84"
+  },
+  {
+    "id": 17,
+    "slug": "beef-steak",
+    "name": "Beef Steak",
+    "category": "Groceries",
+    "subCategory": "Groceries",
+    "price": 1099,
+    "shortDescription": "High-quality beef steak, great for grilling or cooking to your preferred level of doneness.",
+    "description": "High-quality beef steak, great for grilling or cooking to your preferred level of doneness.",
+    "images": [
+      "preview-17.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/groceries/beef-steak/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/17"
+  },
+  {
+    "id": 4,
+    "slug": "red-lipstick",
+    "name": "Red Lipstick",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Beauty",
+    "price": 1099,
+    "shortDescription": "The Red Lipstick is a classic and bold choice for adding a pop of color to your lips.",
+    "description": "The Red Lipstick is a classic and bold choice for adding a pop of color to your lips. With a creamy and pigmented formula, it provides a vibrant and long-lasting finish.",
+    "images": [
+      "preview-4.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/4"
+  },
+  {
+    "id": 13,
+    "slug": "bedside-table-african-cherry",
+    "name": "Bedside Table African Cherry",
+    "category": "Home & Kitchen",
+    "subCategory": "Furniture",
+    "price": 25499,
+    "shortDescription": "The Bedside Table in African Cherry is a stylish and functional addition to your bedroom, providing convenient storage space and a touch of elegance.",
+    "description": "The Bedside Table in African Cherry is a stylish and functional addition to your bedroom, providing convenient storage space and a touch of elegance.",
+    "images": [
+      "preview-13.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/13"
+  },
+  {
+    "id": 81,
+    "slug": "lenovo-yoga-920",
+    "name": "Lenovo Yoga 920",
+    "category": "Electronics",
+    "subCategory": "Laptops",
+    "price": 93499,
+    "shortDescription": "The Lenovo Yoga 920 is a 2-in-1 convertible laptop with a flexible hinge, allowing you to use it as a laptop or tablet, offering versatility and portability.",
+    "description": "The Lenovo Yoga 920 is a 2-in-1 convertible laptop with a flexible hinge, allowing you to use it as a laptop or tablet, offering versatility and portability.",
+    "images": [
+      "preview-81.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/81"
+  },
+  {
+    "id": 141,
+    "slug": "basketball-rim",
+    "name": "Basketball Rim",
+    "category": "Sports & Outdoors",
+    "subCategory": "Sports Accessories",
+    "price": 3399,
+    "shortDescription": "The Basketball Rim is a sturdy hoop and net assembly mounted on a basketball backboard.",
+    "description": "The Basketball Rim is a sturdy hoop and net assembly mounted on a basketball backboard. It provides a target for shooting and scoring in the game of basketball.",
+    "images": [
+      "preview-141.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/basketball-rim/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/141"
+  },
+  {
+    "id": 85,
+    "slug": "man-plaid-shirt",
+    "name": "Man Plaid Shirt",
+    "category": "Fashion",
+    "subCategory": "Mens Shirts",
+    "price": 2969,
+    "shortDescription": "The Man Plaid Shirt is a timeless and versatile men's shirt with a classic plaid pattern.",
+    "description": "The Man Plaid Shirt is a timeless and versatile men's shirt with a classic plaid pattern. Its comfortable fit and casual style make it a wardrobe essential for various occasions.",
+    "images": [
+      "preview-85.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/85"
+  },
+  {
+    "id": 18,
+    "slug": "cat-food",
+    "name": "Cat Food",
+    "category": "Groceries",
+    "subCategory": "Groceries",
+    "price": 759,
+    "shortDescription": "Nutritious cat food formulated to meet the dietary needs of your feline friend.",
+    "description": "Nutritious cat food formulated to meet the dietary needs of your feline friend.",
+    "images": [
+      "preview-18.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/groceries/cat-food/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/18"
+  },
+  {
+    "id": 5,
+    "slug": "red-nail-polish",
+    "name": "Red Nail Polish",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Beauty",
+    "price": 759,
+    "shortDescription": "The Red Nail Polish offers a rich and glossy red hue for vibrant and polished nails.",
+    "description": "The Red Nail Polish offers a rich and glossy red hue for vibrant and polished nails. With a quick-drying formula, it provides a salon-quality finish at home.",
+    "images": [
+      "preview-5.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/5"
+  },
+  {
+    "id": 14,
+    "slug": "knoll-saarinen-executive-conference-chair",
+    "name": "Knoll Saarinen Executive Conference Chair",
+    "category": "Home & Kitchen",
+    "subCategory": "Furniture",
+    "price": 42499,
+    "shortDescription": "The Knoll Saarinen Executive Conference Chair is a modern and ergonomic chair, perfect for your office or conference room with its timeless design.",
+    "description": "The Knoll Saarinen Executive Conference Chair is a modern and ergonomic chair, perfect for your office or conference room with its timeless design.",
+    "images": [
+      "preview-14.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/14"
+  },
+  {
+    "id": 82,
+    "slug": "new-dell-xps-13-9300-laptop",
+    "name": "New DELL XPS 13 9300 Laptop",
+    "category": "Electronics",
+    "subCategory": "Laptops",
+    "price": 127499,
+    "shortDescription": "The New DELL XPS 13 9300 Laptop is a compact and powerful device, featuring a virtually borderless InfinityEdge display and high-end performance for various tasks.",
+    "description": "The New DELL XPS 13 9300 Laptop is a compact and powerful device, featuring a virtually borderless InfinityEdge display and high-end performance for various tasks.",
+    "images": [
+      "preview-82.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/82"
+  },
+  {
+    "id": 142,
+    "slug": "cricket-ball",
+    "name": "Cricket Ball",
+    "category": "Sports & Outdoors",
+    "subCategory": "Sports Accessories",
+    "price": 1099,
+    "shortDescription": "The Cricket Ball is a hard leather ball used in the sport of cricket.",
+    "description": "The Cricket Ball is a hard leather ball used in the sport of cricket. It is bowled and batted in the game, and its hardness and seam contribute to the dynamics of cricket play.",
+    "images": [
+      "preview-142.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-ball/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/142"
+  },
+  {
+    "id": 86,
+    "slug": "man-short-sleeve-shirt",
+    "name": "Man Short Sleeve Shirt",
+    "category": "Fashion",
+    "subCategory": "Mens Shirts",
+    "price": 1699,
+    "shortDescription": "The Man Short Sleeve Shirt is a breezy and stylish option for warm days.",
+    "description": "The Man Short Sleeve Shirt is a breezy and stylish option for warm days. With a comfortable fit and short sleeves, it's perfect for a laid-back yet polished look.",
+    "images": [
+      "preview-86.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/86"
+  },
+  {
+    "id": 19,
+    "slug": "chicken-meat",
+    "name": "Chicken Meat",
+    "category": "Groceries",
+    "subCategory": "Groceries",
+    "price": 849,
+    "shortDescription": "Fresh and tender chicken meat, suitable for various culinary preparations.",
+    "description": "Fresh and tender chicken meat, suitable for various culinary preparations.",
+    "images": [
+      "preview-19.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/groceries/chicken-meat/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/19"
+  },
+  {
+    "id": 6,
+    "slug": "calvin-klein-ck-one",
+    "name": "Calvin Klein CK One",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Fragrances",
+    "price": 4249,
+    "shortDescription": "CK One by Calvin Klein is a classic unisex fragrance, known for its fresh and clean scent.",
+    "description": "CK One by Calvin Klein is a classic unisex fragrance, known for its fresh and clean scent. It's a versatile fragrance suitable for everyday wear.",
+    "images": [
+      "preview-6.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/6"
+  },
+  {
+    "id": 15,
+    "slug": "wooden-bathroom-sink-with-mirror",
+    "name": "Wooden Bathroom Sink With Mirror",
+    "category": "Home & Kitchen",
+    "subCategory": "Furniture",
+    "price": 67999,
+    "shortDescription": "The Wooden Bathroom Sink with Mirror is a unique and stylish addition to your bathroom, featuring a wooden sink countertop and a matching mirror.",
+    "description": "The Wooden Bathroom Sink with Mirror is a unique and stylish addition to your bathroom, featuring a wooden sink countertop and a matching mirror.",
+    "images": [
+      "preview-15.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/15"
+  },
+  {
+    "id": 100,
+    "slug": "apple-airpods",
+    "name": "Apple Airpods",
+    "category": "Electronics",
+    "subCategory": "Mobile Accessories",
+    "price": 11049,
+    "shortDescription": "The Apple Airpods offer a seamless wireless audio experience.",
+    "description": "The Apple Airpods offer a seamless wireless audio experience. With easy pairing, high-quality sound, and Siri integration, they are perfect for on-the-go listening.",
+    "images": [
+      "preview-100.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/100"
+  },
+  {
+    "id": 143,
+    "slug": "cricket-bat",
+    "name": "Cricket Bat",
+    "category": "Sports & Outdoors",
+    "subCategory": "Sports Accessories",
+    "price": 2549,
+    "shortDescription": "The Cricket Bat is an essential piece of cricket equipment used by batsmen to hit the cricket ball.",
+    "description": "The Cricket Bat is an essential piece of cricket equipment used by batsmen to hit the cricket ball. It is made of wood and comes in various sizes and designs.",
+    "images": [
+      "preview-143.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-bat/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/143"
+  },
+  {
+    "id": 87,
+    "slug": "men-check-shirt",
+    "name": "Men Check Shirt",
+    "category": "Fashion",
+    "subCategory": "Mens Shirts",
+    "price": 2379,
+    "shortDescription": "The Men Check Shirt is a classic and versatile shirt featuring a stylish check pattern.",
+    "description": "The Men Check Shirt is a classic and versatile shirt featuring a stylish check pattern. Suitable for various occasions, it adds a smart and polished touch to your wardrobe.",
+    "images": [
+      "preview-87.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/men-check-shirt/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/87"
+  },
+  {
+    "id": 20,
+    "slug": "cooking-oil",
+    "name": "Cooking Oil",
+    "category": "Groceries",
+    "subCategory": "Groceries",
+    "price": 419,
+    "shortDescription": "Versatile cooking oil suitable for frying, sautéing, and various culinary applications.",
+    "description": "Versatile cooking oil suitable for frying, sautéing, and various culinary applications.",
+    "images": [
+      "preview-20.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/groceries/cooking-oil/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/20"
+  },
+  {
+    "id": 7,
+    "slug": "chanel-coco-noir-eau-de",
+    "name": "Chanel Coco Noir Eau De",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Fragrances",
+    "price": 11049,
+    "shortDescription": "Coco Noir by Chanel is an elegant and mysterious fragrance, featuring notes of grapefruit, rose, and sandalwood.",
+    "description": "Coco Noir by Chanel is an elegant and mysterious fragrance, featuring notes of grapefruit, rose, and sandalwood. Perfect for evening occasions.",
+    "images": [
+      "preview-7.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/7"
+  },
+  {
+    "id": 43,
+    "slug": "decoration-swing",
+    "name": "Decoration Swing",
+    "category": "Home & Kitchen",
+    "subCategory": "Home Decoration",
+    "price": 5099,
+    "shortDescription": "The Decoration Swing is a charming addition to your home decor.",
+    "description": "The Decoration Swing is a charming addition to your home decor. Crafted with intricate details, it adds a touch of elegance and whimsy to any room.",
+    "images": [
+      "preview-43.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/43"
+  },
+  {
+    "id": 101,
+    "slug": "apple-airpods-max-silver",
+    "name": "Apple AirPods Max Silver",
+    "category": "Electronics",
+    "subCategory": "Mobile Accessories",
+    "price": 46749,
+    "shortDescription": "The Apple AirPods Max in Silver are premium over-ear headphones with high-fidelity audio, adaptive EQ, and active noise cancellation.",
+    "description": "The Apple AirPods Max in Silver are premium over-ear headphones with high-fidelity audio, adaptive EQ, and active noise cancellation. Experience immersive sound in style.",
+    "images": [
+      "preview-101.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/101"
+  },
+  {
+    "id": 144,
+    "slug": "cricket-helmet",
+    "name": "Cricket Helmet",
+    "category": "Sports & Outdoors",
+    "subCategory": "Sports Accessories",
+    "price": 3819,
+    "shortDescription": "The Cricket Helmet is a protective headgear worn by cricket players, especially batsmen and wicketkeepers.",
+    "description": "The Cricket Helmet is a protective headgear worn by cricket players, especially batsmen and wicketkeepers. It provides protection against fast bowling and bouncers.",
+    "images": [
+      "preview-144.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/144"
+  },
+  {
+    "id": 88,
+    "slug": "nike-air-jordan-1-red-and-black",
+    "name": "Nike Air Jordan 1 Red And Black",
+    "category": "Fashion",
+    "subCategory": "Mens Shoes",
+    "price": 12749,
+    "shortDescription": "The Nike Air Jordan 1 in Red and Black is an iconic basketball sneaker known for its stylish design and high-performance features, making it a favorite among sneaker enthusiasts and athletes.",
+    "description": "The Nike Air Jordan 1 in Red and Black is an iconic basketball sneaker known for its stylish design and high-performance features, making it a favorite among sneaker enthusiasts and athletes.",
+    "images": [
+      "preview-88.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/88"
+  },
+  {
+    "id": 21,
+    "slug": "cucumber",
+    "name": "Cucumber",
+    "category": "Groceries",
+    "subCategory": "Groceries",
+    "price": 129,
+    "shortDescription": "Crisp and hydrating cucumbers, ideal for salads, snacks, or as a refreshing side.",
+    "description": "Crisp and hydrating cucumbers, ideal for salads, snacks, or as a refreshing side.",
+    "images": [
+      "preview-21.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/groceries/cucumber/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/21"
+  },
+  {
+    "id": 8,
+    "slug": "dior-j-adore",
+    "name": "Dior J'adore",
+    "category": "Beauty & Personal Care",
+    "subCategory": "Fragrances",
+    "price": 7649,
+    "shortDescription": "J'adore by Dior is a luxurious and floral fragrance, known for its blend of ylang-ylang, rose, and jasmine.",
+    "description": "J'adore by Dior is a luxurious and floral fragrance, known for its blend of ylang-ylang, rose, and jasmine. It embodies femininity and sophistication.",
+    "images": [
+      "preview-8.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/8"
+  },
+  {
+    "id": 45,
+    "slug": "house-showpiece-plant",
+    "name": "House Showpiece Plant",
+    "category": "Home & Kitchen",
+    "subCategory": "Home Decoration",
+    "price": 3399,
+    "shortDescription": "The House Showpiece Plant is an artificial plant that brings a touch of nature to your home without the need for maintenance.",
+    "description": "The House Showpiece Plant is an artificial plant that brings a touch of nature to your home without the need for maintenance. It adds greenery and style to any space.",
+    "images": [
+      "preview-45.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/45"
+  },
+  {
+    "id": 102,
+    "slug": "apple-airpower-wireless-charger",
+    "name": "Apple Airpower Wireless Charger",
+    "category": "Electronics",
+    "subCategory": "Mobile Accessories",
+    "price": 6799,
+    "shortDescription": "The Apple AirPower Wireless Charger provides a convenient way to charge your compatible Apple devices wirelessly.",
+    "description": "The Apple AirPower Wireless Charger provides a convenient way to charge your compatible Apple devices wirelessly. Simply place your devices on the charging mat for effortless charging.",
+    "images": [
+      "preview-102.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/102"
+  },
+  {
+    "id": 145,
+    "slug": "cricket-wicket",
+    "name": "Cricket Wicket",
+    "category": "Sports & Outdoors",
+    "subCategory": "Sports Accessories",
+    "price": 2549,
+    "shortDescription": "The Cricket Wicket is a set of three stumps and two bails, forming a wicket used in the sport of cricket.",
+    "description": "The Cricket Wicket is a set of three stumps and two bails, forming a wicket used in the sport of cricket. Batsmen aim to protect the wicket while scoring runs.",
+    "images": [
+      "preview-145.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-wicket/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/145"
+  },
+  {
+    "id": 89,
+    "slug": "nike-baseball-cleats",
+    "name": "Nike Baseball Cleats",
+    "category": "Fashion",
+    "subCategory": "Mens Shoes",
+    "price": 6799,
+    "shortDescription": "Nike Baseball Cleats are designed for maximum traction and performance on the baseball field.",
+    "description": "Nike Baseball Cleats are designed for maximum traction and performance on the baseball field. They provide stability and support for players during games and practices.",
+    "images": [
+      "preview-89.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/89"
+  },
+  {
+    "id": 22,
+    "slug": "dog-food",
+    "name": "Dog Food",
+    "category": "Groceries",
+    "subCategory": "Groceries",
+    "price": 929,
+    "shortDescription": "Specially formulated dog food designed to provide essential nutrients for your canine companion.",
+    "description": "Specially formulated dog food designed to provide essential nutrients for your canine companion.",
+    "images": [
+      "preview-22.webp"
+    ],
+    "imageSources": [
+      "https://cdn.dummyjson.com/product-images/groceries/dog-food/1.webp"
+    ],
+    "source": "https://dummyjson.com/products/22"
+  }
+]

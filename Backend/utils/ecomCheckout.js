@@ -2,6 +2,7 @@ const Order = require("../models/other/order");
 const Product = require("../models/other/product");
 const Cart = require("../models/other/cart");
 const Transaction = require("../models/other/transaction");
+const PaymentClaim = require("../models/other/ecomPaymentClaim");
 const Vendor = require("../models/entity/vendor");
 const AppError = require("./AppError");
 const { getUserShippingAddress, toShippingAddressItem } = require("./shippingAddress");
@@ -29,7 +30,7 @@ const {
 } = require("./deliveryOrderOtp");
 const {
   createRazorpayOrder,
-  verifyRazorpayCheckoutPayment,
+  verifyCapturedEcomPayment,
 } = require("./razorpay");
 const {
   readGatewayPaymentId,
@@ -350,6 +351,18 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
   const paymentMethod = normalizePaymentMethod(body.paymentMethod);
   await assertPaymentMethodAllowed(paymentMethod);
 
+  // Legacy callback aliases remain usable, but payment adoption requires a stored checkout.
+  if (paymentMethod === "online" && isVenuePaymentConfirmed(body)) {
+    const gatewayOrderId = readRazorpayOrderId(body);
+    const gatewayPaymentId = readGatewayPaymentId(body);
+    const lookup = gatewayOrderId ? { gatewayOrderId } : { gatewayPaymentId };
+    const transaction = (gatewayOrderId || gatewayPaymentId) && await Transaction.findOne({
+      ...lookup, user: userId, type: "payment", paymentMethod: "online",
+    }).lean();
+    if (!transaction) throw new AppError("Create checkout before confirming its online payment", 400);
+    return confirmEcomOrderPayment(userId, transaction.order, body, options);
+  }
+
   const addressId = body.addressId ?? body.shippingAddressId ?? body._id;
   if (!addressId) {
     throw new AppError("addressId is required", 400);
@@ -375,6 +388,10 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
   }
 
   const checkoutLines = await validateCartForCheckout(cart);
+  const testSellerId = process.env.ECOM_TEST_SELLER_ID;
+  if (testSellerId && checkoutLines.some(line => String(line.vendor ?? "") === testSellerId)) {
+    throw new AppError("Test store products can be added to your cart. Choose another seller to place an order.", 400);
+  }
   await assertVendorsDeliverableToAddress(checkoutLines, addressSnapshot);
   const orderItems = buildOrderItems(checkoutLines);
 
@@ -396,7 +413,6 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
 
   const isWalletPayment = paymentMethod === "wallet";
   const isOnlinePayment = paymentMethod === "online";
-  const onlineAlreadyPaid = isOnlinePayment && isVenuePaymentConfirmed(body);
 
   if (isWalletPayment) {
     const walletBalance = await getUserWalletBalance(userId);
@@ -405,21 +421,6 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
         `Insufficient wallet balance. Available balance is ${formatInrAmount(walletBalance)}`,
         400
       );
-    }
-  }
-
-  if (onlineAlreadyPaid) {
-    const razorpayOrderId = readRazorpayOrderId(body);
-    const razorpayPaymentId = readGatewayPaymentId(body);
-    const razorpaySignature = readRazorpaySignature(body);
-    if (razorpayOrderId && razorpayPaymentId && razorpaySignature) {
-      await verifyRazorpayCheckoutPayment({
-        razorpayOrderId,
-        razorpayPaymentId,
-        razorpaySignature,
-      });
-    } else if (!razorpayPaymentId) {
-      throw new AppError("Online payment confirmation requires razorpay_payment_id", 400);
     }
   }
 
@@ -433,7 +434,7 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
       decrementedLines.push(line);
     }
 
-    const paymentStatus = isWalletPayment || isOnlinePayment ? "paid" : "pending";
+    const paymentStatus = isWalletPayment ? "paid" : "pending";
 
     order = await Order.create({
       orderNumber: await generateEcomOrderNumber(),
@@ -463,7 +464,7 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
       walletTransaction = await createWalletPaymentForOrder(userId, order, grandTotal);
     }
 
-    if (isOnlinePayment && !onlineAlreadyPaid) {
+    if (isOnlinePayment) {
       razorpayOrder = await createRazorpayOrder({
         amountRupees: grandTotal,
         receipt: `ecom_${String(order._id).slice(-10)}_${Date.now().toString().slice(-6)}`,
@@ -493,10 +494,8 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
       isOnlinePayment
         ? String(body.gateway || body.paymentGateway || "razorpay").trim() || "razorpay"
         : "";
-    const gatewayOrderId = onlineAlreadyPaid
-      ? readRazorpayOrderId(body)
-      : razorpayOrder?.orderId || "";
-    const gatewayPaymentId = onlineAlreadyPaid ? readGatewayPaymentId(body) : "";
+    const gatewayOrderId = razorpayOrder?.orderId || "";
+    const gatewayPaymentId = "";
 
     const transaction = await createEcomTransactionForOrder(order, {
       gateway,
@@ -506,9 +505,7 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
       remarks: isWalletPayment
         ? `Wallet payment for order ${order.orderNumber}`
         : isOnlinePayment
-          ? onlineAlreadyPaid
-            ? `Online payment for order ${order.orderNumber}`
-            : `Online payment initiated for order ${order.orderNumber}`
+          ? `Online payment initiated for order ${order.orderNumber}`
           : `COD order ${order.orderNumber}`,
     });
 
@@ -528,8 +525,8 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
       transaction.status = "initiated";
     }
 
-    const deliveryOtpRecord = await createDeliveryOtpForOrder(order._id, userId);
-    const deliveryOtp = toUserDeliveryOtpPayload(deliveryOtpRecord, order.toObject());
+    const deliveryOtpRecord = isOnlinePayment ? null : await createDeliveryOtpForOrder(order._id, userId);
+    const deliveryOtp = deliveryOtpRecord ? toUserDeliveryOtpPayload(deliveryOtpRecord, order.toObject()) : null;
 
     const baseUrl = options.baseUrl || "";
     let invoice = resolveInvoiceUrls(order.toObject(), baseUrl);
@@ -542,7 +539,7 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
       // Checkout succeeds even if PDF generation fails; invoice can be generated on demand.
     }
 
-    queueOrderPlacedNotification(order.toObject());
+    if (!isOnlinePayment) queueOrderPlacedNotification(order.toObject());
 
     const payload = toCheckoutOrderPayload(order.toObject(), addressSnapshot, transaction, customer, {
       walletBalance,
@@ -553,7 +550,7 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
     });
 
     return withOnlinePaymentFields(payload, razorpayOrder, {
-      requiresPayment: isOnlinePayment && !onlineAlreadyPaid,
+      requiresPayment: isOnlinePayment,
     });
   } catch (err) {
     if (debitedAmount > 0) {
@@ -577,63 +574,78 @@ async function confirmEcomOrderPayment(userId, orderId, body = {}, options = {})
     throw new AppError("Only online orders require payment confirmation", 400);
   }
 
-  if (String(order.paymentStatus || "").toLowerCase() === "paid") {
-    const transaction = await Transaction.findOne({ order: order._id, type: "payment" }).lean();
-    const addressSnapshot = order.addressSnapshot || {};
-    const customer = buildCustomerSnapshot(options.user, addressSnapshot);
-    const payload = toCheckoutOrderPayload(order.toObject(), addressSnapshot, transaction, customer, {
-      baseUrl: options.baseUrl || "",
-      invoice: resolveInvoiceUrls(order.toObject(), options.baseUrl || ""),
-    });
-    return withOnlinePaymentFields(payload, null, { requiresPayment: false });
+  if (["cancelled", "refunded"].includes(order.orderStatus) || ["refunded", "partially_refunded"].includes(order.paymentStatus)) {
+    throw new AppError("This order cannot accept payment confirmation", 409);
   }
-
-  const razorpayOrderId = readRazorpayOrderId(body);
-  const razorpayPaymentId = readGatewayPaymentId(body);
+  let transaction = await Transaction.findOne({ order: order._id, user: userId, type: "payment" }).lean();
+  if (!transaction?.gatewayOrderId || transaction.paymentMethod !== "online") {
+    throw new AppError("This order has no stored online payment session. Contact support.", 409);
+  }
+  if (["cancelled", "refunded", "failed"].includes(transaction.status)) {
+    throw new AppError("This payment session cannot be confirmed", 409);
+  }
+  if (transaction.currency !== "INR" || Math.round(Number(transaction.amount) * 100) !== Math.round(Number(order.grandTotal) * 100)) {
+    throw new AppError("Stored payment session does not match this order amount. Contact support.", 409);
+  }
+  // Older paid records predate the capture marker. Revalidate their proof without
+  // changing historical payment state when input or provider verification fails.
+  const legacyPaid = order.paymentStatus === "paid" && !transaction.providerResponse?.ecomCaptureVerified;
+  const suppliedOrderId = readRazorpayOrderId(body);
+  if (suppliedOrderId && suppliedOrderId !== transaction.gatewayOrderId) {
+    throw new AppError("Payment order does not match this checkout", 400);
+  }
+  const razorpayOrderId = transaction.gatewayOrderId;
+  const razorpayPaymentId = readGatewayPaymentId(body) || transaction.gatewayPaymentId;
   const razorpaySignature = readRazorpaySignature(body);
 
   if (!razorpayPaymentId) {
     throw new AppError("razorpay_payment_id is required", 400);
   }
 
-  if (razorpayOrderId && razorpaySignature) {
-    await verifyRazorpayCheckoutPayment({
-      razorpayOrderId,
-      razorpayPaymentId,
-      razorpaySignature,
-    });
+  if (transaction.gatewayPaymentId && transaction.gatewayPaymentId !== razorpayPaymentId) {
+    throw new AppError("A different payment is already bound to this order", 409);
   }
-
-  order.paymentStatus = "paid";
-  await order.save();
-
-  const gateway = String(body.gateway || body.paymentGateway || "razorpay").trim() || "razorpay";
-  let transaction = await Transaction.findOne({ order: order._id, type: "payment" });
-  if (transaction) {
-    transaction.status = "success";
-    transaction.gateway = gateway;
-    if (razorpayOrderId) transaction.gatewayOrderId = razorpayOrderId;
-    transaction.gatewayPaymentId = razorpayPaymentId;
-    if (body.providerResponse) transaction.providerResponse = body.providerResponse;
-    transaction.processedAt = new Date();
-    transaction.remarks = `Online payment for order ${order.orderNumber}`;
-    await transaction.save();
-    transaction = transaction.toObject();
-  } else {
-    transaction = await createEcomTransactionForOrder(order, {
-      gateway,
-      gatewayOrderId: razorpayOrderId,
-      gatewayPaymentId: razorpayPaymentId,
-      providerResponse: body.providerResponse || {},
-      remarks: `Online payment for order ${order.orderNumber}`,
-    });
+  const proof = await verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, razorpaySignature, amountRupees: order.grandTotal });
+  const reused = await Transaction.findOne({ gatewayPaymentId: razorpayPaymentId, type: "payment", order: { $ne: order._id } }).lean();
+  if (reused) throw new AppError("This payment belongs to another order", 409);
+  let claim;
+  try {
+    claim = await PaymentClaim.findOneAndUpdate({ _id: razorpayPaymentId }, { $setOnInsert: {
+      order: order._id, user: userId, gatewayOrderId: razorpayOrderId,
+      amountPaise: proof.amountPaise, currency: proof.currency, verifiedAt: proof.verifiedAt,
+    } }, { upsert: true, new: true }).lean();
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+    claim = await PaymentClaim.findById(razorpayPaymentId).lean();
   }
+  if (!claim || String(claim.order) !== String(order._id) || String(claim.user) !== String(userId) ||
+      claim.gatewayOrderId !== razorpayOrderId || claim.amountPaise !== proof.amountPaise || claim.currency !== "INR") {
+    throw new AppError("This payment has already been claimed by another order", 409);
+  }
+  transaction = await Transaction.findOneAndUpdate({ _id: transaction._id, gatewayOrderId: razorpayOrderId,
+    status: { $in: ["initiated", "pending", "success"] },
+    gatewayPaymentId: { $in: [null, "", razorpayPaymentId] },
+  }, { $set: {
+    status: "success", gateway: "razorpay", gatewayPaymentId: razorpayPaymentId,
+    providerResponse: { ecomCaptureVerified: true, ...proof }, processedAt: proof.verifiedAt,
+    remarks: `Online payment for order ${order.orderNumber}`,
+  } }, { new: true }).lean();
+  if (!transaction) throw new AppError("Payment state changed. Contact support before retrying.", 409);
+  const paidOrder = await Order.findOneAndUpdate({ _id: order._id, user: userId,
+    orderStatus: { $nin: ["cancelled", "refunded"] }, paymentStatus: { $in: ["pending", "paid", "failed"] },
+  }, { $set: { paymentStatus: "paid" } }, { new: true });
+  if (!paidOrder) throw new AppError("Order state changed after capture. Contact support.", 409);
+  const deliveryOtpRecord = await createDeliveryOtpForOrder(order._id, userId);
+  const notify = await PaymentClaim.updateOne({ _id: razorpayPaymentId, notificationScheduledAt: { $exists: false } },
+    { $set: { notificationScheduledAt: new Date() } });
+  if (notify.modifiedCount === 1 && !legacyPaid) queueOrderPlacedNotification(paidOrder.toObject());
 
   const addressSnapshot = order.addressSnapshot || {};
   const customer = buildCustomerSnapshot(options.user, addressSnapshot);
-  const payload = toCheckoutOrderPayload(order.toObject(), addressSnapshot, transaction, customer, {
+  const payload = toCheckoutOrderPayload(paidOrder.toObject(), addressSnapshot, transaction, customer, {
     baseUrl: options.baseUrl || "",
     invoice: resolveInvoiceUrls(order.toObject(), options.baseUrl || ""),
+    deliveryOtp: toUserDeliveryOtpPayload(deliveryOtpRecord, paidOrder.toObject()),
   });
   return withOnlinePaymentFields(payload, null, { requiresPayment: false });
 }

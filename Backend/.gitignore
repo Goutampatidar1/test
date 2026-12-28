@@ -3,3 +3,8 @@ uploads/
 .env
 *.log
 .DS_Store
+
+# Firebase Admin SDK private keys (never commit)
+config/firebase-service-account.json
+*-firebase-adminsdk-*.json
+firebase-adminsdk*.json

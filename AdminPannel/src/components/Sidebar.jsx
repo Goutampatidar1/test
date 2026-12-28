@@ -4,14 +4,13 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ADMIN_LOGIN_PATH } from "../constants/authRoutes.js";
 import { navItems } from "../data/navItems.js";
 import { selectAppDisplayName, selectPanelLogoUrl } from "../store/appConfigSelectors.js";
-import { mediaUrl } from "../media.js";
 import { logout } from "../store/authSlice.js";
 import { confirmLogout } from "../utils/confirmLogout.js";
 import { NavIcon } from "./NavIcon.jsx";
 
 function pathInGroup(pathname, groupId) {
   if (groupId === "ecom") {
-    return /\/admin\/(delivery-cod|delivery|products|attribute-sets|attributes)(\/|$)/.test(pathname);
+    return /\/admin\/(delivery-cod|delivery|products|all-india-products|attribute-sets|attributes)(\/|$)/.test(pathname);
   }
   if (groupId === "venue") {
     return /\/admin\/(venues|venue-enquiries|amenities)(\/|$)/.test(pathname);
@@ -19,6 +18,7 @@ function pathInGroup(pathname, groupId) {
   if (groupId === "recharge") {
     return /\/admin\/(mobile-recharge|gas-recharge|fastag-recharge)(\/|$)/.test(pathname);
   }
+  if (groupId === "referrals") return /\/admin\/referrals(\/|$)/.test(pathname);
   return false;
 }
 
@@ -33,13 +33,14 @@ export function Sidebar({ id = "admin-sidebar", onNavigate, drawerOpen, desktopC
   const location = useLocation();
   const brandLogoUrl = useSelector(selectPanelLogoUrl);
   const appDisplayName = useSelector(selectAppDisplayName);
-  const logoSrc = mediaUrl(brandLogoUrl);
+  const logoSrc = brandLogoUrl;
 
   const initialOpen = useMemo(
     () => ({
       ecom: pathInGroup(location.pathname, "ecom"),
       venue: pathInGroup(location.pathname, "venue"),
       recharge: pathInGroup(location.pathname, "recharge"),
+      referrals: pathInGroup(location.pathname, "referrals"),
     }),
     [location.pathname]
   );
@@ -48,6 +49,7 @@ export function Sidebar({ id = "admin-sidebar", onNavigate, drawerOpen, desktopC
     ecom: true,
     venue: true,
     recharge: true,
+    referrals: pathInGroup(location.pathname, "referrals"),
   }));
   const [activeFlyout, setActiveFlyout] = useState(null);
   const [flyoutTop, setFlyoutTop] = useState(0);
@@ -57,11 +59,13 @@ export function Sidebar({ id = "admin-sidebar", onNavigate, drawerOpen, desktopC
 
   useEffect(() => {
     setOpenGroups((prev) => ({
+      ...prev,
       ecom: prev.ecom || initialOpen.ecom,
       venue: prev.venue || initialOpen.venue,
       recharge: prev.recharge || initialOpen.recharge,
+      referrals: prev.referrals || initialOpen.referrals,
     }));
-  }, [initialOpen.ecom, initialOpen.venue, initialOpen.recharge]);
+  }, [initialOpen.ecom, initialOpen.venue, initialOpen.recharge, initialOpen.referrals]);
 
   const closeCollapsedFlyouts = () => {
     setActiveFlyout(null);
@@ -153,7 +157,7 @@ export function Sidebar({ id = "admin-sidebar", onNavigate, drawerOpen, desktopC
       <div className="admin-sidebar__brand">
         <span className="admin-sidebar__logo" aria-hidden="true">
           {logoSrc ? (
-            <img src={logoSrc} alt="" className="admin-sidebar__logo-img" width={36} height={36} />
+            <img data-brand-logo src={logoSrc} alt="" className="admin-sidebar__logo-img" width={36} height={36} />
           ) : (
             <svg viewBox="0 0 32 32" width="28" height="28">
               <defs>
@@ -217,6 +221,7 @@ export function Sidebar({ id = "admin-sidebar", onNavigate, drawerOpen, desktopC
                     <NavLink
                       key={child.to}
                       to={child.to}
+                      end={child.end}
                       title={child.label}
                       className={({ isActive }) =>
                         `admin-sidebar__link admin-sidebar__link--child${

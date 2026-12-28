@@ -12,12 +12,19 @@ function exactRx(value) {
   return new RegExp(`^${escapeRegex(String(value || "").trim())}$`, "i");
 }
 
+function isStrictObjectId(value) {
+  const raw = String(value || "").trim();
+  if (!/^[a-fA-F0-9]{24}$/.test(raw)) return false;
+  return mongoose.Types.ObjectId.isValid(raw);
+}
+
 /**
  * Resolves the shopping area from request query or user profile according to the rules:
  * - Query parameters:
  *   - city: string (case-insensitive name)
  *   - cityId: optional ObjectId; if both city and cityId are sent, cityId wins
- *   - subDistrictId: optional ObjectId (tehsil)
+ *   - subDistrictId: optional ObjectId (tehsil) — primary when present
+ *   - subDistrict: optional tehsil **name** (not an id)
  *
  * Rules:
  * 1. subDistrictId present -> only vendors/products that serve that tehsil.
@@ -25,42 +32,63 @@ function exactRx(value) {
  * 3. none of these -> no location filter (current behaviour). Do not 400.
  * 4. Logged-in user with saved PUT user/area: if the client omits location query,
  *    fall back to the saved area. Explicit query always overrides the saved area.
+ *
+ * @param {object} req
+ * @param {{ ignoreAllLocations?: boolean }} [options]
+ *   ignoreAllLocations — when true, do not short-circuit on ecom "Visible for all
+ *   locations". Used by promotion endpoints that must match the user's selected area.
  */
-async function resolveShoppingArea(req) {
+async function resolveShoppingArea(req, options = {}) {
+  const ignoreAllLocations = Boolean(options.ignoreAllLocations);
+
   // Check Admin Setting: E-commerce flow visibility scope
-  try {
-    const { getEcomFlowSettings } = require("./appCommerceSettings");
-    const ecomFlow = await getEcomFlowSettings();
-    if (ecomFlow && ecomFlow.enabled && ecomFlow.scope === "all") {
-      // Visibility scope is set to "Visible for all locations"
-      return {
-        hasFilter: false,
-        scope: "all",
-        cityName: null,
-        cityId: null,
-        subDistrictName: null,
-        subDistrictId: null,
-        isAllLocations: true,
-      };
+  if (!ignoreAllLocations) {
+    try {
+      const { getEcomFlowSettings } = require("./appCommerceSettings");
+      const ecomFlow = await getEcomFlowSettings();
+      if (ecomFlow && ecomFlow.enabled && ecomFlow.scope === "all") {
+        // Visibility scope is set to "Visible for all locations"
+        return {
+          hasFilter: false,
+          scope: "all",
+          cityName: null,
+          cityId: null,
+          subDistrictName: null,
+          subDistrictId: null,
+          isAllLocations: true,
+        };
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore
   }
 
   const query = req.query || {};
 
   const rawCity = String(query.city ?? query.cityName ?? "").trim();
   const rawCityId = String(query.cityId ?? query.city_id ?? "").trim();
-  const rawSubDistrictId = String(
-    query.subDistrictId ?? query.sub_district_id ?? query.subDistrict ?? ""
+  const rawSubDistrictId = String(query.subDistrictId ?? query.sub_district_id ?? "").trim();
+  // `subDistrict` from the user app is a **name** (e.g. Andheri), not an id.
+  // Only treat it as an id when it is a 24-char hex ObjectId and subDistrictId was omitted.
+  const rawSubDistrictParam = String(
+    query.subDistrict ?? query.subDistrictName ?? query.sub_district ?? ""
   ).trim();
 
-  const validCityId = mongoose.Types.ObjectId.isValid(rawCityId) ? rawCityId : null;
-  const validSubDistrictId = mongoose.Types.ObjectId.isValid(rawSubDistrictId)
-    ? rawSubDistrictId
-    : null;
+  const validCityId = isStrictObjectId(rawCityId) ? rawCityId : null;
+  let validSubDistrictId = isStrictObjectId(rawSubDistrictId) ? rawSubDistrictId : null;
+  let rawSubDistrictName = "";
 
-  const hasExplicitQuery = Boolean(rawCity || validCityId || validSubDistrictId);
+  if (rawSubDistrictParam) {
+    if (!validSubDistrictId && isStrictObjectId(rawSubDistrictParam)) {
+      validSubDistrictId = rawSubDistrictParam;
+    } else if (!isStrictObjectId(rawSubDistrictParam)) {
+      rawSubDistrictName = rawSubDistrictParam;
+    }
+  }
+
+  const hasExplicitQuery = Boolean(
+    rawCity || validCityId || validSubDistrictId || rawSubDistrictName
+  );
 
   let cityName = null;
   let cityId = null;
@@ -80,6 +108,18 @@ async function resolveShoppingArea(req) {
       }
     }
 
+    if (!cityId && rawCity) {
+      const cityDoc = await City.findOne({ name: exactRx(rawCity), status: "active" })
+        .select("_id name")
+        .lean();
+      if (cityDoc) {
+        cityId = String(cityDoc._id);
+        cityName = String(cityDoc.name || "").trim();
+      } else {
+        cityName = rawCity;
+      }
+    }
+
     if (validSubDistrictId) {
       const subDoc = await SubDistrict.findById(validSubDistrictId)
         .populate("city", "_id name status")
@@ -96,8 +136,24 @@ async function resolveShoppingArea(req) {
           cityId = String(subDoc.city._id);
         }
       } else {
+        // Keep the client id so promotion filters can still match stored targets
         subDistrictId = validSubDistrictId;
-        subDistrictName = null;
+        subDistrictName = rawSubDistrictName || null;
+      }
+    } else if (rawSubDistrictName) {
+      const subFilter = { name: exactRx(rawSubDistrictName), status: "active" };
+      if (cityId) subFilter.city = cityId;
+      const subDoc = await SubDistrict.findOne(subFilter)
+        .populate("city", "_id name status")
+        .select("_id name city status")
+        .lean();
+      if (subDoc) {
+        subDistrictId = String(subDoc._id);
+        subDistrictName = String(subDoc.name || "").trim();
+        if (!cityId && subDoc.city?._id) cityId = String(subDoc.city._id);
+        if (!cityName) cityName = String(subDoc.city?.name || "").trim() || null;
+      } else {
+        subDistrictName = rawSubDistrictName;
       }
     }
 
@@ -116,6 +172,17 @@ async function resolveShoppingArea(req) {
       subDistrictName = String(user.subDistrict || "").trim() || null;
       cityName = String(user.city || "").trim() || null;
       cityId = user.cityId ? String(user.cityId) : null;
+
+      // Resolve tehsil name → id when profile only stored the name
+      if (!subDistrictId && subDistrictName) {
+        const subFilter = { name: exactRx(subDistrictName), status: "active" };
+        if (cityId) subFilter.city = cityId;
+        const subDoc = await SubDistrict.findOne(subFilter).select("_id city").lean();
+        if (subDoc) {
+          subDistrictId = String(subDoc._id);
+          if (!cityId && subDoc.city) cityId = String(subDoc.city);
+        }
+      }
     } else if (user?.cityId || user?.city) {
       hasFilter = true;
       cityName = String(user.city || "").trim() || null;
@@ -125,10 +192,10 @@ async function resolveShoppingArea(req) {
     }
   }
 
-  const scope = subDistrictId || subDistrictName ? "subDistrict" : cityName ? "city" : null;
+  const scope = subDistrictId || subDistrictName ? "subDistrict" : cityName || cityId ? "city" : null;
 
   return {
-    hasFilter: Boolean(hasFilter && (cityName || subDistrictName || subDistrictId)),
+    hasFilter: Boolean(hasFilter && (cityName || cityId || subDistrictName || subDistrictId)),
     scope,
     cityName,
     cityId,
@@ -138,11 +205,32 @@ async function resolveShoppingArea(req) {
 }
 
 /**
+ * Ids used to match PromotionSubscription.target city/tehsil (chosen at upload).
+ * Prefer subDistrictId when present; city-only expands to all tehsils in that city.
+ */
+function promotionTargetAreaIds(area) {
+  if (!area) return { cityId: null, subDistrictId: null };
+  const cityId = area.cityId || null;
+  const subDistrictId = area.scope === "city" ? null : area.subDistrictId || null;
+  return { cityId, subDistrictId };
+}
+
+/**
  * Returns active vendor ObjectIds that serve the resolved shopping area.
  * Returns null if no location filter is active (do not filter).
  * Returns [] if location filter is active but 0 vendors match.
  */
-async function getAreaVendorIds(area) {
+async function getAreaVendorIds(area, { requireDeliveryMatch = false } = {}) {
+  if (requireDeliveryMatch) {
+    if (!area?.cityName || !area?.subDistrictName) return [];
+    return Vendor.distinct("_id", {
+      status: "active",
+      approvalStatus: "approved",
+      isOpen: { $ne: false },
+      city: exactRx(area.cityName),
+      subDistrict: exactRx(area.subDistrictName),
+    });
+  }
   if (!area || !area.hasFilter) return null;
 
   const vendorFilter = {
@@ -222,7 +310,9 @@ function applyAreaToProductFilter(filter, vendorIds) {
 
 module.exports = {
   exactRx,
+  isStrictObjectId,
   resolveShoppingArea,
+  promotionTargetAreaIds,
   getAreaVendorIds,
   applyAreaToProductFilter,
 };

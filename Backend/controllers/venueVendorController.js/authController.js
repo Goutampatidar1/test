@@ -21,6 +21,7 @@ const { normalizePhone, phoneLookupValues } = require("../../utils/phone");
 const PhoneOtp = require("../../models/other/phoneOtp");
 const { resolveOtpForPhone, otpExpiryDate, isOtpExpired, OTP_TTL_MS, devOnlyOtp } = require("../../utils/otp");
 const { sendSuccess } = require("../../utils/apiResponse");
+const { deliverOtpBySms } = require("../../utils/smsGateway");
 const { getPublicBaseUrl } = require("../../utils/mediaUrl");
 const {
   computeProfileCompletion,
@@ -331,6 +332,7 @@ exports.sendOtp = asyncHandler(async (req, res) => {
   await assertCanResendVenueVendorOtp(phoneNorm);
 
   const otp = resolveOtpForPhone(phoneNorm);
+  await deliverOtpBySms(phoneNorm, otp);
   const otpExpire = otpExpiryDate();
   await saveVenueVendorPhoneOtp(phoneNorm, otp, otpExpire);
 

@@ -1,4 +1,4 @@
-// import { miscUploadSrc } from "../api/adminMisc.js";
+import { DEFAULT_BRAND_SRC } from "../utils/imageFallback.js";
 import { mediaUrl } from "../media.js";
 
 const DEFAULT_APP_NAME = "Oho Ebazar";
@@ -17,9 +17,9 @@ export function selectAppConfigLoading(state) {
  */
 export function selectPanelLogoUrl(state) {
   const d = selectAppConfigData(state);
-  if (!d) return "";
+  if (!d) return DEFAULT_BRAND_SRC;
   const path = d.admin_logo || d.user_logo || "";
-  return mediaUrl(path);
+  return mediaUrl(path) || DEFAULT_BRAND_SRC;
 }
 
 export function selectAppDisplayName(state) {
@@ -29,9 +29,9 @@ export function selectAppDisplayName(state) {
 
 export function selectLoginBrandLogoUrl(state) {
   const d = selectAppConfigData(state);
-  if (!d) return "";
+  if (!d) return DEFAULT_BRAND_SRC;
   const path = d.user_logo || d.admin_logo || "";
-  return mediaUrl(path);
+  return mediaUrl(path) || DEFAULT_BRAND_SRC;
 }
 
 export function selectAppFooterText(state) {

@@ -53,6 +53,83 @@ function resolveProductListSort(sort) {
   return { createdAt: -1 };
 }
 
+// Match resolveProductSellingPrice, including active variants and its whole-rupee
+// percentage rounding, before pagination so global order matches visible cards.
+function productSellingPriceExpression() {
+  const discountedPriceExpression = (price, discount) => ({
+    $max: [
+      0,
+      {
+        $cond: [
+          { $lte: [discount, 0] },
+          price,
+          {
+            $cond: [
+              { $eq: ["$discountType", "flat"] },
+              { $subtract: [price, discount] },
+              {
+                $floor: {
+                  $add: [
+                    {
+                      $multiply: [
+                        price,
+                        { $subtract: [1, { $divide: [discount, 100] }] },
+                      ],
+                    },
+                    0.5,
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+
+  return {
+    $let: {
+      vars: {
+        active: {
+          $filter: {
+            input: { $ifNull: ["$combinations", []] },
+            as: "variant",
+            cond: { $ne: ["$$variant.status", "inactive"] },
+          },
+        },
+      },
+      in: {
+        $cond: [
+          {
+            $and: [
+              { $eq: ["$variantType", "multi"] },
+              { $gt: [{ $size: "$$active" }, 0] },
+            ],
+          },
+          {
+            $min: {
+              $map: {
+                input: "$$active",
+                as: "variant",
+                in: discountedPriceExpression("$$variant.price", {
+                  $ifNull: [
+                    "$$variant.discountValue",
+                    { $ifNull: ["$discountValue", 0] },
+                  ],
+                }),
+              },
+            },
+          },
+          discountedPriceExpression(
+            { $ifNull: ["$price", 0] },
+            { $ifNull: ["$discountValue", 0] }
+          ),
+        ],
+      },
+    },
+  };
+}
+
 const PRODUCT_SORT_OPTIONS = [
   { value: "price_desc", label: "Price - High to Low" },
   { value: "price_asc", label: "Price - Low to High" },
@@ -386,6 +463,7 @@ module.exports = {
   applyDiscount,
   resolveProductSellingPrice,
   resolveProductListSort,
+  productSellingPriceExpression,
   parseProductPriceRange,
   buildProductPriceRangeFilter,
   activePublicProductBaseFilter,

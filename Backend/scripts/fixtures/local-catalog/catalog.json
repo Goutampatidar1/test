@@ -1,0 +1,234 @@
+[
+    {
+        "id":  2,
+        "slug":  "eyeshadow-palette-with-mirror",
+        "name":  "Mirrored Eyeshadow Palette",
+        "category":  "Beauty \u0026 Personal Care",
+        "subCategory":  "Eye Makeup",
+        "price":  749,
+        "shortDescription":  "The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks.",
+        "description":  "The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks. With a built-in mirror, it\u0027s convenient for on-the-go makeup application.",
+        "images":  [
+                       "eyeshadow-palette-with-mirror-1.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/2",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp"
+                         ]
+    },
+    {
+        "id":  44,
+        "slug":  "family-tree-photo-frame",
+        "name":  "Family Tree Photo Frame",
+        "category":  "Home \u0026 Kitchen",
+        "subCategory":  "Photo Frames",
+        "price":  999,
+        "shortDescription":  "The Family Tree Photo Frame is a sentimental and stylish way to display your cherished family memories.",
+        "description":  "The Family Tree Photo Frame is a sentimental and stylish way to display your cherished family memories. With multiple photo slots, it tells the story of your loved ones.",
+        "images":  [
+                       "family-tree-photo-frame-1.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/44",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp"
+                         ]
+    },
+    {
+        "id":  48,
+        "slug":  "bamboo-spatula",
+        "name":  "Bamboo Cooking Spatula",
+        "category":  "Home \u0026 Kitchen",
+        "subCategory":  "Cooking Utensils",
+        "price":  189,
+        "shortDescription":  "The Bamboo Spatula is a versatile kitchen tool made from eco-friendly bamboo.",
+        "description":  "The Bamboo Spatula is a versatile kitchen tool made from eco-friendly bamboo. Ideal for flipping, stirring, and serving various dishes.",
+        "images":  [
+                       "bamboo-spatula-1.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/48",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/kitchen-accessories/bamboo-spatula/1.webp"
+                         ]
+    },
+    {
+        "id":  49,
+        "slug":  "black-aluminium-cup",
+        "name":  "Black Aluminium Cup",
+        "category":  "Home \u0026 Kitchen",
+        "subCategory":  "Drinkware",
+        "price":  299,
+        "shortDescription":  "The Black Aluminium Cup is a stylish and durable cup suitable for both hot and cold beverages.",
+        "description":  "The Black Aluminium Cup is a stylish and durable cup suitable for both hot and cold beverages. Its sleek black design adds a modern touch to your drinkware collection.",
+        "images":  [
+                       "black-aluminium-cup-1.webp",
+                       "black-aluminium-cup-2.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/49",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-aluminium-cup/1.webp",
+                             "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-aluminium-cup/2.webp"
+                         ]
+    },
+    {
+        "id":  78,
+        "slug":  "apple-macbook-pro-14-inch-space-grey",
+        "name":  "Apple MacBook Pro 14-inch · Space Grey",
+        "category":  "Electronics",
+        "subCategory":  "Laptops",
+        "price":  169900,
+        "shortDescription":  "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple\u0027s M1 Pro chip for exceptional performance and a stunning Retina display.",
+        "description":  "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple\u0027s M1 Pro chip for exceptional performance and a stunning Retina display.",
+        "images":  [
+                       "apple-macbook-pro-14-inch-space-grey-1.webp",
+                       "apple-macbook-pro-14-inch-space-grey-2.webp",
+                       "apple-macbook-pro-14-inch-space-grey-3.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/78",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp",
+                             "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/2.webp",
+                             "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/3.webp"
+                         ]
+    },
+    {
+        "id":  99,
+        "slug":  "amazon-echo-plus",
+        "name":  "Amazon Echo Plus",
+        "category":  "Electronics",
+        "subCategory":  "Smart Speakers",
+        "price":  10999,
+        "shortDescription":  "The Amazon Echo Plus is a smart speaker with built-in Alexa voice control.",
+        "description":  "The Amazon Echo Plus is a smart speaker with built-in Alexa voice control. It features premium sound quality and serves as a hub for controlling smart home devices.",
+        "images":  [
+                       "amazon-echo-plus-1.webp",
+                       "amazon-echo-plus-2.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/99",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/1.webp",
+                             "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp"
+                         ]
+    },
+    {
+        "id":  118,
+        "slug":  "attitude-super-leaves-hand-soap",
+        "name":  "Attitude Super Leaves Hand Soap",
+        "category":  "Beauty \u0026 Personal Care",
+        "subCategory":  "Hand Wash",
+        "price":  549,
+        "shortDescription":  "Attitude Super Leaves Hand Soap is a natural and nourishing hand soap enriched with the goodness of super leaves.",
+        "description":  "Attitude Super Leaves Hand Soap is a natural and nourishing hand soap enriched with the goodness of super leaves. It cleanses and moisturizes your hands, leaving them feeling fresh and soft.",
+        "images":  [
+                       "attitude-super-leaves-hand-soap-1.webp",
+                       "attitude-super-leaves-hand-soap-2.webp",
+                       "attitude-super-leaves-hand-soap-3.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/118",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/1.webp",
+                             "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/2.webp",
+                             "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/3.webp"
+                         ]
+    },
+    {
+        "id":  137,
+        "slug":  "american-football",
+        "name":  "American Football",
+        "category":  "Sports \u0026 Outdoors",
+        "subCategory":  "Footballs",
+        "price":  899,
+        "shortDescription":  "The American Football is a classic ball used in American football games.",
+        "description":  "The American Football is a classic ball used in American football games. It is designed for throwing and catching, making it an essential piece of equipment for the sport.",
+        "images":  [
+                       "american-football-1.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/137",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/sports-accessories/american-football/1.webp"
+                         ]
+    },
+    {
+        "id":  139,
+        "slug":  "baseball-glove",
+        "name":  "Baseball Fielding Glove",
+        "category":  "Sports \u0026 Outdoors",
+        "subCategory":  "Baseball Gloves",
+        "price":  1799,
+        "shortDescription":  "The Baseball Glove is a protective glove worn by baseball players.",
+        "description":  "The Baseball Glove is a protective glove worn by baseball players. It is designed to catch and field the baseball, providing players with comfort and control during the game.",
+        "images":  [
+                       "baseball-glove-1.webp",
+                       "baseball-glove-2.webp",
+                       "baseball-glove-3.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/139",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/1.webp",
+                             "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/2.webp",
+                             "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/3.webp"
+                         ]
+    },
+    {
+        "id":  154,
+        "slug":  "black-sun-glasses",
+        "name":  "Black Frame Sunglasses",
+        "category":  "Fashion",
+        "subCategory":  "Sunglasses",
+        "price":  699,
+        "shortDescription":  "The Black Sun Glasses are a classic and stylish choice, featuring a sleek black frame and tinted lenses.",
+        "description":  "The Black Sun Glasses are a classic and stylish choice, featuring a sleek black frame and tinted lenses. They provide both UV protection and a fashionable look.",
+        "images":  [
+                       "black-sun-glasses-1.webp",
+                       "black-sun-glasses-2.webp",
+                       "black-sun-glasses-3.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/154",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/1.webp",
+                             "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/2.webp",
+                             "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/3.webp"
+                         ]
+    },
+    {
+        "id":  172,
+        "slug":  "blue-women-s-handbag",
+        "name":  "Blue Top-Handle Handbag",
+        "category":  "Fashion",
+        "subCategory":  "Handbags",
+        "price":  1599,
+        "shortDescription":  "The Blue Women\u0027s Handbag is a stylish and spacious accessory for everyday use.",
+        "description":  "The Blue Women\u0027s Handbag is a stylish and spacious accessory for everyday use. With a vibrant blue color and multiple compartments, it combines fashion and functionality.",
+        "images":  [
+                       "blue-women-s-handbag-1.webp",
+                       "blue-women-s-handbag-2.webp",
+                       "blue-women-s-handbag-3.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/172",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/womens-bags/blue-women\u0027s-handbag/1.webp",
+                             "https://cdn.dummyjson.com/product-images/womens-bags/blue-women\u0027s-handbag/2.webp",
+                             "https://cdn.dummyjson.com/product-images/womens-bags/blue-women\u0027s-handbag/3.webp"
+                         ]
+    },
+    {
+        "id":  182,
+        "slug":  "green-crystal-earring",
+        "name":  "Green Crystal Earrings",
+        "category":  "Fashion",
+        "subCategory":  "Earrings",
+        "price":  599,
+        "shortDescription":  "The Green Crystal Earring is a dazzling accessory that features a vibrant green crystal.",
+        "description":  "The Green Crystal Earring is a dazzling accessory that features a vibrant green crystal. With a classic design, it adds a touch of elegance to your ensemble, perfect for formal or special occasions.",
+        "images":  [
+                       "green-crystal-earring-1.webp",
+                       "green-crystal-earring-2.webp",
+                       "green-crystal-earring-3.webp"
+                   ],
+        "source":  "https://dummyjson.com/products/182",
+        "imageSources":  [
+                             "https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/1.webp",
+                             "https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/2.webp",
+                             "https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/3.webp"
+                         ]
+    }
+]

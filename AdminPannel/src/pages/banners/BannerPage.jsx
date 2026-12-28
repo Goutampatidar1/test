@@ -25,14 +25,12 @@ import {
 } from "../promotion/promotionFormUtils.js";
 import { adminListProducts } from "../../api/adminProducts.js";
 import { adminListVendors } from "../../api/adminVendors.js";
+import { BannerImageCrop } from "./BannerImageCrop.jsx";
 import {
   BANNER_RELATED_OPTIONS,
   BANNER_SPECS,
-  bannerImageHint,
   bannerRelatedLabel,
   bannerTargetLabel,
-  readImageDimensions,
-  validateBannerImageDimensions,
 } from "../../utils/bannerSpecs.js";
 
 function emptyForm() {
@@ -152,7 +150,10 @@ export function BannerPage() {
   const [editId, setEditId] = useState("");
   const [initialStartDate, setInitialStartDate] = useState("");
   const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState("");
+  const [existingImage, setExistingImage] = useState("");
+  const [croppedPreview, setCroppedPreview] = useState("");
+  const [cropSource, setCropSource] = useState(null);
+  const imagePreview = imageFile ? croppedPreview : existingImage;
   const [togglingId, setTogglingId] = useState("");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -257,18 +258,28 @@ export function BannerPage() {
     });
   }, [editId]);
 
+  useEffect(() => {
+    if (!imageFile) {
+      setCroppedPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(imageFile);
+    setCroppedPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
+
   const resetForm = () => {
     setForm(emptyForm());
     setEditId("");
     setInitialStartDate("");
     setImageFile(null);
-    setImagePreview("");
+    setExistingImage("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (!adminToken) return;
+    if (!adminToken || cropSource || saving) return;
 
     const validationError = validateBannerForm(form, {
       allowExistingPastStart: Boolean(editId && initialStartDate),
@@ -364,7 +375,7 @@ export function BannerPage() {
     });
     setInitialStartDate(row.startDate ? String(row.startDate).slice(0, 10) : "");
     setImageFile(null);
-    setImagePreview(mediaUrl(row.image));
+    setExistingImage(row.image ? mediaUrl(row.image) : "");
   };
 
   const onDelete = async (row) => {
@@ -433,16 +444,10 @@ export function BannerPage() {
   const activeSpec = BANNER_SPECS[form.targetType] ?? BANNER_SPECS.ecom;
 
   const handleImageChange = async (e) => {
-    const file = e.target.files?.[0] || null;
-    if (!file) {
-      setImageFile(null);
-      setImagePreview("");
-      return;
-    }
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
     if (file.size > IMAGE_MAX_SIZE_BYTES) {
-      setImageFile(null);
-      setImagePreview("");
-      e.target.value = "";
       await Swal.fire({
         icon: "error",
         title: "Validation error",
@@ -450,32 +455,7 @@ export function BannerPage() {
       });
       return;
     }
-    try {
-      const { width, height } = await readImageDimensions(file);
-      const dimensionError = validateBannerImageDimensions(form.targetType, width, height);
-      if (dimensionError) {
-        setImageFile(null);
-        setImagePreview("");
-        e.target.value = "";
-        await Swal.fire({
-          icon: "error",
-          title: "Invalid banner size",
-          text: dimensionError,
-        });
-        return;
-      }
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    } catch (err) {
-      setImageFile(null);
-      setImagePreview("");
-      e.target.value = "";
-      await Swal.fire({
-        icon: "error",
-        title: "Validation error",
-        text: err?.message || "Could not read image.",
-      });
-    }
+    setCropSource(file);
   };
 
   return (
@@ -504,7 +484,7 @@ export function BannerPage() {
                     relatedId: "",
                   }));
                   setImageFile(null);
-                  setImagePreview("");
+                  setExistingImage("");
                   if (fileInputRef.current) fileInputRef.current.value = "";
                 }}
                 required
@@ -732,7 +712,7 @@ export function BannerPage() {
                 <option value="inactive">Inactive</option>
               </select>
             </label>
-            <label className="user-field col-12 col-md-6">
+            <div className="user-field col-12 col-md-6">
               <span className="user-field__label">
                 Image (max 5 MB) {editId ? "" : <span className="required-dot">*</span>}
               </span>
@@ -740,10 +720,50 @@ export function BannerPage() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
+                hidden
+                disabled={saving}
                 onChange={handleImageChange}
               />
-              <small className="data-table__muted">{bannerImageHint(form.targetType)}</small>
-            </label>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  disabled={saving}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {imagePreview ? "Replace banner image" : "Choose banner image"}
+                </button>
+                {imageFile ? (
+                  <small className="data-table__muted" role="status" style={{ overflowWrap: "anywhere", minWidth: 0 }}>
+                    {imageFile.name}
+                  </small>
+                ) : null}
+              </div>
+              <small className="data-table__muted">
+                Crop size {activeSpec.recommendedWidth} × {activeSpec.recommendedHeight} px
+              </small>
+              {imagePreview ? (
+                <figure style={{ margin: "8px 0 0", width: "100%", maxWidth: 560 }}>
+                  <figcaption className="user-field__label">
+                    {imageFile ? "Cropped banner preview" : "Current banner image"}
+                  </figcaption>
+                  <img
+                    src={imagePreview}
+                    alt="Banner artwork"
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      aspectRatio: `${activeSpec.recommendedWidth} / ${activeSpec.recommendedHeight}`,
+                      objectFit: "contain",
+                      background: "var(--bs-tertiary-bg, #f3f4f6)",
+                      borderRadius: 8,
+                      border: "1px solid #e5e7eb",
+                      marginTop: 4,
+                    }}
+                  />
+                </figure>
+              ) : null}
+            </div>
 
             <div className="col-12">
               <span className="user-field__label" style={{ display: "block", marginTop: 6 }}>
@@ -814,20 +834,6 @@ export function BannerPage() {
               {form.subtitle ? <div style={{ fontSize: 13, opacity: 0.9 }}>{form.subtitle}</div> : null}
             </div>
           ) : null}
-          {imagePreview ? (
-            <div style={{ marginTop: 10 }}>
-              <img
-                src={imagePreview}
-                alt="Banner preview"
-                style={{
-                  ...(activeSpec.previewStyle || { width: 339, height: 128 }),
-                  objectFit: "cover",
-                  borderRadius: 8,
-                  border: "1px solid #e5e7eb",
-                }}
-              />
-            </div>
-          ) : null}
           <div className="user-form__actions">
             <button type="button" className="btn btn--ghost" onClick={resetForm} disabled={saving}>
               Cancel
@@ -842,6 +848,18 @@ export function BannerPage() {
           </div>
         </form>
       </div>
+
+      {cropSource ? (
+        <BannerImageCrop
+          file={cropSource}
+          spec={activeSpec}
+          onCancel={() => setCropSource(null)}
+          onApply={(file) => {
+            setImageFile(file);
+            setCropSource(null);
+          }}
+        />
+      ) : null}
 
       <div className="page-card">
         <div className="page-card__head">

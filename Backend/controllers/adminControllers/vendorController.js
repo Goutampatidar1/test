@@ -32,6 +32,13 @@ function normalizeOptional(value) {
 }
 
 const SHOP_DESCRIPTION_MAX = 100;
+const MAX_SHOP_IMAGES = 10;
+
+function assertShopImageCount(images) {
+  if (images.length > MAX_SHOP_IMAGES) {
+    throw new AppError(`You can have at most ${MAX_SHOP_IMAGES} shop images`, 400);
+  }
+}
 
 function normalizeShopDescription(value) {
   const normalized = normalizeOptional(value);
@@ -207,6 +214,7 @@ exports.createVendor = asyncHandler(async (req, res) => {
   const shopVideosFromBody = parseStringArrayField(shopVideos);
   const shopBannerFromFile = uploadPathFromFiles(req, "shopBanner");
   const shopBannerPath = shopBannerFromFile ?? normalizeOptional(shopBanner);
+  assertShopImageCount([...(shopImagesFromBody ?? []), ...shopImagesFromFiles]);
 
   const missingRequired =
     !payload.name ||
@@ -448,6 +456,7 @@ exports.updateVendor = asyncHandler(async (req, res) => {
     } else {
       next = parsedShopImages;
     }
+    assertShopImageCount(next);
     prev.filter((u) => u && !next.includes(u)).forEach((u) => deleteUploadFileByPublicUrl(u));
     vendor.shopImages = next;
   }

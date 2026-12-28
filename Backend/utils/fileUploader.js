@@ -3,6 +3,33 @@ const path = require("path");
 const fs = require("fs");
 const AppError = require("./AppError");
 const uploadsRoot = require("./uploadsRoot");
+const media = require("./s3Media");
+
+// Keep a staged file while controllers validate and resize it. Multer still
+// receives its normal disk metadata and can roll back a partial multipart form.
+function s3Storage(disk) {
+  return {
+    _handleFile(req, file, done) {
+      disk._handleFile(req, file, async (err, info) => {
+        if (err) return done(err);
+        try {
+          await media.putFile(media.uploadName(info.path), info.path);
+          const cleanup = () => fs.promises.rm(info.path, { force: true }).catch(console.error);
+          if (req.res.destroyed) cleanup();
+          else req.res.once("close", cleanup);
+          done(null, info);
+        } catch (error) {
+          await fs.promises.rm(info.path, { force: true }).catch(console.error);
+          done(error);
+        }
+      });
+    },
+    _removeFile(req, file, done) {
+      Promise.all([media.remove(media.uploadName(file.path)), fs.promises.rm(file.path, { force: true })])
+        .then(() => done(null), done);
+    },
+  };
+}
 
 const allowedTypes = [
   // Images
@@ -54,7 +81,10 @@ function createUploader(folderName = "") {
     },
     filename: function (req, file, cb) {
       const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-      const ext = path.extname(file.originalname);
+      const originalExtension = path.extname(file.originalname).toLowerCase();
+      const ext = media.mediaType(file.originalname)
+        ? originalExtension
+        : media.extensionForType(file.mimetype);
       cb(null, file.fieldname.replace("[]", "") + "-" + uniqueSuffix + ext);
     },
   });
@@ -69,7 +99,7 @@ function createUploader(folderName = "") {
   };
 
   return multer({
-    storage,
+    storage: media.enabled ? s3Storage(storage) : storage,
     fileFilter,
     limits: {
       fileSize: 50 * 1024 * 1024,

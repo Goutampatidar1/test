@@ -46,6 +46,9 @@ export function mediaUrl(path) {
 
   if (!absolute) return raw;
 
+  if (absolute.hostname === toAbsolute(getApiBase())?.hostname) {
+    rewriteUploadsPath(absolute);
+  }
   if (!isDevHost(absolute.hostname) && STALE_NODE_PORTS.has(absolute.port)) {
     absolute.port = backendPort();
   }
@@ -66,6 +69,7 @@ export function mediaDocumentUrl(path) {
 
   const parsed = toAbsolute(mediaUrl(raw) || raw);
   if (!parsed) return mediaUrl(raw);
+  if (parsed.hostname !== toAbsolute(getApiBase())?.hostname) return parsed.toString();
 
   if (isDevHost(parsed.hostname)) {
     const nodeUrl = mediaUrlOnNodePort(raw);

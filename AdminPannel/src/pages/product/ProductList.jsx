@@ -5,13 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { MdEditSquare } from "react-icons/md";
 import { AiFillDelete } from "react-icons/ai";
 import { IoEyeSharp } from "react-icons/io5";
-import {
-  adminApproveProduct,
-  adminDeleteProduct,
-  adminListProducts,
-  adminRejectProduct,
-  adminUpdateProduct,
-} from "../../api/adminProducts.js";
+import { getAdminProductsApi } from "../../api/adminProducts.js";
 import { logout } from "../../store/authSlice.js";
 import { ListPagination } from "../../components/ListPagination.jsx";
 import { AdminSearchField } from "../../components/AdminSearchField.jsx";
@@ -56,7 +50,10 @@ function ProductListPrice({ row }) {
   );
 }
 
-export function ProductList() {
+export function ProductList({ catalogue = "local" } = {}) {
+  const isAllIndia = catalogue === "all-india";
+  const productBasePath = isAllIndia ? "/admin/all-india-products" : "/admin/products";
+  const { adminApproveProduct, adminDeleteProduct, adminListProducts, adminRejectProduct, adminUpdateProduct } = getAdminProductsApi(catalogue);
   const dispatch = useDispatch();
   const adminToken = useSelector((s) => s.auth.adminToken);
   const admin = useSelector((s) => s.auth.admin);
@@ -106,7 +103,7 @@ export function ProductList() {
     } finally {
       setLoading(false);
     }
-  }, [adminId, adminToken, debouncedSearch, dispatch, listScope, page]);
+  }, [adminId, adminToken, debouncedSearch, dispatch, listScope, page, adminListProducts]);
 
   useEffect(() => {
     loadRows();
@@ -192,12 +189,13 @@ export function ProductList() {
     <div className="page-card">
       <div className="page-card__head">
         <div>
-          <h2 className="page-card__title">Products</h2>
+          <h2 className="page-card__title">{isAllIndia ? "All India Products" : "Products"}</h2>
           <p className="page-card__desc">
-            Manage products. Vendor submissions appear under pending approval until you approve them.
+            {isAllIndia ? "Website catalogue available across India. Manage product details, stock and publication here." : "Manage products. Vendor submissions appear under pending approval until you approve them."}
           </p>
         </div>
         <div className="page-card__actions user-list-toolbar">
+          <Link to={`${productBasePath}/new`} className="btn btn--accent btn--sm">Add product</Link>
           <div className="user-list-filters">
             <AdminSearchField
               value={searchInput}
@@ -250,9 +248,9 @@ export function ProductList() {
                 </tr>
               ) : (
                 rows.map((row, idx) => (
-                  <ClickableTableRow key={row._id} to={`/admin/products/${row._id}`}>
+                  <ClickableTableRow key={row._id} to={`${productBasePath}/${row._id}`}>
                     <td className="data-table__muted">{(page - 1) * LIST_LIMIT + idx + 1}</td>
-                    <td>{row.name || "—"}</td>
+                    <td>{row.name || "—"}{isAllIndia && row.isDemo ? <span className="pill pill--inactive ms-2">Demo</span> : null}</td>
                     <td>{row.role || "—"}</td>
                     <td>{addedByLabel(row)}</td>
                     <td>{row.category?.name || "—"}</td>
@@ -315,10 +313,10 @@ export function ProductList() {
                             </button>
                           </>
                         ) : null}
-                        <Link to={`/admin/products/${row._id}`} className="icon-btn icon-btn--view" title="View">
+                        <Link to={`${productBasePath}/${row._id}`} className="icon-btn icon-btn--view" title="View">
                           <IoEyeSharp size={18} />
                         </Link>
-                        <Link to={`/admin/products/${row._id}/edit`} className="icon-btn icon-btn--edit" title="Edit">
+                        <Link to={`${productBasePath}/${row._id}/edit`} className="icon-btn icon-btn--edit" title="Edit">
                           <MdEditSquare size={18} />
                         </Link>
                         <button type="button" className="icon-btn icon-btn--delete" title="Delete" onClick={() => onDelete(row)}>

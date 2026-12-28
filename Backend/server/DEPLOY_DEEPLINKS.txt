@@ -1,0 +1,46 @@
+Android product App Links
+
+Place the mobile team's real association at server/.well-known/assetlinks.json.
+Use the installed Android package name and SHA-256 signing certificate fingerprints.
+For Play Store releases use the Play App Signing certificate. Debug and directly
+installed release builds use their respective signing certificates.
+
+Current local status
+The supplied association is saved for com.ohoebazar.user with three fingerprints.
+The storefront Share product action sends /app/<24-character product ID>.
+The Android project remains outside this checkout. Mobile manifest, product routing
+and installed signing certificate matching require the application developer's check.
+Live backend routes, Nginx exceptions and storefront sharing were deployed on
+2026-12-02. Public JSON and opening-page responses were verified in a browser.
+Physical Android device and installed certificate verification remain pending.
+
+Server routes
+GET and HEAD /.well-known/assetlinks.json serve the supplied JSON without authentication.
+GET and HEAD /app/<24-character product ID> serve server/app/open.html.
+Invalid product-link paths return 404. Other methods return 405.
+The standalone page offers an Android intent button and explicit website fallback.
+Verified Android App Links open the installed app before the browser loads this page.
+Browsers can require a user gesture for the intent button.
+
+Mobile application
+AndroidManifest.xml must have an autoVerify VIEW intent filter with DEFAULT,
+BROWSABLE, HTTPS host ohoebazar.com and pathPrefix /app/.
+The mobile router must extract the product ID for cold and warm starts, fetch the
+product using the existing API, and resume it after login when login is needed.
+Check the actual manifest/router against these paths before enabling public sharing.
+
+Deployment
+Deploy Backend/utils/appLinks.js and Backend/server with the API release.
+Include server/nginx-deeplink.conf in the ohoebazar.com HTTPS server block, run
+nginx -t, then reload Nginx. Keep the exception ahead of the SPA and deny rules.
+Allow unauthenticated access through any proxy, WAF and CDN challenge rules.
+
+Verification
+curl -i https://ohoebazar.com/.well-known/assetlinks.json
+Expect HTTP 200 and application/json, with the real package and certificate.
+curl -i https://ohoebazar.com/app/6a4e50f1529a137a76680f49
+Expect HTTP 200 and Opening Oho eBazar HTML.
+Reinstall the release app or reverify its app links, inspect Android domain
+verification status, then tap a WhatsApp product link with the app closed and open.
+Confirm the exact product opens and test the website fallback with the app absent.
+An Android device is required to verify OS-level app launch.

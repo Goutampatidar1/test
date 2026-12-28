@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import Select from "react-select";
 import { adminListAttributeTitles, adminListAttributeValues } from "../../api/adminAttributes.js";
 import { adminListCategories } from "../../api/adminCategories.js";
-import { adminCreateProduct } from "../../api/adminProducts.js";
+import { getAdminProductsApi } from "../../api/adminProducts.js";
 import { adminListSubCategories } from "../../api/adminSubCategories.js";
 import { logout } from "../../store/authSlice.js";
 
@@ -302,7 +302,11 @@ function FormSectionTitle({ children }) {
   );
 }
 
-export function ProductAdd() {
+export function ProductAdd({ catalogue = "local" } = {}) {
+  const isAllIndia = catalogue === "all-india";
+  const [isDemo, setIsDemo] = useState(false);
+  const productBasePath = isAllIndia ? "/admin/all-india-products" : "/admin/products";
+  const { adminCreateProduct } = getAdminProductsApi(catalogue);
   const formId = useId();
   const fid = (name) => `${formId}-${name}`;
   const dispatch = useDispatch();
@@ -660,6 +664,7 @@ export function ProductAdd() {
     }
 
     const payload = {
+      ...(isAllIndia ? { isDemo } : {}),
       name: form.name.trim().slice(0, LIMITS.name),
       slug: toSlug(form.name),
       sku: String(form.sku || "").trim() || generateProductSku(),
@@ -709,7 +714,7 @@ export function ProductAdd() {
     try {
       const created = await adminCreateProduct(adminToken, requestPayload);
       await Swal.fire({ icon: "success", title: "Product created", timer: 1200 });
-      navigate(`/admin/products/${created?._id || ""}`);
+      navigate(`${productBasePath}/${created?._id || ""}`);
     } catch (error) {
       if (error?.status === 401) return dispatch(logout());
       await Swal.fire({ icon: "error", title: "Create failed", text: error.message || "Could not create product." });
@@ -733,10 +738,10 @@ export function ProductAdd() {
           </svg>
         </button>
         <div className="user-page__toolbar-text flex-grow-1 min-w-0">
-          <h2 className="user-page__title h4 mb-0">Create product</h2>
-          <p className="user-page__subtitle text-muted small mb-0 mt-1">Add product details, pricing, and variant combinations.</p>
+          <h2 className="user-page__title h4 mb-0">{isAllIndia ? "Add All India product" : "Create product"}</h2>
+          <p className="user-page__subtitle text-muted small mb-0 mt-1">{isAllIndia ? "Available across India on the website. Add details, media, pricing and stock." : "Add product details, pricing, and variant combinations."}</p>
         </div>
-        <Link to="/admin/products" className="btn btn-outline-secondary btn-sm text-nowrap">
+        <Link to={productBasePath} className="btn btn-outline-secondary btn-sm text-nowrap">
           Back to list
         </Link>
       </div>
@@ -751,6 +756,18 @@ export function ProductAdd() {
           ) : null}
           <form onSubmit={onSubmit}>
             <div className="row g-3">
+              {isAllIndia ? (
+                <div className="col-12">
+                  <div className="rounded-3 border bg-light p-3">
+                    <p className="small text-muted mb-2">Website only · Available across India</p>
+                    <label className="form-check mb-0">
+                      <input className="form-check-input" type="checkbox" checked={isDemo} onChange={(event) => setIsDemo(event.target.checked)} />
+                      <span className="form-check-label">Demo product</span>
+                    </label>
+                    <p className="small text-muted mt-2 mb-0">Test products use test checkout without payment.</p>
+                  </div>
+                </div>
+              ) : null}
               <FormSectionTitle>Basic information</FormSectionTitle>
 
               <div className="col-12 col-lg-6">

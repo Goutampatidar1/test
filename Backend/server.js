@@ -12,6 +12,8 @@ const { errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 
+app.use(require("./utils/appLinks")());
+
 app.use(cors());
 
 const jsonParser = express.json();
@@ -29,6 +31,11 @@ app.use((req, res, next) => {
 app.use(express.urlencoded({ extended: true }));
 
 const uploadsDir = require("./utils/uploadsRoot");
+const s3Media = require("./utils/s3Media");
+app.use(["/uploads", "/api/uploads"], (req, res, next) => s3Media.serve(req, res, next));
+if (s3Media.enabled) {
+  app.use("/_oho_media/site", require("./utils/siteMedia"));
+}
 app.use("/uploads", express.static(uploadsDir));
 // Same files via /api so Apache ProxyPass /api (which already works) can serve images
 // when /uploads on port 443 is missing or returns 502.

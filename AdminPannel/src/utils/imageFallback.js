@@ -1,6 +1,7 @@
 import { mediaUrl, mediaUrlOnNodePort } from "../media.js";
 
 /** Resolved against the Vite base, so it works when the panel is served from /admin/. */
+export const DEFAULT_BRAND_SRC = `${import.meta.env.BASE_URL}oho-logo.png`;
 export const DEFAULT_IMAGE_SRC = `${import.meta.env.BASE_URL || "/"}default-image.svg`;
 
 export function imageOrDefault(path) {
@@ -26,6 +27,10 @@ export function installBrokenImageFallback(placeholder = DEFAULT_IMAGE_SRC) {
       if (!(el instanceof HTMLImageElement)) return;
 
       const src = el.getAttribute("src") || "";
+      if (el.hasAttribute("data-brand-logo")) {
+        if (!isPlaceholder(src, DEFAULT_BRAND_SRC)) el.src = DEFAULT_BRAND_SRC;
+        return;
+      }
       if (isPlaceholder(src, placeholder)) return;
 
       if (src && el.dataset.retriedSrc !== src) {

@@ -29,6 +29,7 @@ import { RegisterPage } from "./pages/RegisterPage.jsx";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage.jsx";
 import { AddProductPage } from "./pages/ecom/AddProductPage.jsx";
 import { EcomProductsPage } from "./pages/ecom/EcomProductsPage.jsx";
+import { AllIndiaProductsPage } from "./pages/ecom/AllIndiaProductsPage.jsx";
 import { EcomOrdersPage } from "./pages/ecom/EcomOrdersPage.jsx";
 
 export default function App() {
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="new" element={<AddProductPage />} />
           </Route>
           <Route path="orders" element={<EcomOrdersPage />} />
+          <Route path="all-india-products" element={<AllIndiaProductsPage />} />
           <Route path="venues">
             <Route index element={<VenuesListPage />} />
             <Route path="new" element={<AddVenuePage />} />

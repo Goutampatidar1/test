@@ -17,8 +17,8 @@ const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024;
-/** Per file-picker batch and per save (matches multer `shopImages` maxCount in authMultipart.js). Not a total gallery cap—save, then add another batch. */
-const MAX_SHOP_IMAGES_PER_BATCH = 20;
+/** Total shop gallery cap (saved + new). Matches MAX_SHOP_IMAGES / multer `shopImages` maxCount on the API. */
+const MAX_SHOP_IMAGES = 10;
 /** Per file-picker batch and per save (matches multer `shopVideos` maxCount in authMultipart.js). */
 const MAX_SHOP_VIDEOS_PER_BATCH = 10;
 
@@ -477,25 +477,20 @@ export function VendorProfileForm({ mode = "create", vendorId = "", initialVendo
     e.target.value = "";
     if (!files.length) return;
 
-    const roomForThisSave = MAX_SHOP_IMAGES_PER_BATCH - pendingShopImages.length;
-    if (roomForThisSave <= 0) {
-      const text = `You already have ${MAX_SHOP_IMAGES_PER_BATCH} new photos waiting to upload. Save first, then you can add up to ${MAX_SHOP_IMAGES_PER_BATCH} more.`;
+    const room = MAX_SHOP_IMAGES - (values.shopImages || []).length - pendingShopImages.length;
+    if (room <= 0) {
+      const text = `A vendor can have at most ${MAX_SHOP_IMAGES} shop photos. Remove one to add another.`;
       setDocFieldError(text);
-      void Swal.fire({ icon: "warning", title: "Save before adding more", text });
+      void Swal.fire({ icon: "warning", title: "Limit reached", text });
       return;
     }
 
-    const fromPicker = files.slice(0, MAX_SHOP_IMAGES_PER_BATCH);
-    const toAdd = fromPicker.slice(0, roomForThisSave);
+    const toAdd = files.slice(0, room);
 
-    if (fromPicker.length > roomForThisSave) {
-      const text = `Only ${roomForThisSave} more new photo(s) added (max ${MAX_SHOP_IMAGES_PER_BATCH} new per save). Save, then edit again to add another batch.`;
+    if (files.length > room) {
+      const text = `Only ${room} more photo(s) added (max ${MAX_SHOP_IMAGES} shop photos in total).`;
       setDocFieldError(text);
-      void Swal.fire({ icon: "warning", title: "Batch limit", text });
-    } else if (files.length > MAX_SHOP_IMAGES_PER_BATCH) {
-      const text = `Only the first ${MAX_SHOP_IMAGES_PER_BATCH} images from this selection are used (max ${MAX_SHOP_IMAGES_PER_BATCH} per pick).`;
-      setDocFieldError(text);
-      void Swal.fire({ icon: "warning", title: "Too many files selected", text });
+      void Swal.fire({ icon: "warning", title: "Limit reached", text });
     } else {
       setDocFieldError("");
     }
@@ -596,15 +591,13 @@ export function VendorProfileForm({ mode = "create", vendorId = "", initialVendo
       return;
     }
 
-    if (pendingShopImages.length > MAX_SHOP_IMAGES_PER_BATCH) {
+    if ((values.shopImages || []).length + pendingShopImages.length > MAX_SHOP_IMAGES) {
       setTab("media");
-      setDocFieldError(
-        `Too many new shop photos for one save (max ${MAX_SHOP_IMAGES_PER_BATCH}). Remove some from the queue or save in smaller batches.`
-      );
+      setDocFieldError(`Too many shop photos (max ${MAX_SHOP_IMAGES} in total). Remove some before saving.`);
       await Swal.fire({
         icon: "error",
-        title: "Too many new shop photos",
-        text: `You can upload at most ${MAX_SHOP_IMAGES_PER_BATCH} new shop photos per save. Save, then add more.`,
+        title: "Too many shop photos",
+        text: `A vendor can have at most ${MAX_SHOP_IMAGES} shop photos. Remove some before saving.`,
       });
       return;
     }
@@ -921,12 +914,11 @@ export function VendorProfileForm({ mode = "create", vendorId = "", initialVendo
         <div className="vendor-multi-picker-block">
           <div className="vendor-multi-picker-block__head">
             <span className="vendor-doc-slot__label">
-              Shop photos (5 MB each) · {savedShopImageCount} saved
-              {pendingShopImageCount > 0 ? ` · ${pendingShopImageCount} new (max ${MAX_SHOP_IMAGES_PER_BATCH} new per save)` : ""}
+              Shop photos (5 MB each) · {savedShopImageCount + pendingShopImageCount}/{MAX_SHOP_IMAGES}
+              {pendingShopImageCount > 0 ? ` · ${pendingShopImageCount} new` : ""}
             </span>
             <p className="vendor-multi-picker-block__hint">
-              Up to {MAX_SHOP_IMAGES_PER_BATCH} images per pick and per save (server limit). There is no fixed total—after you save, open edit again to add another{" "}
-              {MAX_SHOP_IMAGES_PER_BATCH}. Use Ctrl/Shift in the file dialog to multi-select.
+              Up to {MAX_SHOP_IMAGES} shop photos in total. Use Ctrl/Shift in the file dialog to multi-select.
             </p>
           </div>
           <label className="vendor-doc-slot vendor-multi-picker-block__trigger" htmlFor={shopImagesInputId}>

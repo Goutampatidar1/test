@@ -1,6 +1,7 @@
 const path = require("path");
 const fs = require("fs");
 const uploadsRoot = require("./uploadsRoot");
+const media = require("./s3Media");
 
 const UPLOAD_URL_PREFIX = "/uploads/";
 
@@ -28,6 +29,9 @@ function deleteUploadFileByPublicUrl(publicUrl) {
   }
 
   try {
+    if (media.enabled && media.mediaType(abs)) {
+      media.remove(media.uploadName(abs)).catch(err => console.error("S3 media deletion failed", err.name));
+    }
     if (fs.existsSync(abs)) {
       fs.unlinkSync(abs);
     }

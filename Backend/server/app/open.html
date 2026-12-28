@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#ff7b10">
+  <title>Opening Oho eBazar…</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #faf6f0; color: #28211b; font: 16px/1.6 system-ui, sans-serif; }
+    main { width: min(100%, 440px); padding: 36px 28px; background: white; border: 1px solid #e8ddd1; border-radius: 24px; text-align: center; }
+    .brand { color: #bc4b00; font-weight: 800; letter-spacing: -.04em; font-size: 24px; }
+    h1 { font-size: clamp(24px, 6vw, 30px); line-height: 1.2; margin: 24px 0 12px; }
+    p { color: #655c53; }
+    a { display: block; margin-top: 16px; border-radius: 12px; padding: 13px 18px; color: #793300; text-underline-offset: 4px; }
+    .primary { color: #21170c; background: #ff921f; font-weight: 700; text-decoration: none; }
+    a:focus-visible { outline: 3px solid #873b00; outline-offset: 4px; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">Oho eBazar</div>
+    <h1>Opening Oho eBazar…</h1>
+    <p id="status" role="status">Getting your product ready in the app.</p>
+    <a id="open-app" class="primary" hidden>Open in app</a>
+    <a id="website" href="/shop">Continue on website</a>
+    <noscript><p>Enable JavaScript to open the app, or continue on the website.</p></noscript>
+  </main>
+  <script>
+    (async () => {
+      const match = /^\/app\/([a-f\d]{24})\/?$/i.exec(location.pathname);
+      const status = document.getElementById('status');
+      if (!match) { status.textContent = 'This product link is invalid.'; return; }
+      const id = match[1];
+      const website = new URL('/products/' + id, location.origin).href;
+      document.getElementById('website').href = website;
+      try {
+        const response = await fetch('/.well-known/assetlinks.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Association unavailable');
+        const statements = await response.json();
+        const app = statements.find(statement => statement.relation?.includes('delegate_permission/common.handle_all_urls') && statement.target?.namespace === 'android_app');
+        const packageName = app?.target?.package_name;
+        if (!/^[a-zA-Z]\w*(?:\.[a-zA-Z]\w*)+$/.test(packageName || '')) throw new Error('Package unavailable');
+        if (!/Android/i.test(navigator.userAgent)) {
+          status.textContent = 'Open this product link on your Android phone to shop in the app.';
+          return;
+        }
+        const intent = 'intent://ohoebazar.com/app/' + id + '#Intent;scheme=https;package=' + packageName + ';S.browser_fallback_url=' + encodeURIComponent(website) + ';end';
+        const button = document.getElementById('open-app');
+        button.href = intent;
+        button.hidden = false;
+        status.textContent = 'Tap Open in app to view this product in Oho eBazar.';
+      } catch {
+        status.textContent = 'App opening is being configured. You can view this product on the website.';
+      }
+    })();
+  </script>
+</body>
+</html>

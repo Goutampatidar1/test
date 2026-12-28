@@ -11,6 +11,7 @@ import { mediaUrl } from "../../media.js";
 import { sanitizePhoneInput, validateIndianMobileMessage } from "../../utils/validation.js";
 import { FadeLoader } from "react-spinners";
 import { AdminSearchField } from "../../components/AdminSearchField.jsx";
+import { SmsSettingsPanel } from "./SmsSettingsPanel.jsx";
 
 const SCALAR_KEYS = [
   "app_name",
@@ -51,6 +52,7 @@ const SETTINGS_TABS = [
   // { id: "payment-gateways", label: "Payment gateways" },
   // { id: "documents", label: "Documents" },
   { id: "approvals", label: "Approvals" },
+  { id: "sms", label: "SMS" },
 ];
 
 const PAYMENT_METHOD_DEFS = [
@@ -1899,15 +1901,19 @@ export function BusinessSetting() {
                   </p>
                 </>
               )}
+
+              {t.id === "sms" && <SmsSettingsPanel adminToken={adminToken} baseId={baseId} />}
             </div>
           );
         })}
 
-        <div className="settings-form-footer settings-form-footer--centered">
-          <button type="submit" className="btn--settings-save" disabled={saving}>
-            {saving ? "Saving…" : hasDoc ? "Save settings" : "Create settings"}
-          </button>
-        </div>
+        {tab !== "sms" && (
+          <div className="settings-form-footer settings-form-footer--centered">
+            <button type="submit" className="btn--settings-save" disabled={saving}>
+              {saving ? "Saving…" : hasDoc ? "Save settings" : "Create settings"}
+            </button>
+          </div>
+        )}
       </form>
     </div>
   );

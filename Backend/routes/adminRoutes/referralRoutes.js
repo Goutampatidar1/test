@@ -1,0 +1,14 @@
+const express = require("express");
+const { protectAdmin } = require("../../middleware/auth");
+const controller = require("../../controllers/adminControllers/referralController");
+const router = express.Router();
+router.use(protectAdmin);
+router.get("/settings", controller.getSettings);
+router.patch("/settings", controller.saveSettings);
+router.post("/reconcile", controller.reconcile);
+router.get("/", controller.list);
+router.get("/:id", controller.detail);
+router.post("/:id/approve", controller.approve);
+router.post("/:id/reject", controller.reject);
+router.post("/:id/reconcile", controller.reconcileOne);
+module.exports = router;

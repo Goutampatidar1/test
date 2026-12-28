@@ -1,0 +1,2530 @@
+[
+  {
+    "sku": "INDIA-DEMO-001",
+    "productName": "Rust Cotton Crew-neck T-shirt",
+    "category": "Fashion",
+    "price": 649,
+    "mrp": 800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-001.webp",
+    "description": "Rust Cotton Crew-neck T-shirt with cotton knit; crew neck; short sleeves; regular fit. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Cotton knit"
+      },
+      {
+        "label": "Detail 2",
+        "value": "crew neck"
+      },
+      {
+        "label": "Detail 3",
+        "value": "short sleeves"
+      },
+      {
+        "label": "Detail 4",
+        "value": "regular fit"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one rust-orange cotton crew-neck T-shirt, neatly laid flat. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-001.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "fa73d28c4bbfd92f60e695f07319abfab5bec450c13266cd3ae239813fc47b3c",
+      "bytes": 57984
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-002",
+    "productName": "Indigo Linen Kurta",
+    "category": "Fashion",
+    "price": 1299,
+    "mrp": 1600,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-002.webp",
+    "description": "Indigo Linen Kurta with linen blend; band collar; long sleeves; straight cut. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Linen blend"
+      },
+      {
+        "label": "Detail 2",
+        "value": "band collar"
+      },
+      {
+        "label": "Detail 3",
+        "value": "long sleeves"
+      },
+      {
+        "label": "Detail 4",
+        "value": "straight cut"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one indigo-blue linen straight-cut long-sleeve kurta, neatly laid flat. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-002.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "ae7971be47ce13f0753a93b22a405693fa385209724dd0b156ed5150f5acab03",
+      "bytes": 73454
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-003",
+    "productName": "Sage Casual Overshirt",
+    "category": "Fashion",
+    "price": 1499,
+    "mrp": 1800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-003.webp",
+    "description": "Sage Casual Overshirt with cotton twill; button front; two chest pockets. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Cotton twill"
+      },
+      {
+        "label": "Detail 2",
+        "value": "button front"
+      },
+      {
+        "label": "Detail 3",
+        "value": "two chest pockets"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one sage-green cotton twill overshirt with two chest pockets on a simple hanger. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-003.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "996e529cdcfd83e714465074c149f44d6a3e2e570fd77bdb28d119bed2ec76c9",
+      "bytes": 71938
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-004",
+    "productName": "Sand Chino Trousers",
+    "category": "Fashion",
+    "price": 1399,
+    "mrp": 1700,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-004.webp",
+    "description": "Sand Chino Trousers with cotton blend; tapered leg; belt loops; four pockets. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Cotton blend"
+      },
+      {
+        "label": "Detail 2",
+        "value": "tapered leg"
+      },
+      {
+        "label": "Detail 3",
+        "value": "belt loops"
+      },
+      {
+        "label": "Detail 4",
+        "value": "four pockets"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one pair sand-beige chino trousers, laid flat full length. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-004.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "94dd0a1ee1e2495d7e2cd3ad3cb07a17ba77a57b89632dae46225569878dc275",
+      "bytes": 32634
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-005",
+    "productName": "Ivory Cable-knit Sweater",
+    "category": "Fashion",
+    "price": 1799,
+    "mrp": 2200,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-005.webp",
+    "description": "Ivory Cable-knit Sweater with textured knit; crew neck; ribbed cuffs. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Textured knit"
+      },
+      {
+        "label": "Detail 2",
+        "value": "crew neck"
+      },
+      {
+        "label": "Detail 3",
+        "value": "ribbed cuffs"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one ivory cable-knit crew-neck sweater, neatly folded with sleeves visible. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-005.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "cc552b7a54f750eb50db278002b8b9b28a47edf85f199bc8a3f6cf93a69ab6f5",
+      "bytes": 148572
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-006",
+    "productName": "Terracotta Woven Scarf",
+    "category": "Fashion",
+    "price": 549,
+    "mrp": 700,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-006.webp",
+    "description": "Terracotta Woven Scarf with woven fabric; fringed edges; soft drape. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Woven fabric"
+      },
+      {
+        "label": "Detail 2",
+        "value": "fringed edges"
+      },
+      {
+        "label": "Detail 3",
+        "value": "soft drape"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one terracotta woven scarf loosely draped showing fringed ends. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-006.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "79c2a4c18821f5595de6be3552d2d007709c4dbf68d50ff847ab84832ebea5c7",
+      "bytes": 139430
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-007",
+    "productName": "Navy Cotton Polo",
+    "category": "Fashion",
+    "price": 899,
+    "mrp": 1100,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-007.webp",
+    "description": "Navy Cotton Polo with cotton pique; three-button placket; ribbed collar. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Cotton pique"
+      },
+      {
+        "label": "Detail 2",
+        "value": "three-button placket"
+      },
+      {
+        "label": "Detail 3",
+        "value": "ribbed collar"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one navy-blue short-sleeve cotton polo shirt, laid flat. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-007.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "06ec71407527b004e006ca616a3cc10c5ad668c4f759b61371aabe146b214703",
+      "bytes": 51838
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-008",
+    "productName": "Olive Utility Jacket",
+    "category": "Fashion",
+    "price": 2299,
+    "mrp": 2800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-008.webp",
+    "description": "Olive Utility Jacket with woven cotton; button closure; four patch pockets. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Woven cotton"
+      },
+      {
+        "label": "Detail 2",
+        "value": "button closure"
+      },
+      {
+        "label": "Detail 3",
+        "value": "four patch pockets"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one olive-green lightweight utility jacket on a hanger with four patch pockets. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-008.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "aed68e88931efac862cd8e41f541aad67d74b28c7e987e2d6f929400d0d47376",
+      "bytes": 66322
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-009",
+    "productName": "Rose Printed Cotton Kurti",
+    "category": "Fashion",
+    "price": 1199,
+    "mrp": 1450,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-009.webp",
+    "description": "Rose Printed Cotton Kurti with cotton weave; floral print; three-quarter sleeves. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Cotton weave"
+      },
+      {
+        "label": "Detail 2",
+        "value": "floral print"
+      },
+      {
+        "label": "Detail 3",
+        "value": "three-quarter sleeves"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one dusty-rose cotton kurti with small cream floral prints, laid flat. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-009.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "5903690194a2a1fa0bfdd8952da9f993be5e454c30bdd952c71589422238d84e",
+      "bytes": 89502
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-010",
+    "productName": "Charcoal Lounge Joggers",
+    "category": "Fashion",
+    "price": 999,
+    "mrp": 1200,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-010.webp",
+    "description": "Charcoal Lounge Joggers with cotton blend; elasticated waist; cuffed ankles. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Cotton blend"
+      },
+      {
+        "label": "Detail 2",
+        "value": "elasticated waist"
+      },
+      {
+        "label": "Detail 3",
+        "value": "cuffed ankles"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one pair charcoal-grey drawstring lounge joggers, neatly laid flat. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-010.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "e981cbba4ce2cdfb3542a111cc25dd4d612f6606894739ac9c0c171e917a9269",
+      "bytes": 77274
+    },
+    "categoryName": "Fashion"
+  },
+  {
+    "sku": "INDIA-DEMO-011",
+    "productName": "Speckled Ceramic Mug",
+    "category": "Home & Kitchen",
+    "price": 449,
+    "mrp": 550,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-011.webp",
+    "description": "Speckled Ceramic Mug with ceramic; 350 ml nominal capacity; rounded handle. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Ceramic"
+      },
+      {
+        "label": "Detail 2",
+        "value": "350 ml nominal capacity"
+      },
+      {
+        "label": "Detail 3",
+        "value": "rounded handle"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one speckled cream ceramic coffee mug with rounded handle. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-011.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "3acddbfe25fa383da25821895ee9cc2fe6de10fa35dc0d3251662142c169a186",
+      "bytes": 67156
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-012",
+    "productName": "Acacia Serving Board",
+    "category": "Home & Kitchen",
+    "price": 999,
+    "mrp": 1200,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-012.webp",
+    "description": "Acacia Serving Board with acacia wood; 35 x 18 cm nominal size; hanging hole. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Acacia wood"
+      },
+      {
+        "label": "Detail 2",
+        "value": "35 x 18 cm nominal size"
+      },
+      {
+        "label": "Detail 3",
+        "value": "hanging hole"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one natural acacia-wood rectangular serving board with a short handle. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-012.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "725288fce27f564ae319d44934c1ce0b6ac8d0847ebfc8ffba4bef789acf62e1",
+      "bytes": 105574
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-013",
+    "productName": "Amber Glass Storage Jars",
+    "category": "Home & Kitchen",
+    "price": 799,
+    "mrp": 1000,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-013.webp",
+    "description": "Amber Glass Storage Jars with set of three; amber glass; bamboo lids. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of three"
+      },
+      {
+        "label": "Detail 2",
+        "value": "amber glass"
+      },
+      {
+        "label": "Detail 3",
+        "value": "bamboo lids"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: three amber-glass kitchen storage jars of different sizes with bamboo lids. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-013.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "e92738f9ff7210ee197cb1dfc6d03c3e8e8e3656ee43c70bc978b466b55217af",
+      "bytes": 94354
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-014",
+    "productName": "Cotton Cushion Covers",
+    "category": "Home & Kitchen",
+    "price": 699,
+    "mrp": 850,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-014.webp",
+    "description": "Cotton Cushion Covers with set of two covers; cotton; 40 x 40 cm nominal size; inserts excluded. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of two covers"
+      },
+      {
+        "label": "Detail 2",
+        "value": "cotton"
+      },
+      {
+        "label": "Detail 3",
+        "value": "40 x 40 cm nominal size"
+      },
+      {
+        "label": "Detail 4",
+        "value": "inserts excluded"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: two burnt-orange cotton cushion covers with subtle woven stripe texture. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-014.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "702082bc937f314c8129c76adbb21663b29483566a936b10d20607b9eb9e8484",
+      "bytes": 186874
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-015",
+    "productName": "Brushed Steel Water Bottle",
+    "category": "Home & Kitchen",
+    "price": 649,
+    "mrp": 800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-015.webp",
+    "description": "Brushed Steel Water Bottle with stainless steel; 750 ml nominal capacity; screw cap. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Stainless steel"
+      },
+      {
+        "label": "Detail 2",
+        "value": "750 ml nominal capacity"
+      },
+      {
+        "label": "Detail 3",
+        "value": "screw cap"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one brushed stainless-steel water bottle with a matte black screw cap. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-015.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "a61c7db29e258cc4a8bc09810d0b48912124153d2842cc04516d48721b086b05",
+      "bytes": 18150
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-016",
+    "productName": "Woven Jute Table Runner",
+    "category": "Home & Kitchen",
+    "price": 899,
+    "mrp": 1100,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-016.webp",
+    "description": "Woven Jute Table Runner with jute weave; fringed ends; 150 x 35 cm nominal size. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Jute weave"
+      },
+      {
+        "label": "Detail 2",
+        "value": "fringed ends"
+      },
+      {
+        "label": "Detail 3",
+        "value": "150 x 35 cm nominal size"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one natural jute table runner partly unrolled showing woven texture and fringe. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-016.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "970ce44d296c548c975ba0dde5b868b207d187f2383b58a3e80f3b0e045dc1ee",
+      "bytes": 248358
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-017",
+    "productName": "Olive Ceramic Dinner Plates",
+    "category": "Home & Kitchen",
+    "price": 1299,
+    "mrp": 1600,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-017.webp",
+    "description": "Olive Ceramic Dinner Plates with set of two; glazed ceramic; 26 cm nominal diameter. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of two"
+      },
+      {
+        "label": "Detail 2",
+        "value": "glazed ceramic"
+      },
+      {
+        "label": "Detail 3",
+        "value": "26 cm nominal diameter"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: two olive-green glazed ceramic dinner plates stacked at an angle. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-017.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "c0e35a5016f78735b54867925c1cf044c93b8eabee5021e0c64fe7c3584ab299",
+      "bytes": 94314
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-018",
+    "productName": "Bamboo Cutlery Organizer",
+    "category": "Home & Kitchen",
+    "price": 899,
+    "mrp": 1100,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-018.webp",
+    "description": "Bamboo Cutlery Organizer with bamboo; five compartments; freestanding tray. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Bamboo"
+      },
+      {
+        "label": "Detail 2",
+        "value": "five compartments"
+      },
+      {
+        "label": "Detail 3",
+        "value": "freestanding tray"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one empty bamboo cutlery tray with five rectangular compartments. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-018.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "460ca9a16829b9622b5f6390392522303ad76a0929318bebc54b980ff171d554",
+      "bytes": 62718
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-019",
+    "productName": "Ribbed Glass Flower Vase",
+    "category": "Home & Kitchen",
+    "price": 749,
+    "mrp": 900,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-019.webp",
+    "description": "Ribbed Glass Flower Vase with glass; ribbed surface; 22 cm nominal height. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Glass"
+      },
+      {
+        "label": "Detail 2",
+        "value": "ribbed surface"
+      },
+      {
+        "label": "Detail 3",
+        "value": "22 cm nominal height"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one empty transparent smoke-grey ribbed glass flower vase. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-019.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "8ea5ce9c4bbfa939f050974494eb421b4f3d30c33aa9a9025765494129f1991d",
+      "bytes": 59512
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-020",
+    "productName": "Warm Linen Pendant Shade",
+    "category": "Home & Kitchen",
+    "price": 1599,
+    "mrp": 1950,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-020.webp",
+    "description": "Warm Linen Pendant Shade with linen-look fabric shade; 30 cm nominal diameter; bulb excluded. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Linen-look fabric shade"
+      },
+      {
+        "label": "Detail 2",
+        "value": "30 cm nominal diameter"
+      },
+      {
+        "label": "Detail 3",
+        "value": "bulb excluded"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one warm-beige pleated linen pendant lampshade, isolated with complete silhouette. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-020.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "9df134dedb91647c36cdd1a1b71399c203d29cdce93250856687f74c571eb2d7",
+      "bytes": 90548
+    },
+    "categoryName": "Home & Kitchen"
+  },
+  {
+    "sku": "INDIA-DEMO-021",
+    "productName": "Aluminium Laptop Stand",
+    "category": "Electronics Accessories",
+    "price": 1299,
+    "mrp": 1600,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-021.webp",
+    "description": "Aluminium Laptop Stand with aluminium; folding design; silicone contact pads. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Aluminium"
+      },
+      {
+        "label": "Detail 2",
+        "value": "folding design"
+      },
+      {
+        "label": "Detail 3",
+        "value": "silicone contact pads"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one silver aluminium folding laptop stand with no laptop, three-quarter angle. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-021.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "a3945934edd4f24763f1db1d8c624370694019ec32d424b182a083c938a9df18",
+      "bytes": 40276
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-022",
+    "productName": "Braided USB-C Cable",
+    "category": "Electronics Accessories",
+    "price": 349,
+    "mrp": 450,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-022.webp",
+    "description": "Braided USB-C Cable with braided jacket; usb-c connectors; 1 m nominal length. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Braided jacket"
+      },
+      {
+        "label": "Detail 2",
+        "value": "USB-C connectors"
+      },
+      {
+        "label": "Detail 3",
+        "value": "1 m nominal length"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one coiled dark-orange braided USB-C to USB-C cable showing both connectors. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-022.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "eaa4bbf0b7fa24f2892b62b8395e2eea722a87c0a2206870dc077582c33063fc",
+      "bytes": 117634
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-023",
+    "productName": "Graphite Wireless Mouse",
+    "category": "Electronics Accessories",
+    "price": 799,
+    "mrp": 1000,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-023.webp",
+    "description": "Graphite Wireless Mouse with wireless mouse concept; scroll wheel; compact shape. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Wireless mouse concept"
+      },
+      {
+        "label": "Detail 2",
+        "value": "scroll wheel"
+      },
+      {
+        "label": "Detail 3",
+        "value": "compact shape"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one unbranded graphite wireless computer mouse viewed three-quarter overhead. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-023.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "dbcc05d37ed93b166b6ceaeca7fc030055d716311e93fe06da4a6492b5eff282",
+      "bytes": 60396
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-024",
+    "productName": "Felt Laptop Sleeve",
+    "category": "Electronics Accessories",
+    "price": 699,
+    "mrp": 850,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-024.webp",
+    "description": "Felt Laptop Sleeve with felt exterior; flap closure; 14-inch nominal size. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Felt exterior"
+      },
+      {
+        "label": "Detail 2",
+        "value": "flap closure"
+      },
+      {
+        "label": "Detail 3",
+        "value": "14-inch nominal size"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one charcoal felt laptop sleeve with brown closure tab, no laptop. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-024.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "c976ddf279bf287ed7feea566954206a2bd104a3302f4cf86f477058f72f429e",
+      "bytes": 142284
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-025",
+    "productName": "Adjustable Phone Stand",
+    "category": "Electronics Accessories",
+    "price": 499,
+    "mrp": 600,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-025.webp",
+    "description": "Adjustable Phone Stand with metal body; adjustable angle; silicone contact pad. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Metal body"
+      },
+      {
+        "label": "Detail 2",
+        "value": "adjustable angle"
+      },
+      {
+        "label": "Detail 3",
+        "value": "silicone contact pad"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one warm-silver metal adjustable desktop smartphone stand with no phone. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-025.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "ba747fa95f1ba7fb18036eca43fc05c572fcd3270fcb50531598b2642523cc62",
+      "bytes": 56910
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-026",
+    "productName": "Compact Bluetooth Speaker",
+    "category": "Electronics Accessories",
+    "price": 1499,
+    "mrp": 1800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-026.webp",
+    "description": "Compact Bluetooth Speaker with portable speaker concept; fabric mesh; carry loop. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Portable speaker concept"
+      },
+      {
+        "label": "Detail 2",
+        "value": "fabric mesh"
+      },
+      {
+        "label": "Detail 3",
+        "value": "carry loop"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one unbranded olive fabric-covered compact portable speaker with a small loop. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-026.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "9d120ec72c073c14ca45da3215fce5614fa580b6de4542bf9e989ea3bb3d4267",
+      "bytes": 141296
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-027",
+    "productName": "Desk Cable Clips Set",
+    "category": "Electronics Accessories",
+    "price": 299,
+    "mrp": 400,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-027.webp",
+    "description": "Desk Cable Clips Set with set of six; silicone; adhesive backing. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of six"
+      },
+      {
+        "label": "Detail 2",
+        "value": "silicone"
+      },
+      {
+        "label": "Detail 3",
+        "value": "adhesive backing"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: five different terracotta silicone desk cable clips arranged neatly. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-027.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "874f084ab77c08dd47d543c08a29456c55b9fc2f87e9de41fc9ab0b06d00f66b",
+      "bytes": 37054
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-028",
+    "productName": "Over-ear Wired Headphones",
+    "category": "Electronics Accessories",
+    "price": 1399,
+    "mrp": 1700,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-028.webp",
+    "description": "Over-ear Wired Headphones with wired design; over-ear cushions; adjustable headband. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Wired design"
+      },
+      {
+        "label": "Detail 2",
+        "value": "over-ear cushions"
+      },
+      {
+        "label": "Detail 3",
+        "value": "adjustable headband"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one unbranded cream over-ear wired headphone with tan ear cushions and visible audio cable. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-028.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "80286771b81b17a8de168cf6fd638e04eac55f7e9c4b5784393c9542fd528427",
+      "bytes": 52122
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-029",
+    "productName": "Cork Desk Mat",
+    "category": "Electronics Accessories",
+    "price": 899,
+    "mrp": 1100,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-029.webp",
+    "description": "Cork Desk Mat with cork surface; 80 x 30 cm nominal size; flexible mat. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Cork surface"
+      },
+      {
+        "label": "Detail 2",
+        "value": "80 x 30 cm nominal size"
+      },
+      {
+        "label": "Detail 3",
+        "value": "flexible mat"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one rolled-edge natural cork desk mat partly unfurled on cream background. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-029.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "93a91b01c13093fce924d5e498c24eac982351373fd7ec03bd211c9253f22eb4",
+      "bytes": 125524
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-030",
+    "productName": "Canvas Tech Organizer",
+    "category": "Electronics Accessories",
+    "price": 799,
+    "mrp": 1000,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-030.webp",
+    "description": "Canvas Tech Organizer with canvas exterior; zip closure; interior mesh pockets. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Canvas exterior"
+      },
+      {
+        "label": "Detail 2",
+        "value": "zip closure"
+      },
+      {
+        "label": "Detail 3",
+        "value": "interior mesh pockets"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one opened navy canvas electronics organizer pouch with empty internal mesh pockets. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-030.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "24a44a851750bba22805894fc398b3e7b7beeca3656a52f116443e2425d4f6f2",
+      "bytes": 210206
+    },
+    "categoryName": "Electronics Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-031",
+    "productName": "Bamboo Paddle Hair Brush",
+    "category": "Beauty & Personal Care",
+    "price": 399,
+    "mrp": 500,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-031.webp",
+    "description": "Bamboo Paddle Hair Brush with bamboo handle; rounded pins; paddle shape. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Bamboo handle"
+      },
+      {
+        "label": "Detail 2",
+        "value": "rounded pins"
+      },
+      {
+        "label": "Detail 3",
+        "value": "paddle shape"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one natural bamboo paddle hair brush with rounded wood pins. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-031.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "bb719797373c3e016221aade286b9ec5e1a0249dae3239cd0e581483995e336e",
+      "bytes": 55438
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-032",
+    "productName": "Cotton Face Towels",
+    "category": "Beauty & Personal Care",
+    "price": 499,
+    "mrp": 600,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-032.webp",
+    "description": "Cotton Face Towels with set of three; cotton; 30 x 30 cm nominal size. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of three"
+      },
+      {
+        "label": "Detail 2",
+        "value": "cotton"
+      },
+      {
+        "label": "Detail 3",
+        "value": "30 x 30 cm nominal size"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: three rolled pastel sage cream and terracotta cotton face towels. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-032.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "931fa3b5e0aa7993fff352c1a73c8ed957bb21470c7ce19b4cfd11a45f45fef2",
+      "bytes": 153624
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-033",
+    "productName": "Rose Quartz Facial Roller",
+    "category": "Beauty & Personal Care",
+    "price": 649,
+    "mrp": 800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-033.webp",
+    "description": "Rose Quartz Facial Roller with stone roller concept; dual-ended; gold-tone frame. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Stone roller concept"
+      },
+      {
+        "label": "Detail 2",
+        "value": "dual-ended"
+      },
+      {
+        "label": "Detail 3",
+        "value": "gold-tone frame"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one rose-quartz facial roller with gold-tone metal frame. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-033.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "e0b853899c44ef00e688b508a44d7ef3b4610953242eaa87447cf44759f1974a",
+      "bytes": 23200
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-034",
+    "productName": "Travel Toiletry Bottles",
+    "category": "Beauty & Personal Care",
+    "price": 449,
+    "mrp": 550,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-034.webp",
+    "description": "Travel Toiletry Bottles with set of three empty bottles; silicone; 60 ml nominal capacity each. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of three empty bottles"
+      },
+      {
+        "label": "Detail 2",
+        "value": "silicone"
+      },
+      {
+        "label": "Detail 3",
+        "value": "60 ml nominal capacity each"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: three empty pastel silicone travel squeeze bottles with cream caps. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-034.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "7d6271d042bf501a9304ed3a8faedf8157f59e3e3742c00105b83cc0aeb0798f",
+      "bytes": 14926
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-035",
+    "productName": "Wooden Beard Comb",
+    "category": "Beauty & Personal Care",
+    "price": 299,
+    "mrp": 400,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-035.webp",
+    "description": "Wooden Beard Comb with wood; wide teeth; compact handle. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Wood"
+      },
+      {
+        "label": "Detail 2",
+        "value": "wide teeth"
+      },
+      {
+        "label": "Detail 3",
+        "value": "compact handle"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one dark walnut wooden beard comb with broad teeth and a short handle. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-035.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "1ace8a7d50422931104053d68d5f6c0ac77cfce6dde9c5be606bdcedad12d47f",
+      "bytes": 52824
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-036",
+    "productName": "Satin Sleep Mask",
+    "category": "Beauty & Personal Care",
+    "price": 399,
+    "mrp": 500,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-036.webp",
+    "description": "Satin Sleep Mask with satin-look fabric; elastic strap; padded shape. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Satin-look fabric"
+      },
+      {
+        "label": "Detail 2",
+        "value": "elastic strap"
+      },
+      {
+        "label": "Detail 3",
+        "value": "padded shape"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one champagne satin eye sleep mask with elastic strap visible. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-036.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "da095e0a13ebcc807d1b2637190968838ba73369a70158010ec5aba40c3e17f7",
+      "bytes": 48960
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-037",
+    "productName": "Ceramic Soap Dish",
+    "category": "Beauty & Personal Care",
+    "price": 349,
+    "mrp": 450,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-037.webp",
+    "description": "Ceramic Soap Dish with glazed ceramic; raised drainage grooves. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Glazed ceramic"
+      },
+      {
+        "label": "Detail 2",
+        "value": "raised drainage grooves"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one sage glazed ceramic soap dish with drainage grooves, empty. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-037.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "1d9dc238692509130cc78b003773550bac9497b0085eb7c4d817f43ed8d704c2",
+      "bytes": 40644
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-038",
+    "productName": "Makeup Brush Set",
+    "category": "Beauty & Personal Care",
+    "price": 899,
+    "mrp": 1100,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-038.webp",
+    "description": "Makeup Brush Set with set of six; synthetic bristles; peach-tone handles. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of six"
+      },
+      {
+        "label": "Detail 2",
+        "value": "synthetic bristles"
+      },
+      {
+        "label": "Detail 3",
+        "value": "peach-tone handles"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: five unbranded makeup brushes with peach handles and soft brown synthetic bristles. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-038.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "3e083a902487a012f0dd3020dacad306a201e6352b9c499b9d3b0831b45474e2",
+      "bytes": 39038
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-039",
+    "productName": "Reusable Cotton Rounds",
+    "category": "Beauty & Personal Care",
+    "price": 399,
+    "mrp": 500,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-039.webp",
+    "description": "Reusable Cotton Rounds with set of six rounds; cotton; mesh wash bag. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of six rounds"
+      },
+      {
+        "label": "Detail 2",
+        "value": "cotton"
+      },
+      {
+        "label": "Detail 3",
+        "value": "mesh wash bag"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: six cream reusable cotton facial rounds and a small cotton mesh bag. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-039.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "bdafcf5b5f3309f92afea837f5196b362e8215d794e1754800b0a9f64f494502",
+      "bytes": 131458
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-040",
+    "productName": "Textured Bath Loofah",
+    "category": "Beauty & Personal Care",
+    "price": 249,
+    "mrp": 300,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-040.webp",
+    "description": "Textured Bath Loofah with woven fibre; mitt shape; hanging loop. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Woven fibre"
+      },
+      {
+        "label": "Detail 2",
+        "value": "mitt shape"
+      },
+      {
+        "label": "Detail 3",
+        "value": "hanging loop"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one natural beige woven bath loofah mitt with a hanging loop. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-040.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "754e90c6a6907eccd16c1d49a17e038d0800c15ed811ac17327906df82e8db9a",
+      "bytes": 155700
+    },
+    "categoryName": "Beauty & Personal Care"
+  },
+  {
+    "sku": "INDIA-DEMO-041",
+    "productName": "Forest Yoga Mat",
+    "category": "Sports & Outdoors",
+    "price": 1199,
+    "mrp": 1450,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-041.webp",
+    "description": "Forest Yoga Mat with foam mat concept; 6 mm nominal thickness; 180 x 60 cm nominal size. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Foam mat concept"
+      },
+      {
+        "label": "Detail 2",
+        "value": "6 mm nominal thickness"
+      },
+      {
+        "label": "Detail 3",
+        "value": "180 x 60 cm nominal size"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one forest-green yoga mat partially rolled showing fine surface texture. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-041.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "d0ff21cf6e63da33303ead7ffe375fd3685ca8c7eb719f04ce03bc269688a341",
+      "bytes": 99018
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-042",
+    "productName": "Cork Yoga Blocks",
+    "category": "Sports & Outdoors",
+    "price": 899,
+    "mrp": 1100,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-042.webp",
+    "description": "Cork Yoga Blocks with set of two; cork; bevelled edges. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of two"
+      },
+      {
+        "label": "Detail 2",
+        "value": "cork"
+      },
+      {
+        "label": "Detail 3",
+        "value": "bevelled edges"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: two natural cork rectangular yoga blocks stacked diagonally. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-042.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "bd1f2f7581b56cb8cd0dfbf0e78d4cdaee0fec6ee45c8e996ad03f8b9e280e09",
+      "bytes": 158610
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-043",
+    "productName": "Fabric Resistance Bands",
+    "category": "Sports & Outdoors",
+    "price": 799,
+    "mrp": 1000,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-043.webp",
+    "description": "Fabric Resistance Bands with set of three; woven elastic fabric; loop design. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of three"
+      },
+      {
+        "label": "Detail 2",
+        "value": "woven elastic fabric"
+      },
+      {
+        "label": "Detail 3",
+        "value": "loop design"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: three looped fabric resistance bands in sage olive and charcoal. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-043.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "513ae8d9b67796c4f8fc8ef83170d5b4868b5fdaf1d98923227ee6568b379769",
+      "bytes": 216408
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-044",
+    "productName": "Adjustable Skipping Rope",
+    "category": "Sports & Outdoors",
+    "price": 499,
+    "mrp": 600,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-044.webp",
+    "description": "Adjustable Skipping Rope with flexible rope; two textured handles; adjustable length. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Flexible rope"
+      },
+      {
+        "label": "Detail 2",
+        "value": "two textured handles"
+      },
+      {
+        "label": "Detail 3",
+        "value": "adjustable length"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one orange skipping rope coiled neatly with two black handles. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-044.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "51836c7e76e1923910d6f67bddbfc47913bf6ba93c258505e7ed8fae357982d5",
+      "bytes": 54886
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-045",
+    "productName": "Steel Camping Mug",
+    "category": "Sports & Outdoors",
+    "price": 449,
+    "mrp": 550,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-045.webp",
+    "description": "Steel Camping Mug with enamel-coated steel; 350 ml nominal capacity. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Enamel-coated steel"
+      },
+      {
+        "label": "Detail 2",
+        "value": "350 ml nominal capacity"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one enamel cream steel camping mug with dark-green rim and handle. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-045.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "8d60aa1ffd169206f47b6d2dd48ac4176906a569aecc7900a47cdd1ebb07ba3f",
+      "bytes": 21284
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-046",
+    "productName": "Quick-dry Sports Towel",
+    "category": "Sports & Outdoors",
+    "price": 549,
+    "mrp": 700,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-046.webp",
+    "description": "Quick-dry Sports Towel with microfibre; 80 x 40 cm nominal size; mesh pouch. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Microfibre"
+      },
+      {
+        "label": "Detail 2",
+        "value": "80 x 40 cm nominal size"
+      },
+      {
+        "label": "Detail 3",
+        "value": "mesh pouch"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one rolled teal microfibre sports towel with its small mesh carry bag. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-046.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "24c54cf621138233027c3cdf1defafa2376bf73239efa2fff444f236c0e948f1",
+      "bytes": 154420
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-047",
+    "productName": "Training Duffle Bag",
+    "category": "Sports & Outdoors",
+    "price": 1499,
+    "mrp": 1800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-047.webp",
+    "description": "Training Duffle Bag with woven fabric; zip closure; shoulder strap. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Woven fabric"
+      },
+      {
+        "label": "Detail 2",
+        "value": "zip closure"
+      },
+      {
+        "label": "Detail 3",
+        "value": "shoulder strap"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one unbranded burnt-orange sports duffle bag with black straps. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-047.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "6b6e30fbd5623335e64a10c07ea3a0d6c823fcfc2de4adb02afb077ee266d851",
+      "bytes": 118724
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-048",
+    "productName": "Insulated Picnic Tote",
+    "category": "Sports & Outdoors",
+    "price": 1199,
+    "mrp": 1450,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-048.webp",
+    "description": "Insulated Picnic Tote with fabric exterior; insulated lining; carry handles. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Fabric exterior"
+      },
+      {
+        "label": "Detail 2",
+        "value": "insulated lining"
+      },
+      {
+        "label": "Detail 3",
+        "value": "carry handles"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one sage-green insulated picnic lunch tote with zip closure. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-048.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "b02fcc8ae04d6356e8ce2700ac5a6e7c76d3857e2d1b375fb98da245a0bf5901",
+      "bytes": 187318
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-049",
+    "productName": "Camping LED Lantern",
+    "category": "Sports & Outdoors",
+    "price": 999,
+    "mrp": 1200,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-049.webp",
+    "description": "Camping LED Lantern with lantern concept; led diffuser; carry handle. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Lantern concept"
+      },
+      {
+        "label": "Detail 2",
+        "value": "LED diffuser"
+      },
+      {
+        "label": "Detail 3",
+        "value": "carry handle"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one unbranded olive-green compact camping lantern with warm frosted diffuser and handle. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-049.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "aef55d0e0dc1afcec8707b8a18a03f9569430530d6ecfb5e1424ab49db8990a6",
+      "bytes": 33714
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-050",
+    "productName": "Massage Ball Set",
+    "category": "Sports & Outdoors",
+    "price": 599,
+    "mrp": 750,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-050.webp",
+    "description": "Massage Ball Set with set of two; textured surface; compact size. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of two"
+      },
+      {
+        "label": "Detail 2",
+        "value": "textured surface"
+      },
+      {
+        "label": "Detail 3",
+        "value": "compact size"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: two textured massage balls one terracotta and one charcoal arranged side by side. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-050.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "f44b8e34b0172bfa1b3da09a0b3b46f70ce54b177807530352d91ac98e1acc30",
+      "bytes": 72464
+    },
+    "categoryName": "Sports & Outdoors"
+  },
+  {
+    "sku": "INDIA-DEMO-051",
+    "productName": "Canvas Everyday Tote",
+    "category": "Bags & Accessories",
+    "price": 799,
+    "mrp": 1000,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-051.webp",
+    "description": "Canvas Everyday Tote with canvas; open top; two carry straps. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Canvas"
+      },
+      {
+        "label": "Detail 2",
+        "value": "open top"
+      },
+      {
+        "label": "Detail 3",
+        "value": "two carry straps"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one natural canvas everyday tote bag with terracotta straps. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-051.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "a24a6edf12ccbbb25f6d70c9e129d6f3008d2857d2d462948667fd8086695256",
+      "bytes": 89344
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-052",
+    "productName": "Tan Crossbody Bag",
+    "category": "Bags & Accessories",
+    "price": 1499,
+    "mrp": 1800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-052.webp",
+    "description": "Tan Crossbody Bag with faux leather; adjustable strap; flap closure. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Faux leather"
+      },
+      {
+        "label": "Detail 2",
+        "value": "adjustable strap"
+      },
+      {
+        "label": "Detail 3",
+        "value": "flap closure"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one tan faux-leather crossbody bag with brass-tone buckle and adjustable strap. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-052.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "428f1c2940522afb507b92b01d8773147bde7f6e88f0a5ec3dc95bdbf254e380",
+      "bytes": 135238
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-053",
+    "productName": "Navy Travel Backpack",
+    "category": "Bags & Accessories",
+    "price": 1999,
+    "mrp": 2400,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-053.webp",
+    "description": "Navy Travel Backpack with canvas exterior; adjustable shoulder straps; front pocket. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Canvas exterior"
+      },
+      {
+        "label": "Detail 2",
+        "value": "adjustable shoulder straps"
+      },
+      {
+        "label": "Detail 3",
+        "value": "front pocket"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one unbranded navy canvas backpack with tan trim and a front zip pocket. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-053.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "8aef1888978c70d519db5555a62cb9c43a2232eb79734821089c1e3b37a25142",
+      "bytes": 161596
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-054",
+    "productName": "Olive Waist Pouch",
+    "category": "Bags & Accessories",
+    "price": 699,
+    "mrp": 850,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-054.webp",
+    "description": "Olive Waist Pouch with woven fabric; zip compartment; adjustable belt. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Woven fabric"
+      },
+      {
+        "label": "Detail 2",
+        "value": "zip compartment"
+      },
+      {
+        "label": "Detail 3",
+        "value": "adjustable belt"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one olive waist pouch with black zip and adjustable webbing strap. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-054.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "ea0fa499098f1dbb2fd25784b6b4a92db5355e5758bbbe946618d5a101735cf5",
+      "bytes": 124254
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-055",
+    "productName": "Brown Bifold Wallet",
+    "category": "Bags & Accessories",
+    "price": 799,
+    "mrp": 1000,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-055.webp",
+    "description": "Brown Bifold Wallet with faux leather; bifold format; card slots. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Faux leather"
+      },
+      {
+        "label": "Detail 2",
+        "value": "bifold format"
+      },
+      {
+        "label": "Detail 3",
+        "value": "card slots"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one brown textured faux-leather bifold wallet opened slightly showing empty card slots. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-055.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "f25f90f31ac22d8d3141b35f9c13655501128f60574fae68d8db21d47553a82b",
+      "bytes": 114944
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-056",
+    "productName": "Cotton Bucket Hat",
+    "category": "Bags & Accessories",
+    "price": 499,
+    "mrp": 600,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-056.webp",
+    "description": "Cotton Bucket Hat with cotton weave; stitched brim; soft crown. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Cotton weave"
+      },
+      {
+        "label": "Detail 2",
+        "value": "stitched brim"
+      },
+      {
+        "label": "Detail 3",
+        "value": "soft crown"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one beige cotton bucket hat with stitched brim. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-056.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "def4351e77c9b3604dbda72a681d1dfd19ec9284836cc3ca8601c31c0dfbe23d",
+      "bytes": 107854
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-057",
+    "productName": "Braided Fabric Belt",
+    "category": "Bags & Accessories",
+    "price": 599,
+    "mrp": 750,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-057.webp",
+    "description": "Braided Fabric Belt with braided fabric; metal buckle; adjustable fastening. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Braided fabric"
+      },
+      {
+        "label": "Detail 2",
+        "value": "metal buckle"
+      },
+      {
+        "label": "Detail 3",
+        "value": "adjustable fastening"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one navy and cream braided fabric belt coiled with brushed metal buckle. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-057.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "25e20deed0633c53485d2da6cf0e94435cfc6f43b5b72b2ab1b968f400aabcec",
+      "bytes": 94410
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-058",
+    "productName": "Travel Packing Cubes",
+    "category": "Bags & Accessories",
+    "price": 999,
+    "mrp": 1200,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-058.webp",
+    "description": "Travel Packing Cubes with set of three; mesh panels; zip closures. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Set of three"
+      },
+      {
+        "label": "Detail 2",
+        "value": "mesh panels"
+      },
+      {
+        "label": "Detail 3",
+        "value": "zip closures"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: three sage fabric travel packing cubes in different sizes with mesh tops. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-058.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "956e0e7646fa720f18406bee69bd739288821e72d7d4075d2eb636aeaca2f418",
+      "bytes": 179034
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-059",
+    "productName": "Terracotta Zip Pouch",
+    "category": "Bags & Accessories",
+    "price": 449,
+    "mrp": 550,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-059.webp",
+    "description": "Terracotta Zip Pouch with canvas; zip closure; wrist loop. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Canvas"
+      },
+      {
+        "label": "Detail 2",
+        "value": "zip closure"
+      },
+      {
+        "label": "Detail 3",
+        "value": "wrist loop"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one terracotta canvas zip pouch with small wrist loop. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-059.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "677c7684ba001a9397d16bf228980c82c284760a61f54306a3d9154af41432ff",
+      "bytes": 146360
+    },
+    "categoryName": "Bags & Accessories"
+  },
+  {
+    "sku": "INDIA-DEMO-060",
+    "productName": "Charcoal Roll-top Backpack",
+    "category": "Bags & Accessories",
+    "price": 2299,
+    "mrp": 2800,
+    "stock": 20,
+    "isDemo": true,
+    "imageFile": "images/india-demo-060.webp",
+    "description": "Charcoal Roll-top Backpack with woven fabric; roll-top closure; adjustable shoulder straps. Illustrative demo listing for the All India website catalogue. Product photography is AI-generated and specifications are sample catalogue data.",
+    "specifications": [
+      {
+        "label": "Material / design",
+        "value": "Woven fabric"
+      },
+      {
+        "label": "Detail 2",
+        "value": "roll-top closure"
+      },
+      {
+        "label": "Detail 3",
+        "value": "adjustable shoulder straps"
+      }
+    ],
+    "imagePrompt": "Use case: product-mockup. Asset type: square ecommerce product photograph. Subject: one unbranded charcoal roll-top backpack with orange webbing strap. One coherent listing photographed in a warm cream seamless studio, soft diffused light, realistic material texture and subtle grounded shadow. Centered full product silhouette with 15 percent margins, sharp detailed product, clean premium catalogue composition. No people, no brand names, no letters, no logos, no watermarks. Show only the stated item or stated set. INDIA-DEMO-060.",
+    "imageProvenance": {
+      "provider": "OpenAI built-in image_gen",
+      "type": "AI-generated illustrative product image",
+      "status": "generated",
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 960
+      },
+      "sha256": "dec84b4cdfc41c2815010fa038a8b29f2a7a563c583bd031d261db55f53fa07d",
+      "bytes": 119734
+    },
+    "categoryName": "Bags & Accessories"
+  }
+]

@@ -60,10 +60,12 @@ exports.getSubscriptions = asyncHandler(async (req, res) => {
  */
 exports.subscribeBannerPlan = asyncHandler(async (req, res) => {
   const planId = req.params.planId || req.body.planId;
+  const durationType = req.body?.durationType || req.body?.duration_type || "";
   const checkout = await createPlanCheckout({
     ownerType: "ecom",
     ownerId: req.user._id,
     planId,
+    durationType,
     baseUrl: requestBaseUrl(req),
   });
   sendSuccess(

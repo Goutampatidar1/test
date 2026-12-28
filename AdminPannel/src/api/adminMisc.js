@@ -37,6 +37,30 @@ export async function patchAppConfig(token, formData) {
   }
 }
 
+/** Fast2SMS settings. The API key is never returned — only `api_key_configured`. */
+export async function getSmsSettings(token) {
+  try {
+    const { data: body } = await api.get(`${miscBase()}/sms-settings`, {
+      headers: authHeader(token),
+    });
+    return body.data;
+  } catch (error) {
+    normalizeApiError(error);
+  }
+}
+
+/** Partial update `{ api_key?, sender_id?, message_id? }`. Omit or blank `api_key` to keep the saved key. */
+export async function patchSmsSettings(token, payload) {
+  try {
+    const { data: body } = await api.patch(`${miscBase()}/sms-settings`, payload, {
+      headers: authHeader(token),
+    });
+    return body.data;
+  } catch (error) {
+    normalizeApiError(error);
+  }
+}
+
 /** Returns `null` when no app configuration exists yet (it must be created in Business settings first). */
 export async function getFeatureSettings(token) {
   const body = await getAppConfig(token);

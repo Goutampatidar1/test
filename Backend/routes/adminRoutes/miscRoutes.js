@@ -1,6 +1,7 @@
 const express = require("express");
 const { protectAdmin } = require("../../middleware/auth");
 const appConfigController = require("../../controllers/adminControllers/appConfigController");
+const smsSettingsController = require("../../controllers/adminControllers/smsSettingsController");
 const staticPageController = require("../../controllers/adminControllers/staticPageController");
 const staticPageLayoutController = require("../../controllers/adminControllers/staticPageLayoutController");
 
@@ -20,6 +21,10 @@ router.patch(
   appConfigController.uploadAppConfigFiles,
   appConfigController.updateAppConfig
 );
+
+/** SMS gateway (Fast2SMS OTP) — saved independently of app-config; API key is write-only */
+router.get("/sms-settings", smsSettingsController.getSmsSettings);
+router.patch("/sms-settings", smsSettingsController.updateSmsSettings);
 
 /** CMS static pages */
 router.post("/pages", staticPageController.createPage);

@@ -546,20 +546,31 @@ async function rejectPromotionRequest(requestId, adminId, reason = "") {
 
 function activeApprovedLocationFilter({ planType, cityId, subDistrictId }) {
   // Status is synced to IST via expireDueSubscriptions (scheduled→active / expired).
+  // Match promotion **target** city/tehsil stored at seller upload — not shop address.
   const filter = {
     planType,
     approvalStatus: "approved",
     status: "active",
+    paymentStatus: { $in: ["paid", "free"] },
   };
-  if (cityId) {
-    assertObjectId(cityId, "Invalid city id");
-    filter.cityId = cityId;
-  }
+  // Primary: target tehsil. City-only when user expanded to whole city (no tehsil).
   if (subDistrictId) {
     assertObjectId(subDistrictId, "Invalid sub-district id");
     filter.subDistrictId = subDistrictId;
+  } else if (cityId) {
+    assertObjectId(cityId, "Invalid city id");
+    filter.cityId = cityId;
   }
   return filter;
+}
+
+function mapUserAppBannerTargetType(targetType, ownerType) {
+  const raw = String(targetType || "").trim().toLowerCase();
+  if (raw === "product") return "product";
+  if (raw === "category") return "category";
+  if (raw === "venue") return "venue";
+  if (raw === "shop" || raw === "vendor") return "vendor";
+  return ownerType === "venue" ? "venue" : "vendor";
 }
 
 function ownerTypeFilter(ownerType) {
@@ -576,8 +587,9 @@ async function listPromotionalBanners({ cityId, subDistrictId, ownerType = "", b
   const rows = await PromotionSubscription.find({
     ...activeApprovedLocationFilter({ planType: "banner", cityId, subDistrictId }),
     ...ownerTypeFilter(ownerType),
+    bannerImage: { $nin: [null, ""] },
   })
-    .sort({ updatedAt: -1 })
+    .sort({ updatedAt: -1, createdAt: -1 })
     .lean();
 
   const ecomIds = [
@@ -611,24 +623,50 @@ async function listPromotionalBanners({ cityId, subDistrictId, ownerType = "", b
       if (row.ownerType === "venue") return venueSet.has(String(row.venueVendor));
       return ecomSet.has(String(row.vendor));
     })
-    .map((row) => ({
-      _id: row._id,
-      title: row.planName || "Sponsored",
-      image: row.bannerImage ? toAbsoluteUploadUrl(row.bannerImage, baseUrl) : null,
-      targetType: row.targetType || (row.ownerType === "venue" ? "venue" : "shop"),
-      targetProductId: row.targetProductId || null,
-      targetVenueId: row.targetVenueId || null,
-      vendorId: row.vendor || null,
-      venueVendorId: row.venueVendor || null,
-      ownerType: row.ownerType || "ecom",
-      cityId: row.cityId,
-      cityName: row.cityName || "",
-      subDistrictId: row.subDistrictId,
-      startDate: row.startDate,
-      expiryDate: row.expiryDate,
-      source: row.ownerType === "venue" ? "venue_vendor_promotion" : "vendor_promotion",
-    }))
-    .filter((row) => row.image);
+    .map((row) => {
+      const image = row.bannerImage ? toAbsoluteUploadUrl(row.bannerImage, baseUrl) : null;
+      if (!image) return null;
+      const ownerTypeNorm = row.ownerType || "ecom";
+      const productId = row.targetProductId || row.productId || "";
+      const vendorId = row.vendor || null;
+      const title = row.planName || "Sponsored";
+      const appTargetType = mapUserAppBannerTargetType(row.targetType, ownerTypeNorm);
+      return {
+        _id: row._id,
+        id: row._id,
+        subscriptionId: row._id,
+        title,
+        name: title,
+        planName: row.planName || "",
+        image,
+        bannerImage: image,
+        bannerUrl: image,
+        vendorId,
+        shopId: vendorId,
+        targetVendorId: vendorId,
+        venueVendorId: row.venueVendor || null,
+        productId: productId || "",
+        targetProductId: row.targetProductId || null,
+        categoryId: "",
+        targetType: appTargetType,
+        targetVenueId: row.targetVenueId || null,
+        ownerType: ownerTypeNorm,
+        // Promotion target area (chosen at seller upload) — not shop registration address
+        targetCityId: row.cityId || null,
+        targetSubDistrictId: row.subDistrictId || null,
+        cityId: row.cityId || null,
+        cityName: row.cityName || "",
+        subDistrictId: row.subDistrictId || null,
+        subDistrictName: row.subDistrictName || "",
+        startDate: row.startDate,
+        endDate: row.expiryDate,
+        expiryDate: row.expiryDate,
+        status: row.status,
+        paymentStatus: row.paymentStatus,
+        source: ownerTypeNorm === "venue" ? "venue_vendor_promotion" : "vendor_promotion",
+      };
+    })
+    .filter(Boolean);
 }
 
 async function listPromotionalBannersForHome({ city = "", targetType = "ecom", baseUrl = "" } = {}) {

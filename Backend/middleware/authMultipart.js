@@ -31,8 +31,8 @@ const vendorUploads = createUploader("vendor").fields([
   { name: "panCard", maxCount: 1 },
   { name: "panCardFront", maxCount: 1 },
   { name: "shopLogo", maxCount: 1 },
-  { name: "shopImages", maxCount: 5 },
-  { name: "shop_banner_Images", maxCount: 5 },
+  { name: "shopImages", maxCount: 10 },
+  { name: "shop_banner_Images", maxCount: 10 },
   { name: "shopVideos", maxCount: 10 },
   { name: "shopBanner", maxCount: 1 },
 ]);

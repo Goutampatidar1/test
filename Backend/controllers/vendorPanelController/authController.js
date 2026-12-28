@@ -18,6 +18,7 @@ const {
   devOnlyOtp,
 } = require("../../utils/otp");
 const { sendSuccess } = require("../../utils/apiResponse");
+const { deliverOtpBySms } = require("../../utils/smsGateway");
 const { verifyRefreshToken } = require("../../utils/jwt");
 const {
   cleanupUploadedVendorFiles,
@@ -41,7 +42,7 @@ const {
 } = require("../../utils/vendorPanelAccount");
 
 const RESEND_COOLDOWN_MS = 30 * 1000;
-const MAX_SHOP_IMAGES = 5;
+const MAX_SHOP_IMAGES = 10;
 const REGISTER_OTP_PURPOSE = "vendor_panel_register";
 
 function normalizeRequired(value) {
@@ -431,6 +432,7 @@ exports.sendRegisterOtp = asyncHandler(async (req, res) => {
   await assertCanResendPanelOtp(phoneNorm, REGISTER_OTP_PURPOSE);
 
   const otp = resolveOtpForPhone(phoneNorm);
+  await deliverOtpBySms(phoneNorm, otp);
   await savePanelPhoneOtp(phoneNorm, otp, otpExpiryDate(), REGISTER_OTP_PURPOSE);
 
   sendSuccess(res, "OTP sent successfully", {
@@ -483,6 +485,7 @@ exports.sendOtp = asyncHandler(async (req, res) => {
   await assertCanResendPanelOtp(phoneNorm);
 
   const otp = resolveOtpForPhone(phoneNorm);
+  await deliverOtpBySms(phoneNorm, otp);
   const otpExpire = otpExpiryDate();
   await savePanelPhoneOtp(phoneNorm, otp, otpExpire);
 

@@ -44,7 +44,7 @@ function countProfileImageUploads(req) {
   );
 }
 
-const MAX_SHOP_IMAGES = 5;
+const MAX_SHOP_IMAGES = 10;
 const ALLOWED_GENDERS = new Set(["male", "female", "other"]);
 const ALLOWED_ACCOUNT_TYPES = new Set(["Current", "Savings"]);
 

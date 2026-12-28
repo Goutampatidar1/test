@@ -1,0 +1,337 @@
+[
+  {
+    "id": "6a4e50f1529a137a76680f49",
+    "slug": "puma-tshirt-1",
+    "sku": "VP-5f88e1-1783517425755",
+    "name": "Puma Black Polo",
+    "shortDescription": "A black short-sleeve polo with a fold-down collar.",
+    "description": "A small chest logo and a straight hem keep this black polo simple. View both styling photos for a closer look at the collar and the fit.",
+    "source": "https://ohoebazar.com/api/public/product-detail/6a4e50f1529a137a76680f49",
+    "category": "Fashion",
+    "dimensions": [
+      "Size",
+      "Color"
+    ],
+    "images": [
+      "puma-tshirt-1-1.webp",
+      "puma-tshirt-1-2.webp"
+    ],
+    "price": 800,
+    "discountType": "percentage",
+    "discountValue": 0,
+    "taxType": "inclusive",
+    "taxValue": 0,
+    "moq": 1,
+    "stock": 0,
+    "variants": []
+  },
+  {
+    "id": "6a4e2ef0901950a9855f9f07",
+    "slug": "samsunga-a35",
+    "sku": "VP-5f88e1-1783508720128",
+    "name": "Samsung Galaxy A35 5G",
+    "shortDescription": "A pale blue Galaxy handset with a three-camera rear design.",
+    "description": "Explore the Galaxy A35 5G from the front and rear. The gallery includes illustrated feature cards for Circle to Search and Knox Vault.",
+    "source": "https://ohoebazar.com/api/public/product-detail/6a4e2ef0901950a9855f9f07",
+    "category": "Electronics",
+    "dimensions": [
+      "Option",
+      "Configuration"
+    ],
+    "images": [
+      "samsunga-a35-3.webp",
+      "samsunga-a35-1.webp",
+      "samsunga-a35-2.webp"
+    ],
+    "price": 35000,
+    "discountType": "percentage",
+    "discountValue": 0,
+    "taxType": "inclusive",
+    "taxValue": 0,
+    "moq": 1,
+    "stock": 20,
+    "variants": [
+      {
+        "sku": "VP-88e1-1783508720119-0",
+        "primary": "16GB",
+        "secondary": null,
+        "colorCode": "",
+        "price": 35000,
+        "discountValue": 0,
+        "stock": 5,
+        "images": [
+          "samsunga-a35-3.webp"
+        ]
+      },
+      {
+        "sku": "VP-88e1-1783508720121-1",
+        "primary": "128GB",
+        "secondary": "128GB",
+        "colorCode": "",
+        "price": 35000,
+        "discountValue": 0,
+        "stock": 10,
+        "images": [
+          "samsunga-a35-3.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6a4e274d901950a9855f9be6",
+    "slug": "puma-tshirt",
+    "sku": "VP-5f88e1-1783506765231",
+    "name": "Puma Red Polo",
+    "shortDescription": "A red short-sleeve polo with a contrast collar and sleeve trim.",
+    "description": "White trim frames the collar and sleeves of this red Puma polo. Browse front, side and back views to see the cut and hem.",
+    "source": "https://ohoebazar.com/api/public/product-detail/6a4e274d901950a9855f9be6",
+    "category": "Fashion",
+    "dimensions": [
+      "Size",
+      "Color"
+    ],
+    "images": [
+      "puma-tshirt-4.webp",
+      "puma-tshirt-1.webp",
+      "puma-tshirt-2.webp",
+      "puma-tshirt-3.webp"
+    ],
+    "price": 850,
+    "discountType": "percentage",
+    "discountValue": 0,
+    "taxType": "inclusive",
+    "taxValue": 0,
+    "moq": 1,
+    "stock": 50,
+    "variants": [
+      {
+        "sku": "VP-88e1-1783506765225-0",
+        "primary": "M",
+        "secondary": "Red",
+        "colorCode": "#FF0000",
+        "price": 850,
+        "discountValue": 0,
+        "stock": 50,
+        "images": [
+          "puma-tshirt-4.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6a4e0ab1901950a9855f9750",
+    "slug": "apex-phone-pro-5g",
+    "sku": "PRD-1783499129564-LB0B",
+    "name": "Apex Phone Pro 5G",
+    "shortDescription": "A 5G smartphone with a choice of memory and storage configurations.",
+    "description": "Explore the front display in the gallery. Select a memory and storage combination to see its listed price and availability.",
+    "source": "https://ohoebazar.com/api/public/product-detail/6a4e0ab1901950a9855f9750",
+    "category": "Electronics",
+    "dimensions": [
+      "Memory",
+      "Storage"
+    ],
+    "images": [
+      "apex-phone-pro-5g-3.webp",
+      "apex-phone-pro-5g-1.webp"
+    ],
+    "price": 25000,
+    "discountType": "percentage",
+    "discountValue": 0,
+    "taxType": "inclusive",
+    "taxValue": 0,
+    "moq": 1,
+    "stock": 0,
+    "variants": [
+      {
+        "sku": "SKU-1783499163993-LHLX",
+        "primary": "8GB",
+        "secondary": "256GB",
+        "colorCode": "",
+        "price": 28000,
+        "discountValue": 0,
+        "stock": 100,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783499163993-HHP4",
+        "primary": "8GB",
+        "secondary": "128GB",
+        "colorCode": "",
+        "price": 25000,
+        "discountValue": 2,
+        "stock": 100,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783499163993-9MHY",
+        "primary": "16GB",
+        "secondary": "1TB",
+        "colorCode": "",
+        "price": 40000,
+        "discountValue": 0,
+        "stock": 100,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783499163993-Y74U",
+        "primary": "16GB",
+        "secondary": "512GB",
+        "colorCode": "",
+        "price": 36200,
+        "discountValue": 0,
+        "stock": 100,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783499163993-XCJN",
+        "primary": "16GB",
+        "secondary": "256GB",
+        "colorCode": "",
+        "price": 33920,
+        "discountValue": 6,
+        "stock": 100,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783499163993-M7A6",
+        "primary": "16GB",
+        "secondary": "128GB",
+        "colorCode": "",
+        "price": 31500,
+        "discountValue": 4,
+        "stock": 100,
+        "images": []
+      }
+    ]
+  },
+  {
+    "id": "6a4e0713901950a9855f9222",
+    "slug": "levis-jeans",
+    "sku": "VP-5f88e1-1783498515137",
+    "name": "Levi's Black Stretch Jeans",
+    "shortDescription": "Black regular-fit stretch jeans with a tonal finish.",
+    "description": "The product gallery shows the black jeans from the side, back and front. Select the regular-fit black option to check its current local preview stock.",
+    "source": "https://ohoebazar.com/api/public/product-detail/6a4e0713901950a9855f9222",
+    "category": "Fashion",
+    "dimensions": [
+      "Size",
+      "Color"
+    ],
+    "images": [
+      "levis-jeans-3.webp",
+      "levis-jeans-1.webp",
+      "levis-jeans-2.webp"
+    ],
+    "price": 1250,
+    "discountType": "percentage",
+    "discountValue": 0,
+    "taxType": "inclusive",
+    "taxValue": 0,
+    "moq": 1,
+    "stock": 10,
+    "variants": [
+      {
+        "sku": "VP-88e1-1783498515125-0",
+        "primary": "Regular Fit",
+        "secondary": "Black",
+        "colorCode": "#000000",
+        "price": 1250,
+        "discountValue": 0,
+        "stock": 8,
+        "images": [
+          "levis-jeans-3.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6a4e05b6901950a9855f9124",
+    "slug": "dark-blue-cotton-stretch-jeans-for-men",
+    "sku": "PRD-1783497543692-2VKN",
+    "name": "Dark Blue Cotton Stretch Jeans",
+    "shortDescription": "Cotton stretch denim with a faded wash and five-pocket styling.",
+    "description": "A close-up shows the waistband, front pockets and faded wash. Use the full-length photos to see the leg shape, then choose a waist size and colour.",
+    "source": "https://ohoebazar.com/api/public/product-detail/6a4e05b6901950a9855f9124",
+    "category": "Fashion",
+    "dimensions": [
+      "Size",
+      "Color"
+    ],
+    "images": [
+      "dark-blue-cotton-stretch-jeans-for-men-4.webp",
+      "dark-blue-cotton-stretch-jeans-for-men-1.webp",
+      "dark-blue-cotton-stretch-jeans-for-men-2.webp",
+      "dark-blue-cotton-stretch-jeans-for-men-3.webp"
+    ],
+    "price": 1500,
+    "discountType": "percentage",
+    "discountValue": 10,
+    "taxType": "inclusive",
+    "taxValue": 0,
+    "moq": 1,
+    "stock": 0,
+    "variants": [
+      {
+        "sku": "SKU-1783497719957-U2TQ",
+        "primary": "34",
+        "secondary": "Black",
+        "colorCode": "#000000",
+        "price": 1500,
+        "discountValue": 10,
+        "stock": 10,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783497719957-JON3",
+        "primary": "32",
+        "secondary": "Black",
+        "colorCode": "#000000",
+        "price": 1500,
+        "discountValue": 10,
+        "stock": 9,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783497719957-EG16",
+        "primary": "30",
+        "secondary": "Black",
+        "colorCode": "#000000",
+        "price": 1500,
+        "discountValue": 10,
+        "stock": 10,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783497719957-R93I",
+        "primary": "34",
+        "secondary": "Blue",
+        "colorCode": "#477BF5",
+        "price": 1500,
+        "discountValue": 10,
+        "stock": 10,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783497719957-1P8Z",
+        "primary": "32",
+        "secondary": "Blue",
+        "colorCode": "#477BF5",
+        "price": 1500,
+        "discountValue": 10,
+        "stock": 10,
+        "images": []
+      },
+      {
+        "sku": "SKU-1783497719957-NNHN",
+        "primary": "30",
+        "secondary": "Blue",
+        "colorCode": "#477BF5",
+        "price": 1500,
+        "discountValue": 10,
+        "stock": 9,
+        "images": []
+      }
+    ]
+  }
+]

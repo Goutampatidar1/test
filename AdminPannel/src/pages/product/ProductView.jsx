@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { adminApproveProduct, adminGetProductById, adminRejectProduct } from "../../api/adminProducts.js";
+import { getAdminProductsApi } from "../../api/adminProducts.js";
 import { mediaUrl } from "../../media.js";
 import { AppImage } from "../../components/AppImage.jsx";
 import { logout } from "../../store/authSlice.js";
@@ -361,7 +361,10 @@ function VenueLinkedSection({ venue }) {
   );
 }
 
-export function ProductView() {
+export function ProductView({ catalogue = "local" } = {}) {
+  const isAllIndia = catalogue === "all-india";
+  const productBasePath = isAllIndia ? "/admin/all-india-products" : "/admin/products";
+  const { adminApproveProduct, adminGetProductById, adminRejectProduct } = getAdminProductsApi(catalogue);
   const { productId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -443,7 +446,7 @@ export function ProductView() {
     return () => {
       cancelled = true;
     };
-  }, [adminToken, dispatch, productId]);
+  }, [adminToken, dispatch, productId, adminGetProductById]);
 
   if (notFound) return <NotFoundPage />;
 
@@ -486,8 +489,10 @@ export function ProductView() {
               </svg>
             </button>
             <div className="user-page__toolbar-text flex-grow-1 min-w-0">
-              <h1 className="user-page__title h4 mb-1">Product details</h1>
+              <h1 className="user-page__title h4 mb-1">{isAllIndia ? "All India product details" : "Product details"}</h1>
               <p className="user-page__subtitle text-muted small mb-0">
+                {isAllIndia ? <span className="badge text-bg-light me-2">Website only · All India</span> : null}
+                {isAllIndia && product.isDemo ? <span className="badge text-bg-warning me-2">Demo product</span> : null}
                 {product.name ? <span className="fw-semibold text-body">{product.name}</span> : null}
                 {product.sku ? <span className="ms-2">· SKU {product.sku}</span> : null}
               </p>
@@ -521,7 +526,7 @@ export function ProductView() {
                   </button>
                 </>
               ) : null}
-              <Link to={`/admin/products/${productId}/edit`} className="btn btn--accent btn--sm text-nowrap">
+              <Link to={`${productBasePath}/${productId}/edit`} className="btn btn--accent btn--sm text-nowrap">
                 Edit product
               </Link>
             </div>

@@ -28,6 +28,8 @@ import {
   validateIndianMobileMessage,
   validateVenueVendorDocuments,
 } from "../utils/venueVendorFormValidation.js";
+
+const MAX_SHOP_IMAGES = 10;
 import { reportFormValidity, reportStepValidity } from "../utils/formValidation.js";
 import { normalizePanelAuthSession } from "../utils/panelAuthSession.js";
 
@@ -610,12 +612,12 @@ export function RegisterPage() {
     const valid = picked.filter((file) => file.size <= MAX_FILE_BYTES);
     if (!valid.length) return;
 
-    const slotsLeft = 5 - shopImages.length;
+    const slotsLeft = MAX_SHOP_IMAGES - shopImages.length;
     if (slotsLeft <= 0) {
       await Swal.fire({
         icon: "info",
         title: "Limit reached",
-        text: "You can upload up to 5 shop images.",
+        text: `You can upload up to ${MAX_SHOP_IMAGES} shop images.`,
         confirmButtonColor: "#141414",
       });
       return;
@@ -959,7 +961,7 @@ export function RegisterPage() {
                       Shop Images<span className="required-dot"> *</span>
                     </span>
                     <p className="vendor-register-shop-images__hint">
-                      At least 1 image, up to 5 (max. 5MB each)
+                      At least 1 image, up to {MAX_SHOP_IMAGES} (max. 5MB each)
                     </p>
                     <div className="vendor-shop-images__grid">
                       {shopImages.map((row) => (
@@ -975,7 +977,7 @@ export function RegisterPage() {
                         </div>
                       ))}
 
-                      {shopImages.length < 5 ? (
+                      {shopImages.length < MAX_SHOP_IMAGES ? (
                         <label htmlFor={shopImagesInputId} className="vendor-shop-images__add">
                           <span>+ Add image</span>
                           <input

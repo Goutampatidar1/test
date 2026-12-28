@@ -1,3 +1,5 @@
+import { allIndiaVendorAccessEnabled } from "../pages/ecom/AllIndiaProductsPage.jsx";
+
 export const serviceNavItems = [
   { to: "dashboard", label: "Dashboard", icon: "dashboard" },
   { to: "venues", label: "Services", icon: "venues" },
@@ -11,6 +13,7 @@ export const ecomNavItems = [
   { to: "dashboard", label: "Dashboard", icon: "dashboard" },
   { to: "reels", label: "Reels", icon: "video" },
   { to: "products", label: "Products", icon: "venues" },
+  ...(allIndiaVendorAccessEnabled ? [{ to: "all-india-products", label: "All India Products", icon: "venues" }] : []),
   { to: "orders", label: "Orders", icon: "bookings" },
   { to: "promotions", label: "Promotions", icon: "plans" },
   { to: "profile", label: "Profile", icon: "profile" },
@@ -31,6 +34,7 @@ export const bothNavItems = [
   { to: "reels", label: "Reels", icon: "video" },
   { to: "bookings", label: "Bookings", icon: "bookings" },
   { to: "products", label: "Products", icon: "venues" },
+  ...(allIndiaVendorAccessEnabled ? [{ to: "all-india-products", label: "All India Products", icon: "venues" }] : []),
   { to: "orders", label: "Orders", icon: "bookings" },
   { to: "promotions", label: "Promotions", icon: "plans" },
   { to: "profile", label: "Profile", icon: "profile" },

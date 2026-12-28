@@ -94,8 +94,17 @@ const mobileAppSettingsRoutes = require("./mobileAppSettingsRoutes");
 
 const router = express.Router();
 
+router.use("/admin/all-india-products", require("./adminRoutes/allIndiaProductRoutes"));
+router.use("/website/all-india-products", require("./websiteAllIndiaProductRoutes"));
+router.use("/website/all-india", require("./websiteAllIndiaCommerceRoutes"));
+router.use("/admin/all-india-orders", require("./adminRoutes/allIndiaOrderRoutes"));
+router.use("/vendor-panel/all-india-products", require("./vendorPanelRoutes/allIndiaProductRoutes"));
+
 router.use("/health", healthRoutes);
 router.use("/public", publicRoutes);
+router.use("/public/referrals", require("./publicReferralRoutes"));
+router.use("/user/referrals", require("./userRoutes/referralRoutes"));
+router.use("/admin/referrals", require("./adminRoutes/referralRoutes"));
 router.use("/user/auth", userAuthRoutes);
 router.use("/user", userProfileRoutes);
 router.use("/user", userCategoryRoutes);
