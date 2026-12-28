@@ -199,11 +199,11 @@ async function sendOtpSms(phone, otp, { smartTemplateId, skipSendDelay = false }
  * - Fixed-OTP demo numbers (utils/otp.js) never get an SMS.
  * - Local development without a saved key continues (OTP is returned by devOnlyOtp there).
  */
-async function deliverOtpBySms(phone, otp) {
+async function deliverOtpBySms(phone, otp, options = {}) {
   const { isFixedOtpPhone } = require("./otp");
   if (isFixedOtpPhone(phone)) return { accepted: false, skipped: "fixed_otp_phone" };
   try {
-    return await sendOtpSms(phone, otp);
+    return await sendOtpSms(phone, otp, { ...options, skipSendDelay: true });
   } catch (err) {
     if (err?.errorCode === "SMS_NOT_CONFIGURED" && process.env.NODE_ENV === "development") {
       console.warn("[sms] development: SMS not configured, OTP returned in API response only");

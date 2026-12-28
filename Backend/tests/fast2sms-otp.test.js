@@ -528,12 +528,7 @@ test("customer OTPs send without a deliberate wait and OTP expiry starts after d
     const startedAt = Date.now();
     const response = await call("POST", path, body);
     assert.equal(response.status, 200, response.text);
-    const elapsed = Date.now() - startedAt;
-    if (path === "/api/user/auth/otp/send") {
-      assert.equal(elapsed, 250, "customer OTP waits only for the SMS provider");
-    } else {
-      assert.ok(elapsed >= smsGateway.MIN_SEND_DELAY_MS + 250, path);
-    }
+    assert.equal(Date.now() - startedAt, 250, `${path} waits only for the SMS provider`);
     assert.equal(new Date(store.otps[0].otpExpire).getTime() - Date.now(), require("../utils/otp").OTP_TTL_MS, path);
   }
 });

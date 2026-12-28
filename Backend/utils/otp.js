@@ -60,10 +60,9 @@ function isOtpExpired(expireAt) {
   return new Date(expireAt).getTime() <= Date.now();
 }
 
-/** Include OTP in API JSON only for local dev or when EXPOSE_OTP_IN_RESPONSE=true (staging). */
+/** Include OTP in API JSON only during local development. Never expose it in production. */
 function devOnlyOtp(otp) {
   if (process.env.NODE_ENV === "development") return otp;
-  if (String(process.env.EXPOSE_OTP_IN_RESPONSE || "").toLowerCase() === "true") return otp;
   return undefined;
 }
 
