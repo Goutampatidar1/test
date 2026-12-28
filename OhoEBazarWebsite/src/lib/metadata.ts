@@ -15,7 +15,7 @@ export type SeoProduct = {
 
 export function isPrivatePage(path: string) {
   return (
-    /^\/(?:cart|checkout|account|orders)(?:\/|$)/.test(path) ||
+    /^\/(?:cart|checkout|account|orders|wallet)(?:\/|$)/.test(path) ||
     /^\/all-india\/(?:cart|checkout|orders)(?:\/|$)/.test(path) ||
     /^\/(?:refer-and-earn|refer\/[^/]+)\/?$/.test(path)
   );
@@ -54,21 +54,24 @@ export function pageMeta(origin: string, path: string, p?: SeoProduct | null) {
       "/cart",
       "/checkout",
       "/account",
+      "/wallet",
       "/orders",
       "/products",
     ].includes(path) &&
     !/^\/(category|shop)\/[^/]+$/.test(path);
   const title = p
     ? p.name + " | OHO E-Bazar"
-    : story
-      ? "Our story | OHO E-Bazar"
-      : allIndia
-        ? "All India Products | OHO E-Bazar"
-        : referrals
-          ? "Refer & Earn | OHO E-Bazar"
-          : missing
-            ? "Page unavailable | OHO E-Bazar"
-            : "OHO E-Bazar | Shop the bazaar";
+    : path === "/wallet"
+      ? "OHO Wallet | OHO E-Bazar"
+      : story
+        ? "Our story | OHO E-Bazar"
+        : allIndia
+          ? "All India Products | OHO E-Bazar"
+          : referrals
+            ? "Refer & Earn | OHO E-Bazar"
+            : missing
+              ? "Page unavailable | OHO E-Bazar"
+              : "OHO E-Bazar | Shop the bazaar";
   const description = p
     ? plainText(p.shortDescription || p.description || p.name).slice(0, 220)
     : allIndia

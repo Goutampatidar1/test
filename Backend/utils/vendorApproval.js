@@ -38,20 +38,8 @@ function applyVendorApprovalStatus(entity, { approvalStatus, rejectionReason }, 
     entity.rejectionReason = reason;
     entity.status = "inactive";
 
-    // Send rejection notification
-    if (entity._id) {
-      const recipientType = notifyOptions.recipientType || "vendor";
-      queueAppNotification({
-        recipientType,
-        recipientId: entity._id,
-        type: "account_rejected",
-        title: "Account Rejected",
-        message: `Your account registration has been rejected. Reason: ${reason}`,
-        metadata: {
-          event: "account_rejected",
-          rejectionReason: reason,
-        },
-      });
+    if (previousStatus !== "rejected" && entity._id) {
+      return approvalNotification(entity, notifyOptions, "rejected", reason);
     }
     return;
   }
@@ -61,21 +49,28 @@ function applyVendorApprovalStatus(entity, { approvalStatus, rejectionReason }, 
     entity.rejectionReason = null;
     entity.status = "active";
 
-    // Send approval notification only if status changed from non-approved to approved
     if (previousStatus !== "approved" && entity._id) {
-      const recipientType = notifyOptions.recipientType || "vendor";
-      queueAppNotification({
-        recipientType,
-        recipientId: entity._id,
-        type: "account_approved",
-        title: "Account Approved! 🎉",
-        message: "Congratulations! Your account has been approved by the admin. You can now log in and start using the platform.",
-        metadata: {
-          event: "account_approved",
-        },
-      });
+      return approvalNotification(entity, notifyOptions, "approved");
     }
   }
+}
+
+
+function approvalNotification(entity, options, status, reason = "") {
+  const approved = status === "approved";
+  return {
+    recipientType: options.recipientType || "vendor", recipientId: entity._id,
+    type: approved ? "account_approved" : "account_rejected",
+    title: approved ? "Account approved" : "Account rejected",
+    message: approved ? "Your vendor account has been approved. You can now start using the platform."
+      : "Your vendor account has been rejected. Reason: " + reason,
+    metadata: { event: approved ? "account_approved" : "account_rejected", approvalStatus: status,
+      ...(reason ? { rejectionReason: reason } : {}), linkPath: "/vendor/profile", screen: "profile" },
+  };
+}
+
+function notifyVendorApprovalSaved(payload) {
+  if (payload) queueAppNotification(payload);
 }
 
 
@@ -131,6 +126,7 @@ async function resolveVendorProductApproval() {
 
 module.exports = {
   applyVendorApprovalStatus,
+  notifyVendorApprovalSaved,
   normalizeRejectionReason,
   resolveVendorApprovalRequired,
   resolveItemApprovalForVendor,

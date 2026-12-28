@@ -104,6 +104,7 @@ const orderSchema = new mongoose.Schema(
       min: 0,
       default: 0,
     },
+    vendorCommissionPercent: { type: Number, min: 0, max: 100, immutable: true },
     discountTotal: {
       type: Number,
       default: 0,

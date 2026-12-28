@@ -22,16 +22,20 @@ import {
   Plus,
   Search,
   ShoppingBag,
+  Trash2,
   UserRound,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import Checkout, { readPendingPayment } from "./Checkout";
+import OrderConfirmation from "./OrderConfirmation";
+import OrderHistory, { type HistoryRow } from "./OrderHistory";
 import ShopNavigation from "./ShopNavigation";
 import { CommerceIntro } from "./CommerceIntro";
 import MarketFooter from "./MarketFooter";
 import AccountProfile from "./AccountProfile";
+import WalletPanel from "./WalletPanel";
 import ShoppingArea, { hasDeliveryArea, type DeliveryArea } from "./ShoppingArea";
 import { useWishlist } from "./useWishlist";
 import { productPath, productIdFromPath, productSharePath } from "../lib/store-routes";
@@ -55,30 +59,25 @@ import {
 import "./shop.css";
 import "./retail.css";
 import "./storefront.css";
+import "./action-controls.css";
 
 type Panel =
   | ""
   | "product"
   | "bag"
   | "account"
+  | "wallet"
   | "area"
   | "checkout"
   | "receipt"
   | "film"
   | "history"
   | "tracking";
-const panelRoutes = { bag: "/cart", checkout: "/checkout", history: "/orders", account: "/account" } as const;
+const panelRoutes = { bag: "/cart", checkout: "/checkout", history: "/orders", account: "/account", wallet: "/wallet" } as const;
 const pageLabels: Partial<Record<Panel, [string, string]>> = {
   product: ["Product details", "उत्पाद की जानकारी"], bag: ["Cart", "कार्ट"], checkout: ["Checkout", "चेकआउट"],
   history: ["Orders", "ऑर्डर"], receipt: ["Order confirmation", "ऑर्डर की पुष्टि"],
-  account: ["Account", "खाता"], tracking: ["Track order", "ऑर्डर ट्रैक करें"], area: ["Delivery area", "डिलीवरी क्षेत्र"],
-};
-type HistoryRow = {
-  orderId: string;
-  orderNumber: string;
-  productName: string;
-  statusLabel: string;
-  totalAmount: number;
+  account: ["Account", "खाता"], wallet: ["OHO Wallet", "ओहो वॉलेट"], tracking: ["Track order", "ऑर्डर ट्रैक करें"], area: ["Delivery area", "डिलीवरी क्षेत्र"],
 };
 const empty: Totals = {
   subTotal: 0,
@@ -324,8 +323,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   const [token, setToken] = useState(
     () => sessionStorage.getItem("oho.shop.session") || "",
   );
-  // ?panel= opens a panel on arrival (/cart, /checkout, /account, /orders map here); signed-out visitors sign in first.
-  const entryPanel = (["bag", "checkout", "account", "history"] as const).find((p) => p === entry.get("panel"));
+  // ?panel= opens a panel on arrival (/cart, /checkout, /account, /wallet, /orders map here); signed-out visitors sign in first.
+  const entryPanel = (["bag", "checkout", "account", "wallet", "history"] as const).find((p) => p === entry.get("panel"));
   const [deliveryArea, setDeliveryArea] = useState<DeliveryArea | null>(null);
   const [showCartLogin, setShowCartLogin] = useState(false);
   const area = token && hasDeliveryArea(deliveryArea) ? deliveryArea : null;
@@ -507,10 +506,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   const [trackingId, setTrackingId] = useState(""),
     [receipt, setReceipt] = useState(""),
     [orders, setOrders] = useState<HistoryRow[] | null>(null),
-    [afterSignIn, setAfterSignIn] = useState<"account" | "history" | "bag" | "product">(
-      entryPanel === "history" ? "history" : entryPanel === "checkout" || entryPanel === "bag" ? "bag" : "account",
+    [afterSignIn, setAfterSignIn] = useState<"account" | "history" | "bag" | "wallet" | "product">(
+      entryPanel === "history" ? "history" : entryPanel === "wallet" ? "wallet" : entryPanel === "checkout" || entryPanel === "bag" ? "bag" : "account",
     ),
     [replace, setReplace] = useState(false);
+  const [orderRetry, retryOrders] = useState(0);
   const checkoutInFlight = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -716,7 +716,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     return () => {
       active = false;
     };
-  }, [panel, token]);
+  }, [panel, token, orderRetry]);
   function inspect(p: Product) {
     pendingQuickAdd.current = "";
     deliveryCheck.current?.abort();
@@ -775,21 +775,45 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     setTotals(r.summary ?? empty);
     setCartReady(true);
   }
-  // Card "Add to bag": open the product, then run the normal add once its details (stock, variants) have loaded.
+  const [cardNotice, setCardNotice] = useState("");
+  const [cardError, setCardError] = useState("");
   const pendingQuickAdd = useRef("");
-  function quickAdd(p: Product) {
-    inspect(p);
-    pendingQuickAdd.current = p.variantType === "multi" ? "" : p._id;
-  }
   useEffect(() => {
-    if (panel !== "product" || !pendingQuickAdd.current || detailState !== "ready" || product?._id !== pendingQuickAdd.current) return;
+    if (panel !== "product" || detailState !== "ready" || !pendingQuickAdd.current || product?._id !== pendingQuickAdd.current) return;
     pendingQuickAdd.current = "";
-    // The detail response is authoritative when a listing omits variant information.
-    if (product.variantType === "multi" || product.inStock === false) return;
-    add(false);
-    // add() reads the current product/token/area; it only needs to run when the detail becomes ready.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [detailState, product, panel]);
+    if (!token && product.variantType !== "multi") setShowCartLogin(true);
+  }, [panel, detailState, product, token]);
+  function quickAdd(p: Product, direction = 1) {
+    if (!token) { inspect(p); pendingQuickAdd.current = p._id; return; }
+    if (!area) { open("area"); return; }
+    if (p.variantType === "multi") { inspect(p); return; }
+    void task(async () => {
+      setCardNotice(""); setCardError("");
+      try {
+        const response = await request<Product>("/public/product-detail/" + p._id);
+        const fresh = response.data[0];
+        if (!fresh) throw Error(translate("This product is unavailable.", "यह उत्पाद उपलब्ध नहीं है।"));
+        if (fresh.variantType === "multi") { inspect(fresh); return; }
+        const current = await request<Line>("/user/cart", token);
+        const line = current.data.find((item) => item.productId === fresh._id && !item.variantSku);
+        if (direction > 0 && current.data.some((item) => (item.vendor?._id || "") !== (fresh.vendor?._id || ""))) {
+          inspect(fresh); setReplace(true); return;
+        }
+        const minimum = Math.max(1, fresh.moq || 1);
+        const next = direction > 0 ? (line?.quantity || 0) + (line ? 1 : minimum)
+          : Math.max(0, (line?.quantity || 0) - 1);
+        const quantity = direction < 0 && next < minimum ? 0 : next;
+        if (direction > 0 && (fresh.inStock === false || (fresh.stock !== undefined && quantity > fresh.stock))) {
+          throw Error(translate("The requested quantity is out of stock.", "माँगी गई मात्रा स्टॉक में नहीं है।"));
+        }
+        await request("/user/cart-add/" + fresh._id, token, { quantity, variantSku: "" });
+        try { await reloadCart(); }
+        catch { setCardError(translate("Cart updated. Open your cart to reload its latest quantities.", "कार्ट अपडेट हो गया। नई मात्रा देखने के लिए बैग खोलें।")); return; }
+        setCardNotice(quantity ? translate(`${fresh.name}: ${quantity} in your cart`, `${fresh.name}: आपके बैग में ${quantity}`)
+          : translate("Item removed from your cart.", "उत्पाद आपके बैग से हटा दिया गया।"));
+      } catch (e) { setCardError((e as Error).message); }
+    });
+  }
   function add(now = false) {
     if (!product) return;
     purchaseNow.current = now;
@@ -830,7 +854,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     } catch {
       open("bag");
       setError(
-        "Your item was added. Reload your bag to see the current total.",
+        "Your item was added. Reload your cart to see the current total.",
       );
       return;
     }
@@ -869,7 +893,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
         }
       }
     }
-    setBagNotice(units + " × " + product.name + " added to your bag");
+    setBagNotice(units + " × " + product.name + " added to your cart");
     open(purchaseNow.current ? "checkout" : "bag");
   }
   function change(l: Line, q: number) {
@@ -904,13 +928,22 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
       )
     : cards;
   const totalQty = lines.reduce((n, l) => n + l.quantity, 0);
+  const savedNavigationPending = useRef(false);
   function showSaved() {
-    setOnlySaved((v) => !v);
+    const nextSaved = panel ? true : !onlySaved;
+    savedNavigationPending.current = true;
+    open("");
+    setOnlySaved(nextSaved);
     setQuery("");
     setCategory("");
     setPage(1);
-    browse();
+    history.replaceState(null, "", nextSaved ? "/shop?saved=1#catalog" : "/shop#catalog");
   }
+  useEffect(() => {
+    if (panel || !savedNavigationPending.current) return;
+    savedNavigationPending.current = false;
+    document.getElementById("catalog")?.scrollIntoView({ behavior: "instant" });
+  }, [panel, onlySaved]);
   const pageTitle = pageLabels[panel];
   const pageLabel = panel === "product" && !fullProductPage ? undefined : pageTitle ? translate(...pageTitle) : undefined;
   const isFullPage = Boolean(pageLabel);
@@ -958,6 +991,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
           onProduct={inspect}
           onSaved={showSaved}
           onAccount={() => openAccount("account")}
+          onWallet={() => openAccount("wallet")}
           onOrders={() => openAccount("history")}
           onBag={() => open("bag")}
         />
@@ -1035,7 +1069,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                 </h2>
               </div>
               <label className="searchBox">
-                <Search size={18} />
+                <Search size={18} aria-hidden="true" />
                 <input
                   ref={input}
                   placeholder={translate("Search products", "उत्पाद खोजें")}
@@ -1046,6 +1080,20 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     setPage(1);
                   }}
                 />
+                {query && (
+                  <button
+                    type="button"
+                    className="searchBoxClear"
+                    aria-label={translate("Clear search", "खोज साफ़ करें")}
+                    onClick={() => {
+                      setQuery("");
+                      setPage(1);
+                      input.current?.focus();
+                    }}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                )}
               </label>
             </div>
             <div className="filters">
@@ -1190,6 +1238,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                 <button onClick={() => setAgain((v) => v + 1)}>{translate("Retry", "फिर कोशिश करें")}</button>
               </div>
             )}
+            {cardNotice ? <p className="catalogCartNotice" role="status">{cardNotice}</p> : null}
+            {cardError ? <p className="catalogCartNotice catalogCartNotice--error" role="alert">{cardError}</p> : null}
             {catalogState === "loading" && !onlySaved ? (
               <div className="grid" aria-label="Loading products">
                 {[0, 1, 2, 3].map((i) => (
@@ -1201,6 +1251,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                 {collection.map((p, i) => {
                   const off = p.price != null && p.mrp != null && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
                   const options = p.variantType === "multi";
+                  const cardQuantity = lines.filter((line) => line.productId === p._id).reduce((sum, line) => sum + line.quantity, 0);
                   return (
                   <article key={p._id} className={"card tone" + (i % 4)} style={{ "--product-delay": `${Math.min(i, 5) * 35}ms` } as CSSProperties}>
                     <div className="cardArt">
@@ -1249,14 +1300,20 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                         {off > 0 && <span className="cardOff">{off}{translate("% off", "% छूट")}</span>}
                       </span>
                     </div>
-                    <button
+                    {cardQuantity > 0 && !options ? <div className="cardCartQuantity" aria-label={translate("Cart quantity for ", "कार्ट में मात्रा: ") + p.name}>
+                      <button type="button" disabled={busy || !cartReady} aria-label={translate("Decrease quantity: ", "मात्रा घटाएँ: ") + p.name} onClick={() => quickAdd(p, -1)}><Minus size={17} aria-hidden="true" /></button>
+                      <span className="cardCartQuantity__value" role="status" aria-live="polite"><ShoppingBag size={15} aria-hidden="true" /><strong>{cardQuantity}</strong><span>{translate("added", "जोड़े गए")}</span></span>
+                      <button type="button" disabled={busy || !cartReady || p.inStock === false || (p.stock !== undefined && cardQuantity >= p.stock)} aria-label={translate("Increase quantity: ", "मात्रा बढ़ाएँ: ") + p.name} onClick={() => quickAdd(p)}><Plus size={17} aria-hidden="true" /></button>
+                    </div> : <button
                       className="cardAdd"
-                      disabled={p.inStock === false}
+                      disabled={p.inStock === false || busy || (!!token && !cartReady)}
                       aria-label={(p.inStock === false ? translate("Out of stock: ", "स्टॉक में नहीं है: ") : options ? translate("Choose options for ", "विकल्प चुनें ") : translate("Add to cart: ", "कार्ट में जोड़ें: ")) + p.name}
                       onClick={() => quickAdd(p)}
                     >
+                      {p.inStock !== false && (options ? <SlidersHorizontal size={17} aria-hidden="true" /> : <ShoppingBag size={17} aria-hidden="true" />)}
                       {p.inStock === false ? translate("Out of stock", "स्टॉक में नहीं है") : options ? translate("Choose options", "विकल्प चुनें") : translate("Add to cart", "कार्ट में जोड़ें")}
-                    </button>
+                    </button>}
+                    {options && cardQuantity > 0 ? <small className="cardCartVariantCount">{translate(`${cardQuantity} in your cart`, `आपके बैग में ${cardQuantity}`)}</small> : null}
                   </article>
                   );
                 })}
@@ -1323,15 +1380,17 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
           {!!viewed.length && (
             <section className="recentShelf" aria-label="Recently viewed">
               <h2>{translate("Recently viewed", "हाल ही में देखे गए")}</h2>
-              <div>
+              <div className="recentShelfGrid">
                 {viewed.map((item) => (
                   <a
                     key={item._id}
+                    title={item.name}
                     href={productPath(item)}
                     onClick={(e) => inspectLink(e, item)}
                   >
                     <Pic src={item.thumbnail} alt="" />
                     <span>{item.name}</span>
+                    <ArrowUpRight className="recentShelfArrow" size={18} aria-hidden="true" />
                   </a>
                 ))}
               </div>
@@ -1349,7 +1408,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             wide={panel === "product" || panel === "film"}
             onClose={close}
           >
-            {error && (
+            {error && panel !== "history" && (
               <p className="notice" role="alert">
                 {error}
               </p>
@@ -1467,7 +1526,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                         </button>
                       </div>
                       {replace && (
-                        <p className="notice">{translate("Your bag contains another seller’s items. Switching sellers will replace those items.", "आपकी कार्ट में दूसरे विक्रेता के उत्पाद हैं। विक्रेता बदलने पर वे उत्पाद हटा दिए जाएँगे।")}</p>
+                        <p className="notice">{translate("Your cart contains another seller’s items. Switching sellers will replace those items.", "आपकी कार्ट में दूसरे विक्रेता के उत्पाद हैं। विक्रेता बदलने पर वे उत्पाद हटा दिए जाएँगे।")}</p>
                       )}
                       {detailState === "ready" && (product.inStock === false || stock === 0) && (
                         <p role="status">{translate("Out of stock", "स्टॉक में नहीं है")}</p>
@@ -1669,7 +1728,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             )}
             {panel === "bag" && (
               <>
-                <h2>{translate("Your bag", "आपकी कार्ट")}<span className="accent">.</span>
+                <h2>{translate("Your cart", "आपकी कार्ट")}
                 </h2>
                 {bagNotice && (
                   <p role="status" className="bagConfirmation">
@@ -1678,13 +1737,13 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                   </p>
                 )}
                 {token && !cartReady ? (
-                  <p>{translate("Checking your bag…", "आपकी कार्ट लोड हो रही है…")}{" "}
+                  <p>{translate("Checking your cart…", "आपकी कार्ट लोड हो रही है…")}{" "}
                     <button onClick={() => refresh((n) => n + 1)}>{translate("Reload", "फिर लोड करें")}</button>
                   </p>
                 ) : !lines.length ? (
                   <div className="empty">
                     <ShoppingBag size={38} />
-                    <h3>{translate("Your bag is empty", "आपकी कार्ट खाली है")}</h3>
+                    <h3>{translate("Your cart is empty", "आपकी कार्ट खाली है")}</h3>
                     <button
                       className="primary"
                       onClick={() => {
@@ -1696,7 +1755,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       <button
                         className="textBtn"
                         onClick={() => openAccount("bag")}
-                      >{translate("Sign in to view your bag", "कार्ट देखने के लिए लॉगिन करें")}</button>
+                      >{translate("Sign in to view your cart", "कार्ट देखने के लिए लॉगिन करें")}</button>
                     )}
                   </div>
                 ) : (
@@ -1705,9 +1764,10 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                     <div className="retailCartItems">
                     <div className="bagSpread">
                       <div>
-                        <span className="mono">{translate("SHOPPING BAG", "शॉपिंग कार्ट")}</span>
+                        <span className="mono">{translate("SHOPPING CART", "शॉपिंग कार्ट")}</span>
                         <strong>
-                          {totalQty} {totalQty === 1 ? "item" : "items"}
+                          {translate(`${new Set(lines.map((line) => line.productId)).size} ${new Set(lines.map((line) => line.productId)).size === 1 ? "product" : "products"} · ${totalQty} ${totalQty === 1 ? "unit" : "units"}`,
+                            `${new Set(lines.map((line) => line.productId)).size} उत्पाद · ${totalQty} इकाइयाँ`)}
                         </strong>
                       </div>
                       <div className="bagFan" aria-hidden="true">
@@ -1742,13 +1802,15 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                             </button>
                           </div>
                         </div>
-                        <div>
+                        <div className="cartLineActions">
                           <b>{currency(l.unitPrice * l.quantity)}</b>
                           <button
-                            className="textBtn"
+                            className="storeActionIcon"
+                            aria-label={translate("Remove", "हटाएँ")}
+                            title={translate("Remove item", "उत्पाद हटाएँ")}
                             disabled={busy}
                             onClick={() => change(l, 0)}
-                          >{translate("Remove", "हटाएँ")}</button>
+                          ><Trash2 size={18} aria-hidden="true" /></button>
                         </div>
                       </div>
                     ))}
@@ -1784,7 +1846,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
               (token ? (
                 <>
                   <h2>{translate("Your account", "आपका खाता")}</h2>
-                  <AccountProfile token={token}>
+                  <AccountProfile token={token} onOpenWallet={() => openAccount("wallet")}>
                     <div className="accountTiles">
                       <button onClick={() => open("history")}>
                         <Package aria-hidden="true" />
@@ -1793,7 +1855,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       </button>
                       <button onClick={() => open("bag")}>
                         <ShoppingBag aria-hidden="true" />
-                        <b>{translate("My bag", "मेरा बैग")}</b>
+                        <b>{translate("My cart", "मेरा कार्ट")}</b>
                         <small>{translate("Items ready to check out", "चेकआउट के लिए सामान")}</small>
                       </button>
                       <button onClick={showSaved}>
@@ -1845,6 +1907,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                   />
                 </>
               ))}
+            {panel === "wallet" && token && <WalletPanel token={token} />}
             {panel === "area" && token && (
               <ShoppingArea token={token} current={deliveryArea} onSaved={selected => {
                 setDeliveryArea(selected);
@@ -1863,6 +1926,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
               <Checkout
                 token={token}
                 totals={totals}
+                onManageWallet={() => openAccount("wallet")}
                 onSubmitting={(value) => {
                   checkoutInFlight.current = value;
                 }}
@@ -1875,18 +1939,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
               />
             ))}
             {panel === "receipt" && (
-              <>
-                <div className="confetti" aria-hidden>
-                  {Array.from({ length: 24 }, (_, i) => (
-                    <i key={i} style={{ ["--i" as string]: i }} />
-                  ))}
-                </div>
-                <Check size={40} />
-                <h2>{translate("Order placed.", "ऑर्डर हो गया।")}</h2>
-                <p>{translate("Your order number is", "आपका ऑर्डर नंबर है")}<strong>{receipt}</strong>.
-                </p>
-                <button className="primary" onClick={() => open("history")}>{translate("View my orders", "मेरे ऑर्डर देखें")}</button>
-              </>
+              <OrderConfirmation orderNumber={receipt} onOrders={() => open("history")} />
             )}
             {panel === "tracking" && (
               <Tracking
@@ -1896,41 +1949,10 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
               />
             )}
             {panel === "history" && (
-              <>
-                <h2>{translate("Your orders", "आपके ऑर्डर")}</h2>
-                {orders?.length ? (
-                  orders.map((o) => (
-                    <button
-                      className="history"
-                      key={o.orderId}
-                      onClick={() => {
-                        setTrackingId(o.orderId);
-                        open("tracking");
-                      }}
-                    >
-                      <div>
-                        <b>{o.orderNumber}</b>
-                        <span>{o.productName}</span>
-                      </div>
-                      <div>
-                        <span className="orderStatus" data-tone={/deliver(ed)?$/i.test(o.statusLabel) && !/out for/i.test(o.statusLabel) ? "done" : /cancel|fail|return/i.test(o.statusLabel) ? "stop" : /ship|out for|dispatch/i.test(o.statusLabel) ? "move" : "wait"}>
-                          {o.statusLabel}
-                        </span>
-                        <b>{currency(o.totalAmount)}</b>
-                        <span className="orderTrack">{translate("Track order", "ऑर्डर ट्रैक करें")} →</span>
-                      </div>
-                    </button>
-                  ))
-                ) : (
-                  <p className="emptyState">
-                    {orders
-                      ? translate("No orders yet. Your orders will appear here.", "अभी कोई ऑर्डर नहीं है। आपके ऑर्डर यहाँ दिखेंगे।")
-                      : error
-                        ? translate("Order history is unavailable.", "ऑर्डर इतिहास उपलब्ध नहीं है।")
-                        : translate("Loading orders…", "ऑर्डर लोड हो रहे हैं…")}
-                  </p>
-                )}
-              </>
+              <OrderHistory orders={orders} error={error}
+                onRetry={() => { setError(""); retryOrders((value) => value + 1); }}
+                onShop={() => open("")}
+                onSelect={(id) => { setTrackingId(id); open("tracking"); }} />
             )}
           </PanelFrame>
         )}

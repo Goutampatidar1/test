@@ -26,6 +26,7 @@ type Props = {
   onProduct: (p: Product) => void;
   onSaved: () => void;
   onAccount: () => void;
+  onWallet?: () => void;
   onOrders: () => void;
   onBag: () => void;
 };
@@ -61,7 +62,13 @@ export default function ShopNavigation(p: Props) {
     };
   }, []);
   const [mode, setMode] = useState<"search" | "menu" | "">("");
-  const [term, setTerm] = useState("");
+  const [term, setTerm] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("search") || "";
+    } catch {
+      return "";
+    }
+  });
   const [matches, setMatches] = useState<Product[]>([]);
   const [status, setStatus] = useState("");
   const [recent, setRecent] = useState<string[]>(() => {
@@ -162,7 +169,7 @@ export default function ShopNavigation(p: Props) {
             browse("", term);
           }}
         >
-          <Search size={19} aria-hidden="true" />
+          <Search size={18} aria-hidden="true" />
           <input
             aria-label={translate("Search entire catalogue", "पूरी उत्पाद सूची में खोजें")}
             placeholder={translate("What are you looking for?", "आप क्या ढूँढ रहे हैं?")}
@@ -171,8 +178,18 @@ export default function ShopNavigation(p: Props) {
             maxLength={150}
             autoComplete="off"
           />
+          {term && (
+            <button
+              type="button"
+              className="navSearchClear"
+              aria-label={translate("Clear search", "खोज साफ़ करें")}
+              onClick={() => setTerm("")}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          )}
           <button type="submit" aria-label={translate("Search products in catalogue", "उत्पाद सूची में उत्पाद खोजें")}>
-            <ArrowRight size={19} aria-hidden="true" />
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
         </form>
         <nav aria-label={translate("Shopping navigation", "खरीदारी नेविगेशन")}>
@@ -235,7 +252,7 @@ export default function ShopNavigation(p: Props) {
               onClick={p.onBag}
             >
               <ShoppingBag size={17} aria-hidden="true" />
-              <span>{translate("Bag", "कार्ट")}</span> <b>{p.quantity}</b>
+              <span>{translate("Cart", "कार्ट")}</span> <b>{p.quantity}</b>
               <span className="sr-only">
                 {translate(p.quantity === 1 ? " item" : " items", " उत्पाद")}
               </span>
@@ -318,7 +335,7 @@ export default function ShopNavigation(p: Props) {
                   browse("", term);
                 }}
               >
-                <Search aria-hidden="true" />
+                <Search size={18} aria-hidden="true" />
                 <input
                   ref={input}
                   value={term}
@@ -328,8 +345,21 @@ export default function ShopNavigation(p: Props) {
                   autoComplete="off"
                   maxLength={150}
                 />
-                <button aria-label={translate("Show all results", "सभी नतीजे देखें")}>
-                  <ArrowRight />
+                {term && (
+                  <button
+                    type="button"
+                    className="navSearchClear"
+                    aria-label={translate("Clear search", "खोज साफ़ करें")}
+                    onClick={() => {
+                      setTerm("");
+                      input.current?.focus();
+                    }}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                )}
+                <button type="submit" aria-label={translate("Show all results", "सभी नतीजे देखें")}>
+                  <ArrowRight size={18} aria-hidden="true" />
                 </button>
               </form>
               {!term && recent.length > 0 && (
@@ -408,6 +438,14 @@ export default function ShopNavigation(p: Props) {
                     p.onOrders();
                   }}
                 >{translate("My orders", "मेरे ऑर्डर")}</button>
+                {p.onWallet ? (
+                  <button
+                    onClick={() => {
+                      setMode("");
+                      p.onWallet?.();
+                    }}
+                  >{translate("OHO Wallet", "ओहो वॉलेट")}</button>
+                ) : null}
                 <a href="/all-india">{translate("All India Products", "पूरे भारत के उत्पाद")}</a>
                 <a href="/refer-and-earn">{translate("Refer & Earn", "रेफ़र करें और कमाएँ")}</a>
                 <a className="navDownloadLink" href="/#download-app" onClick={() => setMode("")}><Smartphone size={18} aria-hidden="true" />{translate("Get the app", "ऐप डाउनलोड करें")}</a>

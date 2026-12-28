@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { request, currency, type Option, type Totals } from "./api";
-import { Banknote, CreditCard, Wallet } from "lucide-react";
+import AddressEditor, { type ShippingAddress } from "./AddressEditor";
+import { request, currency, type Totals, type Line } from "./api";
+import { Banknote, CreditCard, Wallet, Pencil, Plus } from "lucide-react";
 import { useStoreI18n } from "../i18n/LanguageProvider";
+import {
+  collectRazorpayPayment,
+  type RazorpayOrderDetails,
+  type RazorpayResult,
+} from "./razorpay";
 
 /** Online order awaiting payment: kept so a dismissed payment can be retried on the same Razorpay order. */
 export type PendingPayment = {
   orderId: string;
   orderNumber?: string;
   requiresPayment?: boolean;
-  razorpay?: { keyId: string; orderId: string; amountPaise: number; currency: string };
+  razorpay?: RazorpayOrderDetails;
 };
-type RazorpayResult = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
 type SavedPayment = PendingPayment & { savedAt: number; totals: Totals; addressId?: string; proof?: RazorpayResult };
 const paymentStorageKey = (token: string) => "oho-pending-payment-" + token.slice(-24);
 
@@ -34,81 +39,71 @@ function savePendingPayment(token: string, payment: SavedPayment | null) {
     // Payment can still be retried in this view when browser storage is unavailable.
   }
 }
-type RazorpayCtor = new (options: object) => { open(): void; on(event: string, fn: (r: { error?: { description?: string } }) => void): void };
-
-function loadRazorpay(): Promise<RazorpayCtor> {
-  const w = window as unknown as { Razorpay?: RazorpayCtor };
-  if (w.Razorpay) return Promise.resolve(w.Razorpay);
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => (w.Razorpay ? resolve(w.Razorpay) : reject(Error("The payment window could not load.")));
-    script.onerror = () => reject(Error("The payment window could not load. Check your connection."));
-    document.head.append(script);
-  });
-}
-
-/** Opens Razorpay (UPI, cards, net banking). Resolves only on success; closing the window rejects. */
 export async function collectPayment(p: PendingPayment): Promise<RazorpayResult> {
   if (!p.razorpay) throw Error("The server did not return payment details.");
-  const Razorpay = await loadRazorpay();
-  return new Promise((resolve, reject) => {
-    // Razorpay lets the shopper retry inside the window after a failure, so only closing it ends the attempt.
-    let lastFailure = "";
-    const rzp = new Razorpay({
-      key: p.razorpay!.keyId,
-      order_id: p.razorpay!.orderId,
-      amount: p.razorpay!.amountPaise,
-      currency: p.razorpay!.currency,
-      name: "OHO E-Bazar",
-      description: p.orderNumber ? "Order " + p.orderNumber : "Order payment",
-      theme: { color: "#F5A524" },
-      handler: resolve,
-      modal: { ondismiss: () => reject(Error(lastFailure || "Payment was not completed.")) },
-    });
-    rzp.on("payment.failed", (r) => {
-      lastFailure = r?.error?.description || "Payment failed.";
-    });
-    rzp.open();
-  });
+  return collectRazorpayPayment(
+    p.razorpay,
+    p.orderNumber ? "Order " + p.orderNumber : "Order payment",
+  );
 }
-type Address = {
-  _id: string;
-  fullName: string;
-  addressLine?: string;
-  houseNoBuilding: string;
-  roadAreaColony: string;
-  city: string;
-  cityId?: string;
-  subDistrictId?: string;
-  phone?: string;
-  houseNo?: string;
-  buildingName?: string;
-  roadName?: string;
-  areaColony?: string;
-  pincode: string;
-  ecomAvailable?: boolean;
-};
+type Address = ShippingAddress;
 type Method = { type: string; isActive: boolean };
+// Keep the location comparison consistent with ecomCheckout's server validation.
+const locationToken = (value?: string) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+function addressMatchesCart(address: Address, lines: Line[]) {
+  return address.ecomAvailable !== false && lines.every(({ vendor }) => !vendor || (
+    !!locationToken(vendor.city) && !!locationToken(vendor.subDistrict) &&
+    locationToken(vendor.city) === locationToken(address.city) &&
+    locationToken(vendor.subDistrict) === locationToken(address.subDistrict)
+  ));
+}
+function deliveryMismatchReason(
+  address: Address,
+  lines: Line[],
+  translate: (en: string, hi: string) => string,
+) {
+  if (address.ecomAvailable === false) {
+    return (
+      address.ecomUnavailableReason ||
+      translate(
+        "E-commerce delivery is not enabled for this tehsil.",
+        "इस तहसील में ई-कॉमर्स डिलीवरी उपलब्ध नहीं है।",
+      )
+    );
+  }
+  const seller = lines.find((line) => line.vendor)?.vendor;
+  if (seller?.city && seller?.subDistrict) {
+    return translate(
+      `This seller only delivers in ${seller.subDistrict}, ${seller.city}. Choose a matching address.`,
+      `यह विक्रेता केवल ${seller.subDistrict}, ${seller.city} में डिलीवरी करता है। मेल खाता पता चुनें।`,
+    );
+  }
+  return translate(
+    "This address is outside this seller’s delivery area. Choose the same city and tehsil as the seller.",
+    "यह पता विक्रेता के डिलीवरी क्षेत्र से बाहर है। विक्रेता वाला शहर और तहसील चुनें।",
+  );
+}
 export default function Checkout({
   token,
   totals,
   onPlaced,
   onSubmitting,
+  onManageWallet,
 }: {
   token: string;
   totals: Totals;
   onPlaced: (id: string) => void;
   onSubmitting: (value: boolean) => void;
+  onManageWallet?: () => void;
 }) {
   const { lang, translate } = useStoreI18n();
   const [addresses, setAddresses] = useState<Address[]>([]),
     [address, setAddress] = useState(""),
     [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Address | null>(null);
-  const [cities, setCities] = useState<Option[]>([]),
-    [districts, setDistricts] = useState<Option[]>([]),
-    [city, setCity] = useState("");
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [cartLines, setCartLines] = useState<Line[]>([]);
+  const [deliveryChecked, setDeliveryChecked] = useState(false);
   const [methods, setMethods] = useState<Method[]>([]),
     [method, setMethod] = useState(""),
     [error, setError] = useState(""),
@@ -118,24 +113,37 @@ export default function Checkout({
   const pending = useRef<SavedPayment | null>(readPendingPayment(token));
   const [awaitingPayment, setAwaitingPayment] = useState(pending.current?.orderNumber || pending.current?.orderId || "");
   const bill = pending.current?.totals || totals;
+  const walletUnavailable = walletBalance === null || walletBalance < bill.grandTotal;
+  const canDeliver = deliveryChecked && cartLines.length > 0 && addresses.some((row) => row._id === address && addressMatchesCart(row, cartLines));
+  useEffect(() => {
+    if (method === "wallet" && walletUnavailable) setMethod(methods.find((m) => m.type !== "wallet")?.type || "");
+  }, [method, walletUnavailable, methods]);
   useEffect(() => {
     let active = true;
     setBusy(true);
+    setDeliveryChecked(false);
     setError("");
     Promise.all([
       request<Address>("/user/shipping-addresses", token),
       request<{ payment_methods: Method[] }>("/public/app-config"),
+      request<{ walletBalance: number }>("/user/wallet", token).catch(() => null),
+      request<Line>("/user/cart", token),
     ])
-      .then(([a, c]) => {
+      .then(([a, c, wallet, cart]) => {
         if (!active) return;
         const available = (c.data[0]?.payment_methods ?? []).filter(
           (m) => m.isActive && ["wallet", "cod", "online"].includes(m.type),
         );
         setAddresses(a.data);
-        setAddress(pending.current ? pending.current.addressId || "" : a.data.find((r) => r.ecomAvailable !== false)?._id ?? "");
+        setCartLines(cart.data);
+        setDeliveryChecked(true);
+        setAddress(pending.current ? pending.current.addressId || "" : a.data.find((r) => addressMatchesCart(r, cart.data))?._id ?? "");
         setAdding(!a.data.length);
         setMethods(available);
-        setMethod(pending.current ? "online" : available[0]?.type ?? "");
+        const balance = wallet?.data[0]?.walletBalance;
+        const validBalance = typeof balance === "number" && Number.isFinite(balance) ? balance : null;
+        setWalletBalance(validBalance);
+        setMethod(pending.current ? "online" : available.find((m) => m.type !== "wallet" || (validBalance !== null && validBalance >= totals.grandTotal))?.type ?? "");
       })
       .catch((e) => active && setError(e.message))
       .finally(() => active && setBusy(false));
@@ -143,60 +151,9 @@ export default function Checkout({
       active = false;
     };
   }, [token, version]);
-  useEffect(() => {
-    if (!adding) return;
-    let active = true;
-    request<Option>("/public/cities")
-      .then((r) => {
-        if (active) setCities(r.data);
-      })
-      .catch((e) => active && setError(e.message));
-    return () => {
-      active = false;
-    };
-  }, [adding, version]);
-  useEffect(() => {
-    setDistricts([]);
-    if (!city) return;
-    let active = true;
-    request<Option>("/public/cities/" + city + "/sub-districts")
-      .then((r) => active && setDistricts(r.data))
-      .catch((e) => active && setError(e.message));
-    return () => {
-      active = false;
-    };
-  }, [city]);
-  async function saveAddress(form: HTMLFormElement) {
-    setError("");
-    setBusy(true);
-    try {
-      const fields = Object.fromEntries(new FormData(form));
-      const r = await request<Address>(
-        "/user/shipping-address" + (editing ? "/" + editing._id : ""),
-        token,
-        {
-          ...fields,
-          city: cities.find((c) => c._id === city)?.name,
-        },
-        undefined,
-        editing ? "PATCH" : "POST",
-      );
-      const a = r.data[0];
-      setAddresses((prev) =>
-        editing
-          ? prev.map((row) => (row._id === a._id ? a : row))
-          : [...prev, a],
-      );
-      setAddress(a.ecomAvailable === false ? "" : a._id);
-      setAdding(false);
-      setEditing(null);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
   async function place() {
+    if (!pending.current && !canDeliver) return;
+    if (method === "wallet" && walletUnavailable) return;
     if (placing.current || (!pending.current && (!address || !method))) return;
     placing.current = true;
     onSubmitting(true);
@@ -265,98 +222,19 @@ export default function Checkout({
       )}
       <fieldset className="checkoutDelivery" aria-label={translate("Delivery address", "डिलीवरी का पता")} disabled={!!awaitingPayment || busy}>
       <h3>{translate("Delivery address", "डिलीवरी का पता")}</h3>
+      {deliveryChecked && !busy && !awaitingPayment && addresses.length > 0 && !addresses.some((row) => addressMatchesCart(row, cartLines)) && (
+        <p role="status">{translate("None of your saved addresses match this seller’s city and tehsil. Add a matching delivery address or shop from a seller in your area.", "आपके सहेजे गए पतों का शहर और तहसील इस विक्रेता से नहीं मिलता। सही डिलीवरी पता जोड़ें या अपने क्षेत्र के विक्रेता से खरीदें।")}</p>
+      )}
       {busy && !addresses.length && !adding ? (
         <p role="status">{translate("Loading delivery and payment options…", "डिलीवरी और भुगतान के विकल्प लोड हो रहे हैं…")}</p>
       ) : adding ? (
-        <form
-          className="formGrid"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void saveAddress(e.currentTarget);
-          }}
-        >
-          {(
-            [
-              ["fullName", translate("Full name", "पूरा नाम")],
-              ["phone", translate("Mobile number", "मोबाइल नंबर")],
-              ["houseNoBuilding", translate("House or building", "मकान या भवन")],
-              ["roadAreaColony", translate("Street or locality", "सड़क या मोहल्ला")],
-              ["pincode", translate("PIN code", "पिन कोड")],
-            ] as const
-          ).map(([key, label]) => (
-            <label key={key}>
-              {label}
-              <input
-                name={key}
-                defaultValue={
-                  editing
-                    ? key === "houseNoBuilding"
-                      ? [editing.houseNo, editing.buildingName]
-                          .filter(Boolean)
-                          .join(", ")
-                      : key === "roadAreaColony"
-                        ? [editing.roadName, editing.areaColony]
-                            .filter(Boolean)
-                            .join(", ")
-                        : editing[key]
-                    : ""
-                }
-                required
-                pattern={
-                  key === "phone"
-                    ? "[0-9]{10}"
-                    : key === "pincode"
-                      ? "[0-9]{6}"
-                      : undefined
-                }
-                inputMode={
-                  ["phone", "pincode"].includes(key) ? "numeric" : "text"
-                }
-              />
-            </label>
-          ))}
-          <label>
-            {translate("City", "शहर")}
-            <select
-              value={city}
-              required
-              onChange={(e) => setCity(e.target.value)}
-            >
-              <option value="">{translate("Choose city", "शहर चुनें")}</option>
-              {cities.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {translate("Tehsil", "तहसील")}
-            <select
-              name="subDistrictId"
-              required
-              key={city + districts.length}
-              defaultValue={
-                editing?.cityId === city ? editing.subDistrictId : ""
-              }
-            >
-              <option value="">{translate("Choose tehsil", "तहसील चुनें")}</option>
-              {districts.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="primary" disabled={busy}>
-            {translate("Save address", "पता सहेजें")}
-          </button>
-          {addresses.length > 0 && (
-            <button type="button" onClick={() => setAdding(false)}>
-              {translate("Use saved address", "सहेजा गया पता चुनें")}
-            </button>
-          )}
-        </form>
+        <AddressEditor key={editing?._id || "new"} token={token} initial={editing}
+          onCancel={() => { setAdding(false); setEditing(null); }}
+          onSaved={(saved) => {
+            setAddresses((prev) => editing ? prev.map((row) => row._id === saved._id ? saved : row) : [...prev, saved]);
+            setAddress(addressMatchesCart(saved, cartLines) ? saved._id : "");
+            setAdding(false); setEditing(null);
+          }} />
       ) : (
         <>
           {addresses.map((a) => (
@@ -365,7 +243,7 @@ export default function Checkout({
                 type="radio"
                 name="address"
                 checked={address === a._id}
-                disabled={a.ecomAvailable === false}
+                disabled={!deliveryChecked || !addressMatchesCart(a, cartLines)}
                 onChange={() => setAddress(a._id)}
               />
               <span>
@@ -375,35 +253,39 @@ export default function Checkout({
                   [a.houseNoBuilding, a.roadAreaColony, a.city, a.pincode]
                     .filter(Boolean)
                     .join(", ")}
-                {a.ecomAvailable === false && translate(" · Outside delivery area", " · डिलीवरी क्षेत्र के बाहर")}
+                {!addressMatchesCart(a, cartLines) && (
+                  <small className="checkoutDeliveryReason">
+                    {deliveryMismatchReason(a, cartLines, translate)}
+                  </small>
+                )}
               </span>
             </label>
           ))}
+          <div className="checkoutAddressActions">
           {address && (
             <button
-              className="textBtn"
+              className="checkoutAddressAction"
               onClick={() => {
                 const a = addresses.find((row) => row._id === address);
                 if (a) {
                   setEditing(a);
-                  setCity(a.cityId || "");
                   setAdding(true);
                 }
               }}
             >
-              {translate("Edit selected address", "चुना गया पता बदलें")}
+              <Pencil size={16} aria-hidden="true" /> {translate("Edit selected address", "चुना गया पता बदलें")}
             </button>
           )}
           <button
-            className="textBtn"
+            className="checkoutAddressAction checkoutAddressAction--add"
             onClick={() => {
               setEditing(null);
-              setCity("");
               setAdding(true);
             }}
           >
-            {translate("Add delivery address", "डिलीवरी का पता जोड़ें")}
+            <Plus size={17} aria-hidden="true" />{translate("Add delivery address", "डिलीवरी का पता जोड़ें")}
           </button>
+          </div>
         </>
       )}
       </fieldset>
@@ -411,17 +293,34 @@ export default function Checkout({
         <aside className="checkoutPayment" aria-label={translate("Payment and order summary", "भुगतान और ऑर्डर का सारांश")}>
           <h3>{translate("Payment", "भुगतान")}</h3>
           {methods.map((m) => (
-            <label className="choice" key={m.type}>
+            <div key={m.type}>
+            <label className="choice">
               <input
                 type="radio"
                 name="method"
                 checked={method === m.type}
-                disabled={!!awaitingPayment}
+                disabled={!!awaitingPayment || (m.type === "wallet" && walletUnavailable)}
                 onChange={() => setMethod(m.type)}
               />
               {m.type === "cod" ? <Banknote /> : m.type === "online" ? <CreditCard /> : <Wallet />}
               {m.type === "cod" ? translate("Cash on delivery", "डिलीवरी पर नकद भुगतान") : m.type === "online" ? translate("UPI, card or net banking", "UPI, कार्ड या नेट बैंकिंग") : translate("OHO wallet", "ओहो वॉलेट")}
             </label>
+            {m.type === "wallet" ? (
+              <small className="walletAvailability">
+                {walletBalance === null
+                  ? translate("Wallet balance unavailable. Choose another payment method.", "वॉलेट बैलेंस उपलब्ध नहीं है। दूसरा भुगतान विकल्प चुनें।")
+                  : `${translate("Available balance", "उपलब्ध बैलेंस")}: ${currency(walletBalance)}${walletUnavailable ? ` · ${translate("Insufficient balance", "अपर्याप्त बैलेंस")}` : ""}`}
+                {onManageWallet ? (
+                  <>
+                    {" · "}
+                    <button type="button" className="textBtn" onClick={onManageWallet}>
+                      {translate("Add money", "पैसे जोड़ें")}
+                    </button>
+                  </>
+                ) : null}
+              </small>
+            ) : null}
+            </div>
           ))}
           {!busy && !methods.length && (
             <p>{translate("No supported payment method is currently available.", "अभी कोई समर्थित भुगतान विकल्प उपलब्ध नहीं है।")}</p>
@@ -445,7 +344,7 @@ export default function Checkout({
           </div>
           <button
             className="primary wide"
-            disabled={busy || (!awaitingPayment && (!address || !method))}
+            disabled={busy || (!awaitingPayment && (!canDeliver || !address || !method || (method === "wallet" && walletUnavailable)))}
             onClick={place}
           >
             {busy

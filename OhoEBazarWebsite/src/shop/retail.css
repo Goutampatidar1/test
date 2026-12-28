@@ -1,4 +1,4 @@
-﻿.retailStore {
+.retailStore {
   color-scheme: light;
   --bg: #f5f3ef;
   --bg-elev-1: #fff;
@@ -494,12 +494,22 @@
 .retailStore .sort {
   min-height: 46px;
   border: 1px solid #c8b8a5;
-  border-radius: 8px;
+  border-radius: 999px;
   background: #fffdfa;
-  padding-inline: 12px;
+  padding: 0 14px;
+}
+.retailStore .searchBox:focus-within {
+  border-color: #bd5b22;
+  box-shadow: 0 0 0 3px rgb(255 122 26 / 0.22);
+}
+.retailStore .searchBox > svg {
+  color: #7b6e61;
 }
 .retailStore .searchBox input {
   min-width: 0;
+}
+.retailStore .searchBox input:focus-visible {
+  outline: none;
 }
 .retailStore .catalogRefine {
   gap: 16px;

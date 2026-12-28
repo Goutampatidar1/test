@@ -1,6 +1,9 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { request, type Option } from "./api";
 import { useStoreI18n } from "../i18n/LanguageProvider";
+import { MapPin, ArrowRight } from "lucide-react";
+import AccountFeedback from "./AccountFeedback";
+import "./shopping-area.css";
 
 export type DeliveryArea = {
   city?: string;
@@ -24,6 +27,7 @@ export default function ShoppingArea({ token, current, onSaved }: {
   const [district, setDistrict] = useState(current?.subDistrictId || "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ title: string; message: string; success: boolean; area?: DeliveryArea } | null>(null);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -57,19 +61,38 @@ export default function ShoppingArea({ token, current, onSaved }: {
       }, undefined, "PATCH");
       const area = r.data[0]?.user;
       if (!hasDeliveryArea(area)) throw Error(translate("The delivery area could not be saved.", "डिलीवरी क्षेत्र सहेजा नहीं जा सका।"));
-      onSaved(area);
+      setFeedback({
+        success: true,
+        title: translate("Delivery area saved", "डिलीवरी क्षेत्र सहेजा गया"),
+        message: translate(
+          "Your delivery city and tehsil have been updated.",
+          "आपका डिलीवरी शहर और तहसील अपडेट कर दिए गए हैं।",
+        ),
+        area,
+      });
     } catch (e) {
-      setError((e as Error).message);
+      const msg = (e as Error).message;
+      setError(msg);
+      setFeedback({
+        success: false,
+        title: translate("Could not save area", "क्षेत्र सहेजा नहीं जा सका"),
+        message: msg,
+      });
     } finally {
       setBusy(false);
     }
   }
 
-  return <>
-    <h2 lang={lang}>{translate("Choose your delivery area", "अपना डिलीवरी क्षेत्र चुनें")}</h2>
-    <form className="authForm" lang={lang} onSubmit={e => { e.preventDefault(); void save(); }}>
+  return <section className="deliveryAreaCard" lang={lang} aria-labelledby="delivery-area-heading">
+    <div className="deliveryAreaCard__icon" aria-hidden="true"><MapPin size={27} /></div>
+    <p className="deliveryAreaCard__eyebrow">{translate("SHOP LOCAL", "स्थानीय खरीदारी")}</p>
+    <h2 id="delivery-area-heading">{translate("Choose your delivery area", "अपना डिलीवरी क्षेत्र चुनें")}</h2>
+    <p className="deliveryAreaCard__lead">{translate("Select your city and tehsil to discover shops that deliver to your area.", "अपने क्षेत्र में डिलीवरी करने वाली दुकानें देखने के लिए शहर और तहसील चुनें।")}</p>
+    <form className="deliveryAreaForm" onSubmit={e => { e.preventDefault(); void save(); }}>
+      <div className="deliveryAreaForm__fields">
       <label>{translate("City", "शहर")}
         <select required value={city} onChange={e => {
+          if (e.target.value === city) return;
           setCity(e.target.value);
           setDistrict("");
           setDistricts([]);
@@ -84,8 +107,21 @@ export default function ShoppingArea({ token, current, onSaved }: {
           {districts.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
         </select>
       </label>
+      </div>
       {error && <p role="alert">{error}</p>}
-      <button className="primary" disabled={busy || !city || !district}>{translate("Show products in my area", "मेरे क्षेत्र के उत्पाद दिखाएँ")}</button>
+      <button className="primary" disabled={busy || !city || !district}>{busy ? translate("Saving…", "सहेज रहे हैं…") : translate("Show products in my area", "मेरे क्षेत्र के उत्पाद दिखाएँ")}<ArrowRight size={18} aria-hidden="true" /></button>
     </form>
-  </>;
+    {feedback ? (
+      <AccountFeedback
+        title={feedback.title}
+        message={feedback.message}
+        success={feedback.success}
+        onClose={() => {
+          const savedArea = feedback.area;
+          setFeedback(null);
+          if (savedArea) onSaved(savedArea);
+        }}
+      />
+    ) : null}
+  </section>;
 }

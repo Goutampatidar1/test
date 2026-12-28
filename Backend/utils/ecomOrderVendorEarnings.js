@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Product = require("../models/other/product");
 const Vendor = require("../models/entity/vendor");
-const { AppConfig } = require("../models");
+const { orderCommissionPercent } = require("./orderCommission");
 const { creditVendorOrderEarning } = require("./vendorWallet");
 
 function toObjectId(value) {
@@ -58,11 +58,6 @@ function filterVendorItems(order, productIdSet, vendorId) {
   return (order.items ?? []).filter((item) => itemBelongsToVendor(item, vendorId, productIdSet));
 }
 
-async function getVendorCommissionPercent() {
-  const config = await AppConfig.findOne().select("commissions").lean();
-  const row = (config?.commissions ?? []).find((entry) => entry.type === "Vendor");
-  return Number(row?.percentage) || 0;
-}
 
 function buildVendorEarningsAmount(order, vendorItems, commissionPercent) {
   const merchandise = sumItemMerchandise(vendorItems);
@@ -105,7 +100,7 @@ async function creditVendorEarningsForDeliveredOrder(orderDoc) {
   const vendorIds = collectVendorIdsFromOrder(order);
   if (!vendorIds.length) return [];
 
-  const commissionPercent = await getVendorCommissionPercent();
+  const commissionPercent = orderCommissionPercent(order);
   const customerName = order.addressSnapshot?.fullName || order.addressSnapshot?.name || "";
   const credited = [];
 
@@ -142,7 +137,6 @@ function groupOrderItemsByVendor(order, productVendorMap) {
 async function buildAdminEcomPaymentSummariesForOrders(orders = []) {
   if (!orders.length) return new Map();
 
-  const commissionPercent = await getVendorCommissionPercent();
   const productIds = [
     ...new Set(
       orders
@@ -182,6 +176,7 @@ async function buildAdminEcomPaymentSummariesForOrders(orders = []) {
 
   for (const order of orders) {
     const groups = groupOrderItemsByVendor(order, productVendorMap);
+    const commissionPercent = orderCommissionPercent(order);
     let adminCommission = 0;
     let vendorAmount = 0;
     const vendorNames = [];

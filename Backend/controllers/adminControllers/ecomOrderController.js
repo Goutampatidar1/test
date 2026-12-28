@@ -1,4 +1,5 @@
 const Order = require("../../models/other/order");
+const { snapshotVendorCommissionPercent } = require("../../utils/orderCommission");
 const Product = require("../../models/other/product");
 const Vendor = require("../../models/entity/vendor");
 const User = require("../../models/entity/user");
@@ -329,6 +330,7 @@ exports.createOrder = asyncHandler(async (req, res) => {
   if (placedAt && Number.isNaN(placedAt.getTime())) throw new AppError("Invalid placedAt", 400);
 
   const order = await Order.create({
+    vendorCommissionPercent: await snapshotVendorCommissionPercent(),
     orderNumber,
     user,
     items,

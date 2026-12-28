@@ -56,14 +56,11 @@
     margin: 0;
   }
   .navHeading button,
-  .navSearch button {
+  .navSearch button[type="submit"] {
     display: grid;
     place-items: center;
     min-width: 44px;
     min-height: 44px;
-  }
-  .navSearch {
-    border-bottom: 2px solid var(--saffron);
   }
   .navSearch input {
     flex: 1;
@@ -71,7 +68,7 @@
     background: transparent;
     color: inherit;
     border: 0;
-    padding: 12px 2px;
+    padding: 10px 2px;
   }
   .shopNavDialog h3 {
     font-size: 0.78rem;
@@ -236,6 +233,9 @@
 }
 .store .bar .brand img {
   background: #fff4e4;
+  border: 1px solid #e3d2be;
+  box-shadow: 0 1px 2px rgb(73 48 31 / 0.06);
+  box-sizing: border-box;
 }
 .store .bar nav :is(a, button):hover {
   color: #a8460a;
@@ -283,46 +283,88 @@
     grid-row: 1;
   }
   .store .bar .brand img {
-    width: 108px;
+    width: 112px;
     height: 48px;
+    padding: 4px 8px;
     object-fit: contain;
-    border-radius: 7px;
+    border-radius: 9px;
   }
   .store .bar .navDesktopSearch {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     grid-column: 2;
     grid-row: 1;
     width: 100%;
-    padding: 3px 4px 3px 14px;
+    max-width: 620px;
+    justify-self: center;
+    padding: 4px 4px 4px 16px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 999px;
     background: var(--bg-elev-1);
     color: var(--text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .store .bar .navDesktopSearch:hover {
+    border-color: #c8b6a2;
+  }
+  .store .bar .navDesktopSearch:focus-within {
+    border-color: #bd5b22;
+    box-shadow: 0 0 0 3px rgb(255 122 26 / 0.22);
+  }
+  .store .bar .navDesktopSearch > svg {
+    flex-shrink: 0;
+    color: var(--text-muted);
   }
   .store .bar .navDesktopSearch input {
     width: 100%;
     min-width: 0;
-    min-height: 40px;
+    min-height: 38px;
     background: transparent;
     color: inherit;
     border: 0;
+    outline: none;
     font-size: 0.95rem;
   }
-  .store .bar .navDesktopSearch input::placeholder {
-    color: var(--text);
-    opacity: 0.75;
+  .store .bar .navDesktopSearch input:focus-visible {
+    outline: none;
   }
-  .store .bar .navDesktopSearch button {
+  .store .bar .navDesktopSearch input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.9;
+  }
+  .store .bar .navDesktopSearch button[type="submit"] {
     display: grid;
     place-items: center;
     width: 40px;
     height: 40px;
     flex-shrink: 0;
-    border-radius: 7px;
+    border-radius: 999px;
     background: var(--saffron);
     color: var(--on-accent);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+  .store .bar .navDesktopSearch button[type="submit"]:hover {
+    background: #eb6b10;
+  }
+  .store .bar .navDesktopSearch .navSearchClear,
+  .shopNavDialog .navSearch .navSearchClear {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .store .bar .navDesktopSearch .navSearchClear:hover,
+  .shopNavDialog .navSearch .navSearchClear:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
   }
   .store .bar nav {
     grid-column: 1 / -1;
@@ -446,13 +488,31 @@
   background: #ebddca;
 }
 .shopNavDialog .navSearch {
-  padding: 5px 8px 5px 12px;
+  gap: 10px;
+  padding: 4px 4px 4px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--bg-elev-1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.shopNavDialog .navSearch button {
-  border-radius: 8px;
+.shopNavDialog .navSearch:focus-within {
+  border-color: #bd5b22;
+  box-shadow: 0 0 0 3px rgb(255 122 26 / 0.22);
+}
+.shopNavDialog .navSearch > svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+.shopNavDialog .navSearch input:focus-visible {
+  outline: none;
+}
+.shopNavDialog .navSearch button[type="submit"] {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  flex-shrink: 0;
+  border-radius: 999px;
   background: var(--saffron);
   color: var(--on-accent);
 }
@@ -498,8 +558,8 @@
   }
 }
 
-.store .bar .navDesktopSearch button,
-.shopNavDialog .navSearch button,
+.store .bar .navDesktopSearch button[type="submit"],
+.shopNavDialog .navSearch button[type="submit"],
 .store .barTools .bagButton {
   background: #ff7a1a;
   color: #251507;

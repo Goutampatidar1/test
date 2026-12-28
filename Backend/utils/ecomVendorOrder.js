@@ -1,9 +1,9 @@
-const mongoose = require("mongoose");
+﻿const mongoose = require("mongoose");
 const Order = require("../models/other/order");
 const Product = require("../models/other/product");
 const User = require("../models/entity/user");
 const DeliveryBoy = require("../models/entity/deliveryboy");
-const { AppConfig } = require("../models");
+const { orderCommissionPercent } = require("./orderCommission");
 const AppError = require("./AppError");
 const { formatInrAmount } = require("./publicProductList");
 const { toAbsoluteUploadUrl } = require("./mediaUrl");
@@ -152,7 +152,7 @@ function sumItemQuantities(items) {
 
 /**
  * Split order.shippingCharge across vendors by *merchandise* share (order.subTotal).
- * Never pass tax-inclusive line totals here — that inflated ₹40 → ₹47.2 (≈ ×1.18).
+ * Never pass tax-inclusive line totals here â€” that inflated â‚¹40 â†’ â‚¹47.2 (â‰ˆ Ã—1.18).
  */
 function computeVendorShippingShare(order, vendorMerchandiseTotal) {
   const orderShipping = money(order.shippingCharge);
@@ -160,7 +160,7 @@ function computeVendorShippingShare(order, vendorMerchandiseTotal) {
   const vendorMerch = money(vendorMerchandiseTotal);
   if (orderShipping <= 0 || orderSub <= 0 || vendorMerch <= 0) return 0;
 
-  // Single-vendor / full merchandise match → exact configured shipping (e.g. ₹40).
+  // Single-vendor / full merchandise match â†’ exact configured shipping (e.g. â‚¹40).
   if (Math.abs(vendorMerch - orderSub) <= 0.05) {
     return orderShipping;
   }
@@ -266,11 +266,6 @@ function summarizeVendorLineMoney(vendorItems, productMap = new Map()) {
   return { productPrice, taxAmount, taxPercent, taxType };
 }
 
-async function getVendorCommissionPercent() {
-  const config = await AppConfig.findOne().select("commissions").lean();
-  const row = (config?.commissions ?? []).find((entry) => entry.type === "Vendor");
-  return Number(row?.percentage) || 0;
-}
 
 function isEarningEligible(order) {
   const orderStatus = String(order.orderStatus || "").toLowerCase();
@@ -406,7 +401,7 @@ function buildVendorPaymentDetail(order, vendorItems, commissionPercent, product
   const shippingCost = computeVendorShippingShare(order, productPrice);
   const grossTotal = money(productPrice + taxAmount + shippingCost);
   const percent = Number(commissionPercent) || 0;
-  // Commission on merchandise (product price), not tax — matches vendor app payment breakdown.
+  // Commission on merchandise (product price), not tax â€” matches vendor app payment breakdown.
   const commissionAmount = money((productPrice * percent) / 100);
   const netTotal = money(Math.max(0, grossTotal - commissionAmount));
   const paymentMethodLabel =
@@ -684,7 +679,6 @@ async function hydrateVendorOrderContext(vendorId, orders, baseUrl) {
   const driverMap = new Map(drivers.map((driver) => [String(driver._id), driver]));
   const driverDeliveryCounts = await loadDriverDeliveryCounts(driverIds);
 
-  const commissionPercent = await getVendorCommissionPercent();
 
   return {
     vendorId: String(vendorId),
@@ -693,7 +687,6 @@ async function hydrateVendorOrderContext(vendorId, orders, baseUrl) {
     userMap,
     driverMap,
     driverDeliveryCounts,
-    commissionPercent,
     baseUrl,
   };
 }
@@ -743,7 +736,7 @@ function toVendorOrderCard(order, context) {
     totalAmount: vendorSubTotal,
     totalAmountLabel: formatInrAmount(vendorSubTotal),
     currency: "INR",
-    symbol: "₹",
+    symbol: "â‚¹",
     placedAt,
     orderDate: formatShortOrderDate(placedAt),
     groupDate: formatDateOnly(placedAt),
@@ -777,7 +770,7 @@ function toVendorOrderDetail(order, context) {
   const paymentDetail = buildVendorPaymentDetail(
     order,
     vendorItems,
-    context.commissionPercent,
+    orderCommissionPercent(order),
     context.productMap
   );
   const driverId = vendorFulfillment?.deliveryBoy || order.deliveryBoy;
@@ -951,7 +944,7 @@ async function computeVendorHomeStats(vendorId, productIdSet) {
   const filter = await buildVendorOrdersFilter(vendorId, productIdSet);
 
   const orders = await Order.find(filter)
-    .select("orderStatus paymentStatus paymentMethod items subTotal shippingCharge vendorFulfillments")
+    .select("orderStatus paymentStatus paymentMethod items subTotal shippingCharge vendorFulfillments vendorCommissionPercent")
     .lean();
 
   const needsBackfill = orders.filter((order) => !order.vendorFulfillments?.length);
@@ -968,11 +961,10 @@ async function computeVendorHomeStats(vendorId, productIdSet) {
 
   const refreshedOrders = needsBackfill.length
     ? await Order.find(filter)
-        .select("orderStatus paymentStatus paymentMethod items subTotal shippingCharge vendorFulfillments")
+        .select("orderStatus paymentStatus paymentMethod items subTotal shippingCharge vendorFulfillments vendorCommissionPercent")
         .lean()
     : orders;
 
-  const commissionPercent = await getVendorCommissionPercent();
   let totalEarnings = 0;
   let totalOrders = 0;
   let pendingOrders = 0;
@@ -991,7 +983,7 @@ async function computeVendorHomeStats(vendorId, productIdSet) {
 
     if (vendorStatus === "delivered" && isEarningEligible(order)) {
       const vendorItems = filterVendorItems(order, productIdSet, vendorId);
-      const paymentDetail = buildVendorPaymentDetail(order, vendorItems, commissionPercent, new Map());
+      const paymentDetail = buildVendorPaymentDetail(order, vendorItems, orderCommissionPercent(order), new Map());
       totalEarnings += paymentDetail.vendorEarnings;
     }
   }
@@ -1295,3 +1287,4 @@ module.exports = {
   toVendorOrderDetail,
   buildVendorPaymentDetail,
 };
+

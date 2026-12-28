@@ -1,3 +1,26 @@
+.store .storeBackToTop {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid #e4b88c;
+  border-radius: 50%;
+  background: #fff9f1;
+  color: #92410d;
+  box-shadow: 0 4px 16px #38200d26;
+  cursor: pointer;
+}
+.store .storeBackToTop[hidden] { display: none; }
+.store .storeBackToTop:hover { background: #ffead1; border-color: #ba6c29; }
+.store .storeBackToTop:focus-visible { outline: 3px solid #b85b18; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .store .storeBackToTop { right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); width: 44px; height: 44px; }
+}
 .store .marketFooter.modernFooter {
   --text: #2f271f;
   --text-muted: #716252;

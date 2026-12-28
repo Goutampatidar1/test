@@ -28,9 +28,11 @@ import { StaticPageView } from "./pages/StaticPageView.jsx";
 import { RegisterPage } from "./pages/RegisterPage.jsx";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage.jsx";
 import { AddProductPage } from "./pages/ecom/AddProductPage.jsx";
+import { ProductPage } from "./pages/ecom/ProductPage.jsx";
 import { EcomProductsPage } from "./pages/ecom/EcomProductsPage.jsx";
 import { AllIndiaProductsPage } from "./pages/ecom/AllIndiaProductsPage.jsx";
 import { EcomOrdersPage } from "./pages/ecom/EcomOrdersPage.jsx";
+import { EcomOrderDetailPage } from "./pages/ecom/EcomOrderDetailPage.jsx";
 
 export default function App() {
   return (
@@ -57,8 +59,11 @@ export default function App() {
           <Route path="products">
             <Route index element={<EcomProductsPage />} />
             <Route path="new" element={<AddProductPage />} />
+            <Route path=":productId/edit" element={<ProductPage editing />} />
+            <Route path=":productId" element={<ProductPage />} />
           </Route>
           <Route path="orders" element={<EcomOrdersPage />} />
+          <Route path="orders/:orderId" element={<EcomOrderDetailPage />} />
           <Route path="all-india-products" element={<AllIndiaProductsPage />} />
           <Route path="venues">
             <Route index element={<VenuesListPage />} />

@@ -92,32 +92,62 @@
   top: 0;
 }
 .recentShelf {
-  padding: 20px max(5vw, calc((100vw - 1450px) / 2)) 48px;
+  padding: 32px max(5vw, calc((100vw - 1450px) / 2)) 48px;
 }
 .recentShelf h2 {
+  margin: 0 0 24px;
   font:
     500 clamp(1.6rem, 3vw, 2.5rem) Georgia,
     serif;
 }
-.recentShelf > div {
-  display: flex;
+.recentShelf .recentShelfGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  overflow: auto;
 }
 .recentShelf a {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 18px;
+  gap: 14px;
   align-items: center;
-  flex: 0 0 auto;
-  padding: 8px 16px 8px 8px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
+  border-radius: 16px;
+  background: #fffdfa;
+  color: var(--text);
+  text-decoration: none;
 }
-.recentShelf img {
-  width: 50px;
-  height: 50px;
+.recentShelf a:hover { border-color: #c98a53; background: #fff7ed; }
+.recentShelf a:focus-visible { outline: 3px solid #b85b18; outline-offset: 3px; }
+.recentShelf a > span:not(.noPhoto) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.recentShelf a > img, .recentShelf a > .noPhoto {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  background: #f5f1ea;
   object-fit: contain;
+}
+.recentShelfArrow { color: #a24d13; }
+.recentShelf a > .noPhoto { display: grid; place-content: center; gap: 0; padding: 0; font-size: 0; overflow: hidden; }
+.recentShelf a > .noPhoto svg { width: 28px; height: 28px; color: #978673; }
+@media (max-width: 1000px) {
+  .recentShelf .recentShelfGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .recentShelf .recentShelfGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .recentShelf a { min-height: 92px; grid-template-columns: 60px minmax(0, 1fr) 18px; padding: 12px; }
+  .recentShelf a > img, .recentShelf a > .noPhoto { width: 60px; height: 60px; }
 }
 .fullProductPhoto {
   width: 100vw;

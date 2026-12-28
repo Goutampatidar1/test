@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUp, Gift, Smartphone } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useStoreI18n } from "../i18n/LanguageProvider";
 import type { Option } from "./api";
 import { FooterSupport } from "./FooterSupport";
@@ -7,7 +8,7 @@ import "./marketFooter.css";
 type Props = {
   categories: Option[];
   signedIn: boolean;
-  onAccount: (panel: "bag" | "account" | "history") => void;
+  onAccount: (panel: "bag" | "account" | "history" | "wallet") => void;
 };
 
 export default function MarketFooter({
@@ -16,7 +17,19 @@ export default function MarketFooter({
   onAccount,
 }: Props) {
   const { translate, categoryName } = useStoreI18n();
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  useEffect(() => {
+    const updateVisibility = () => setShowBackToTop(window.scrollY > Math.max(320, window.innerHeight * 0.65));
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    window.addEventListener("resize", updateVisibility);
+    return () => {
+      window.removeEventListener("scroll", updateVisibility);
+      window.removeEventListener("resize", updateVisibility);
+    };
+  }, []);
   return (
+    <>
     <footer className="marketFooter modernFooter">
       <div className="footerApp">
         <div>
@@ -80,7 +93,7 @@ export default function MarketFooter({
           </h2>
           <button onClick={() => onAccount(signedIn ? "bag" : "account")}>
             {signedIn
-              ? translate("Shopping bag", "शॉपिंग बैग")
+              ? translate("Shopping cart", "शॉपिंग कार्ट")
               : translate("Login", "लॉगिन")}
           </button>
           <button onClick={() => onAccount("history")}>
@@ -88,6 +101,9 @@ export default function MarketFooter({
           </button>
           <button onClick={() => onAccount("account")}>
             {translate("My account", "मेरा खाता")}
+          </button>
+          <button onClick={() => onAccount("wallet")}>
+            {translate("OHO wallet", "ओहो वॉलेट")}
           </button>
           <a href="/refer-and-earn">
             {translate("Refer & Earn", "रेफ़र करें और कमाएँ")}
@@ -105,11 +121,18 @@ export default function MarketFooter({
       <p className="footerWordmark" aria-hidden="true">ओहो ई-बाज़ार</p>
       <div className="footerBase">
         <span>© OHO E-Bazar</span>
-        <a href="#storefront-top">
-          {translate("Back to top", "ऊपर जाएँ")}{" "}
-          <ArrowUp size={15} aria-hidden="true" />
-        </a>
       </div>
     </footer>
+    <button
+      type="button"
+      className="storeBackToTop"
+      hidden={!showBackToTop}
+      aria-label={translate("Back to top", "ऊपर जाएँ")}
+      title={translate("Back to top", "ऊपर जाएँ")}
+      onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
+    >
+      <ArrowUp size={20} aria-hidden="true" />
+    </button>
+    </>
   );
 }

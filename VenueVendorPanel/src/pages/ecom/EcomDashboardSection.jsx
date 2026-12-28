@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { normalizeEcomProfileUser, vendorEcomGetDashboard, vendorEcomListProducts } from "../../api/vendorEcom.js";
+import { normalizeEcomProfileUser, vendorEcomGetDashboard, vendorEcomListProducts, vendorEcomListOrders } from "../../api/vendorEcom.js";
 import { vendorPanelGetMe } from "../../api/vendorPanelAuth.js";
 import { publicListCategories } from "../../api/publicCatalog.js";
 import { EcomStatIcon } from "../../components/ecom/EcomStatIcon.jsx";
@@ -52,6 +52,7 @@ export function EcomDashboardSection() {
           vendorEcomGetDashboard(),
           vendorEcomListProducts({ limit: 1 }).catch(() => ({ pagination: { total: 0 } })),
           publicListCategories({ mode: "ecom", limit: 12, includeEmpty: true }).catch(() => []),
+          vendorEcomListOrders({ limit: 5 }),
         ];
 
         if (ecomToken) {
@@ -64,7 +65,8 @@ export function EcomDashboardSection() {
         const data = results[0];
         const productsResult = results[1];
         const categoryRows = results[2];
-        const ecomProfile = ecomToken ? results[3] : null;
+        const recentResult = results[3];
+        const ecomProfile = ecomToken ? results[4] : null;
 
         if (ecomProfile?.user) {
           dispatch(setAccountUser({ mode: "ecom", user: normalizeEcomProfileUser(ecomProfile.user) }));
@@ -73,12 +75,12 @@ export function EcomDashboardSection() {
         const totalProducts = productsResult?.pagination?.total ?? 0;
         setProductCount(totalProducts);
         setStats({
-          newOrders: data?.newOrders?.length ?? data?.stats?.pendingOrders ?? 0,
+          newOrders: data?.stats?.pendingOrders ?? data?.newOrders?.length ?? 0,
           totalOrders: data?.stats?.totalOrders ?? 0,
           completedOrders: data?.stats?.completedOrders ?? 0,
           totalProducts,
         });
-        setRecentOrders(Array.isArray(data?.newOrders) ? data.newOrders : []);
+        setRecentOrders(recentResult.items);
         setCategories(Array.isArray(categoryRows) ? categoryRows : []);
       } catch (err) {
         if (!cancelled) setError(err.message || "Could not load dashboard.");
@@ -187,7 +189,7 @@ export function EcomDashboardSection() {
               ) : (
                 recentOrders.map((order) => (
                   <tr key={order.orderId ?? order.id}>
-                    <td className="vendor-dash-table__id">{order.orderDisplayId || order.orderNumber || order.orderId}</td>
+                    <td className="vendor-dash-table__id"><Link to={`/vendor/orders/${order.orderId || order.id}`}>{order.orderDisplayId || order.orderNumber || order.orderId}</Link></td>
                     <td>{order.customerName || "—"}</td>
                     <td>{order.productName || "—"}</td>
                     <td>{order.orderDate || "—"}</td>

@@ -55,6 +55,8 @@
   display: inline-flex;
   flex-shrink: 0;
   background: #fff9ef;
+  border: 1px solid #e3d2be;
+  box-shadow: 0 1px 2px rgb(73 48 31 / 0.06);
   padding: 4px 10px;
   border-radius: 10px;
 }
@@ -213,12 +215,24 @@
   margin: 0;
 }
 .indiaSearch {
-  width: min(330px, 100%);
+  width: min(340px, 100%);
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  border-bottom: 1px solid #b7ac9e;
-  padding: 8px 2px;
+  min-height: 46px;
+  border: 1px solid #c8b8a5;
+  border-radius: 999px;
+  background: #fffdfa;
+  padding: 0 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.indiaSearch:focus-within {
+  border-color: #bd5b22;
+  box-shadow: 0 0 0 3px rgb(255 122 26 / 0.22);
+}
+.indiaSearch > svg {
+  flex-shrink: 0;
+  color: var(--india-muted);
 }
 .indiaSearch input {
   width: 100%;
@@ -227,7 +241,10 @@
   border: 0;
   color: var(--india-ink);
   font-size: 16px;
-  outline-offset: 4px;
+  outline: none;
+}
+.indiaSearch input:focus-visible {
+  outline: none;
 }
 .indiaFilters {
   display: flex;

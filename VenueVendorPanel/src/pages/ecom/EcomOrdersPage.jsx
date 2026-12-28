@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { FiEye } from "react-icons/fi";
 import { vendorEcomListOrders } from "../../api/vendorEcom.js";
 import { OrderStatusBadge } from "../../components/ecom/OrderStatusBadge.jsx";
 import { VendorSearchField, VendorToolbarSelect } from "../../components/VendorSearchField.jsx";
 import { formatInr } from "../../utils/venueListMapper.js";
+import "./vendor-order-detail.css";
 
 export function EcomOrdersPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = searchParams.get("status") || "all";
   const [search, setSearch] = useState("");
@@ -31,9 +34,9 @@ export function EcomOrdersPage() {
   }, [statusFilter]);
 
   useEffect(() => {
-    const timer = window.setTimeout(loadOrders, search ? 300 : 0);
+    const timer = window.setTimeout(loadOrders, 0);
     return () => window.clearTimeout(timer);
-  }, [loadOrders, search]);
+  }, [loadOrders]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -82,7 +85,7 @@ export function EcomOrdersPage() {
         </VendorToolbarSelect>
       </div>
 
-      {error ? <p className="vendor-bookings-error">{error}</p> : null}
+      {error ? <p className="vendor-bookings-error" role="alert">{error} <button type="button" className="btn btn-light border btn-sm" onClick={loadOrders}>Retry</button></p> : null}
 
       <section className="vendor-dash-panel vendor-bookings-panel">
         <div className="vendor-dash-table-wrap">
@@ -95,18 +98,19 @@ export function EcomOrdersPage() {
                 <th>DATE</th>
                 <th>AMOUNT</th>
                 <th>STATUS</th>
+                <th>ACTION</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="vendor-bookings-empty">
+                  <td colSpan={7} className="vendor-bookings-empty">
                     Loading orders…
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="vendor-bookings-empty">
+                  <td colSpan={7} className="vendor-bookings-empty">
                     {orders.length === 0
                       ? "No orders yet. New orders will appear here once customers start buying."
                       : "No orders match your search or filter."}
@@ -114,9 +118,11 @@ export function EcomOrdersPage() {
                 </tr>
               ) : (
                 filtered.map((order) => (
-                  <tr key={order.orderId ?? order.id}>
+                  <tr key={order.orderId ?? order.id} className="vendor-order-row" onClick={(event) => {
+                    if (!event.target.closest("a, button")) navigate(`/vendor/orders/${order.orderId || order.id}`);
+                  }}>
                     <td className="vendor-dash-table__id">
-                      {order.orderDisplayId || order.orderNumber || order.orderId}
+                      <Link to={`/vendor/orders/${order.orderId || order.id}`}>{order.orderDisplayId || order.orderNumber || order.orderId}</Link>
                     </td>
                     <td>{order.customerName || "—"}</td>
                     <td>{order.productName || "—"}</td>
@@ -125,6 +131,7 @@ export function EcomOrdersPage() {
                     <td>
                       <OrderStatusBadge status={order.status} label={order.statusLabel} />
                     </td>
+                    <td><Link className="vendor-action-icon" aria-label="View details" title="View order details" to={`/vendor/orders/${order.orderId || order.id}`}><FiEye aria-hidden="true" /></Link></td>
                   </tr>
                 ))
               )}

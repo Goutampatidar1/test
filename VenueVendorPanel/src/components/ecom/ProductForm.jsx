@@ -1,25 +1,29 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Swal from "sweetalert2";
-import { vendorEcomCreateProduct, vendorEcomListCategories, vendorEcomListSubCategories } from "../../api/vendorEcom.js";
+import { FiX } from "react-icons/fi";
+import { vendorEcomCreateProduct, vendorEcomUpdateProduct, vendorEcomListCategories, vendorEcomListSubCategories } from "../../api/vendorEcom.js";
 import { reportStepValidity } from "../../utils/formValidation.js";
 
 const MAX_IMAGES = 5;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-export function ProductForm({ initialCategoryId = "", onSuccess, onCancel }) {
+export function ProductForm({ initialCategoryId = "", initialProduct, onSuccess, onCancel }) {
+  const isEditing = Boolean(initialProduct);
   const formRef = useRef(null);
+  const photoUrlsRef = useRef(new Set());
   const formId = useId();
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
   const [form, setForm] = useState({
-    name: "",
-    description: "",
-    category: initialCategoryId,
-    subCategory: "",
-    price: "",
-    stock: "",
+    name: initialProduct?.name ?? "",
+    description: initialProduct?.description ?? "",
+    category: initialProduct?.category?._id ?? initialProduct?.category ?? initialCategoryId,
+    subCategory: initialProduct?.subCategory?._id ?? initialProduct?.subCategory ?? "",
+    price: initialProduct?.price ?? "",
+    stock: initialProduct?.stock ?? "",
   });
+  const [existingImages, setExistingImages] = useState(initialProduct?.images ?? []);
   const [photoPreview, setPhotoPreview] = useState([]);
   const [photoFiles, setPhotoFiles] = useState([]);
 
@@ -60,14 +64,12 @@ export function ProductForm({ initialCategoryId = "", onSuccess, onCancel }) {
 
   useEffect(
     () => () => {
-      photoPreview.forEach((src) => {
-        if (typeof src === "string" && src.startsWith("blob:")) URL.revokeObjectURL(src);
-      });
+      photoUrlsRef.current.forEach((src) => URL.revokeObjectURL(src));
     },
-    [photoPreview],
+    [],
   );
 
-  const onChange = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
+  const onChange = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value, ...(key === "category" ? { subCategory: "" } : {}) }));
 
   const handlePhotosChange = (fileList) => {
     const accepted = Array.from(fileList || []).filter((file) => {
@@ -77,18 +79,24 @@ export function ProductForm({ initialCategoryId = "", onSuccess, onCancel }) {
     });
     if (!accepted.length) return;
 
-    const remaining = MAX_IMAGES - photoFiles.length;
+    const remaining = MAX_IMAGES - photoFiles.length - existingImages.length;
     const nextFiles = accepted.slice(0, remaining);
     setPhotoFiles((prev) => [...prev, ...nextFiles]);
-    setPhotoPreview((prev) => [...prev, ...nextFiles.map((file) => URL.createObjectURL(file))]);
+    const urls = nextFiles.map((file) => {
+      const url = URL.createObjectURL(file);
+      photoUrlsRef.current.add(url);
+      return url;
+    });
+    setPhotoPreview((prev) => [...prev, ...urls]);
   };
 
   const removePhoto = (index) => {
-    setPhotoPreview((prev) => {
-      const target = prev[index];
-      if (typeof target === "string" && target.startsWith("blob:")) URL.revokeObjectURL(target);
-      return prev.filter((_, idx) => idx !== index);
-    });
+    const target = photoPreview[index];
+    if (target) {
+      URL.revokeObjectURL(target);
+      photoUrlsRef.current.delete(target);
+    }
+    setPhotoPreview((prev) => prev.filter((_, idx) => idx !== index));
     setPhotoFiles((prev) => prev.filter((_, idx) => idx !== index));
   };
 
@@ -112,29 +120,30 @@ export function ProductForm({ initialCategoryId = "", onSuccess, onCancel }) {
       await Swal.fire({ icon: "error", title: "Invalid price", text: "Enter a valid price (minimum ₹1).", confirmButtonColor: "#141414" });
       return;
     }
-    if (!photoFiles.length) {
+    if (!photoFiles.length && !existingImages.length && !(initialProduct?.thumbnail && !initialProduct?.images?.length)) {
       await Swal.fire({ icon: "error", title: "Required", text: "Upload at least one product image.", confirmButtonColor: "#141414" });
       return;
     }
 
     setLoading(true);
     try {
-      const product = await vendorEcomCreateProduct(
-        {
+      const fields = {
           name: form.name.trim(),
           description: form.description.trim(),
           category: form.category,
           subCategory: form.subCategory,
           price: form.price,
-          stock: form.stock || "0",
-        },
-        { images: photoFiles },
-      );
+          ...(initialProduct?.variantType !== "multi" ? { stock: form.stock || "0" } : {}),
+      };
+      const product = isEditing
+        ? await vendorEcomUpdateProduct(initialProduct._id || initialProduct.id,
+            { ...fields, imageUrls: JSON.stringify(existingImages) }, { images: photoFiles })
+        : await vendorEcomCreateProduct(fields, { images: photoFiles });
       onSuccess?.(product);
     } catch (err) {
       await Swal.fire({
         icon: "error",
-        title: "Could not add product",
+        title: isEditing ? "Could not update product" : "Could not add product",
         text: err.message || "Please try again.",
         confirmButtonColor: "#141414",
       });
@@ -144,7 +153,7 @@ export function ProductForm({ initialCategoryId = "", onSuccess, onCancel }) {
   };
 
   const id = (name) => `${formId}-${name}`;
-  const canAddMorePhotos = photoPreview.length < MAX_IMAGES;
+  const canAddMorePhotos = photoPreview.length + existingImages.length < MAX_IMAGES;
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="service-add-form">
@@ -242,6 +251,7 @@ export function ProductForm({ initialCategoryId = "", onSuccess, onCancel }) {
               type="number"
               min="0"
               value={form.stock}
+              disabled={initialProduct?.variantType === "multi"}
               onChange={onChange("stock")}
               placeholder="0"
             />
@@ -253,15 +263,24 @@ export function ProductForm({ initialCategoryId = "", onSuccess, onCancel }) {
         <div className="service-add-form__title-row">
           <h3 className="service-add-form__title">Product photos</h3>
           <span className="service-add-form__hint">
-            {photoPreview.length}/{MAX_IMAGES} · min 1 required
+            {photoPreview.length + existingImages.length}/{MAX_IMAGES} · min 1 required
           </span>
         </div>
         <div className="service-photo-grid">
+          {existingImages.map((src, index) => (
+            <div key={src} className="service-photo-grid__item">
+              <img src={src} alt={`Existing product photo ${index + 1}`} />
+              <button type="button" className="service-photo-grid__remove" aria-label={`Remove photo ${index + 1}`} title="Remove photo"
+                onClick={() => setExistingImages((prev) => prev.filter((_, i) => i !== index))}>
+                <FiX aria-hidden="true" />
+              </button>
+            </div>
+          ))}
           {photoPreview.map((src, index) => (
             <div key={`${src}-${index}`} className="service-photo-grid__item">
               <img src={src} alt="" />
-              <button type="button" className="service-photo-grid__remove" onClick={() => removePhoto(index)}>
-                Remove
+              <button type="button" className="service-photo-grid__remove" aria-label={`Remove new photo ${index + 1}`} title="Remove photo" onClick={() => removePhoto(index)}>
+                <FiX aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -289,7 +308,7 @@ export function ProductForm({ initialCategoryId = "", onSuccess, onCancel }) {
           Cancel
         </button>
         <button type="submit" className="vendor-venues-add-btn" disabled={loading} style={{ border: 0 }}>
-          {loading ? "Saving…" : "Save Product"}
+          {loading ? "Saving…" : isEditing ? "Save Changes" : "Save Product"}
         </button>
       </div>
     </form>

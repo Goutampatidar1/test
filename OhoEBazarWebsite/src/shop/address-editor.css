@@ -1,0 +1,28 @@
+.addressEditor { min-width: 0; margin-top: 22px; }
+.addressEditor__head { display: flex; gap: 10px; align-items: center; color: #8d4c21; }
+.retailStore .addressEditor h4 { margin: 0; font: 600 1rem/1.4 var(--font-body); color: #30281f; }
+.addressEditor__lead { color: #70604f; font-size: .82rem; margin: 10px 0 22px; line-height: 1.6; }
+.retailStore .addressEditor__fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; padding: 0; border: 0; margin: 0; min-width: 0; }
+.retailStore .addressEditor label { display: grid; gap: 8px; margin: 0; font-size: .82rem; color: #594936; }
+.retailStore .addressEditor input, .retailStore .addressEditor select { margin: 0; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #ddcebd; border-radius: 9px; font-size: .88rem; background: #fff; color: #30281f; }
+.addressEditor__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.retailStore .addressEditor__actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 44px; padding: 10px 18px; border-radius: 10px; font-size: .83rem; }
+.addressEditor__cancel { border: 1px solid #ddcebd; background: #fffdfa; color: #594936; }
+.addressEditor__error { padding: 12px 14px; border: 1px solid #e5bdb2; border-radius: 10px; background: #fff1ec; color: #a13926; font-size: .83rem; }
+.accountAddressActions { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 18px; }
+.retailStore .accountAddressActions button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 12px; border: 1px solid #ddcebd; border-radius: 9px; font-size: .8rem; background: #fffdfa; color: #875023; }
+.retailStore .accountAddress > button { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 10px; border: 1px solid #ddcebd; border-radius: 8px; font-size: .75rem; }
+.retailStore .checkout { max-width: 1120px; margin-inline: auto; }
+.retailStore .checkout .checkoutDelivery { min-width: 0; }
+.retailStore .checkout .choice { padding: 15px 16px; border-radius: 12px; font-size: .9rem; }
+.retailStore .checkout .textBtn { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; padding: 8px 0; font-size: .82rem; }
+.walletAvailability { display: block; font-size: .75rem; line-height: 1.5; margin-top: 5px; color: #73604b; }
+.checkoutDeliveryReason { display: block; margin-top: 6px; font-size: .78rem; line-height: 1.45; color: #9b3b32; }
+.checkoutAddressActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #eee5d9; }
+.retailStore .checkout .checkoutAddressAction { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; width: auto; padding: 10px 15px; margin: 0; border: 1px solid #dfd2c2; border-radius: 10px; background: #fffdfa; color: #59432e; font-size: .82rem; font-weight: 600; line-height: 1.4; text-decoration: none; }
+.retailStore .checkout .checkoutAddressAction--add { color: #984610; border-color: #edc49f; background: #fff5e8; }
+.retailStore .checkout .checkoutAddressAction:hover { border-color: #b98555; background: #fff0df; }
+.checkoutAddressAction svg { flex-shrink: 0; }
+.checkoutAddressAction:focus-visible { outline: 3px solid #b85b18; outline-offset: 3px; }
+.retailStore .checkout .choice:has(input:disabled) { opacity: .65; cursor: not-allowed; background: #f0ece6; border-color: #dfd7cd; }
+@media(max-width:600px) { .retailStore .addressEditor__fields { grid-template-columns: minmax(0,1fr); gap: 15px; } }

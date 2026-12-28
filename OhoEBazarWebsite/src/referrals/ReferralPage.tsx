@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SiteHeader from "../shop/SiteHeader";
 import {
   ArrowRight,
@@ -373,6 +373,19 @@ export default function ReferralPage() {
                 <span>Wallet balance</span>
                 <strong>{currency(dashboard.walletBalance)}</strong>
                 <small>Your current OHO wallet balance</small>
+                <a
+                  href="/wallet"
+                  style={{
+                    display: "inline-block",
+                    marginTop: "6px",
+                    fontSize: "0.82rem",
+                    fontWeight: 600,
+                    color: "#9c4814",
+                    textDecoration: "underline",
+                  }}
+                >
+                  Manage wallet &amp; history →
+                </a>
               </article>
             </div>
             <div className="refDashboardColumns">

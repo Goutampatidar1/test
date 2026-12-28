@@ -1,0 +1,41 @@
+.retailPage:has(.accountRedesign) { max-width: 1120px; }
+.retailPage:has(.accountRedesign) > h2 { margin-block: 14px 24px; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.retailStore .accountRedesign { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 22px; margin-top: 24px; }
+.retailStore .accountRedesign .accountHead { grid-column: 1 / -1; padding: 28px; border: 1px solid #e5d8c7; border-radius: 20px; background: linear-gradient(110deg, #fff4e4, #fffdfa 70%); gap: 20px; }
+.accountRedesign .accountHead .accountEyebrow { margin: 0 0 8px; font-size: 10px; letter-spacing: .13em; color: #87552d; font-weight: 700; }
+.retailStore .accountRedesign .accountHead b { font-size: clamp(1.2rem, 3vw, 1.6rem); line-height: 1.35; }
+.retailStore .accountRedesign .accountHead span:not(.accountAvatar) { display: flex; align-items: center; gap: 6px; color: #6c5b49; font-size: .85rem; }
+.retailStore .accountRedesign .accountAvatar { width: 68px; height: 68px; font-size: 27px; border-radius: 20px; background: #a34f1c; flex-shrink: 0; }
+.retailStore .accountRedesign .accountWalletCard { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 18px 22px; border: 1px solid #e5d8c7; border-radius: 16px; background: #fffdfa; }
+.accountWalletCard__info { display: flex; align-items: center; gap: 14px; }
+.accountWalletCard__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fff4e4; color: #a34f1c; border: 1px solid #ecd9c2; }
+.accountWalletCard__label { display: block; font-size: .78rem; color: #6c5b49; }
+.accountWalletCard__info strong { font-size: 1.35rem; color: #292018; }
+.accountWalletCard__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid #d9bf9f; border-radius: 999px; background: #fff4e4; color: #7e370f; font-size: .85rem; font-weight: 650; }
+.accountWalletCard__btn:hover { background: #ffead0; border-color: #bd834f; }
+.retailStore .accountRedesign .accountTiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.retailStore .accountRedesign .accountTiles button { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-content: start; gap: 5px 9px; padding: 20px 16px; border: 1px solid #e5d8c7; border-radius: 15px; background: #fffdfa; text-align: left; }
+.retailStore .accountRedesign .accountTiles button > svg { grid-row: span 2; width: 23px; height: 23px; color: #a34f1c; }
+.retailStore .accountRedesign .accountTiles b { font-size: .9rem; }
+.retailStore .accountRedesign .accountTiles small { color: #72604d; font-size: .73rem; line-height: 1.6; }
+.retailStore .accountRedesign .accountTiles button:hover { border-color: #be8a5c; background: #fff8ed; }
+.retailStore .accountRedesign details.accountSection { margin: 0; padding: 24px; border: 1px solid #e5d8c7; border-radius: 18px; background: #fffdfa; align-self: start; }
+.retailStore .accountRedesign details.accountSection > summary { display: flex; align-items: center; gap: 10px; list-style: none; padding: 0; min-height: 30px; font-size: 1rem; font-weight: 600; }
+.accountSection summary::-webkit-details-marker { display: none; }
+.accountSection summary > svg:last-child { margin-left: auto; }
+.accountSectionLead { color: #72604d; font-size: .83rem; margin: 10px 0 20px; }
+.accountFormFields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.retailStore .accountRedesign .accountFormFields label { display: grid; gap: 8px; margin: 0; color: #4c3f32; font-size: .83rem; }
+.retailStore .accountRedesign .accountFormFields input { width: 100%; margin: 0; padding: 12px 14px; min-height: 48px; border: 1px solid #ddcebd; border-radius: 10px; background: #fff; font-size: .9rem; color: #30281f; }
+.retailStore .accountRedesign .accountSave { display: inline-flex; align-items: center; gap: 9px; margin-top: 22px; padding: 12px 20px; min-height: 46px; border-radius: 10px; font-size: .85rem; }
+.accountRedesign .accountAddress { margin: 18px 0 0; border: 1px solid #eee5d9; padding: 16px; border-radius: 12px; color: #72604d; font-size: .85rem; line-height: 1.7; }
+.accountRedesign > p[role="status"] { grid-column: 1 / -1; margin: 0; padding: 14px 18px; border: 1px solid #e5d8c7; border-radius: 12px; background: #fffdfa; }
+.retailPage:has(.accountRedesign) .accountSignOut { display: inline-flex; width: auto; min-width: 0; max-width: max-content; min-height: 42px; margin-top: 24px; padding: 9px 18px; border: 1px solid #e3c5bb; border-radius: 10px; color: #a23724; font-size: .85rem; }
+@media (max-width: 750px) {
+  .retailStore .accountRedesign { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .retailStore .accountRedesign .accountTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .retailStore .accountRedesign .accountHead { padding: 22px 18px; gap: 14px; }
+  .retailStore .accountRedesign .accountTiles button { padding: 16px 12px; grid-template-columns: minmax(0, 1fr); }
+  .retailStore .accountRedesign .accountTiles button > svg { grid-row: auto; margin-bottom: 5px; }
+  .retailStore .accountRedesign details.accountSection { padding: 20px; }
+}

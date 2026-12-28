@@ -35,7 +35,7 @@ export type Line = {
   quantity: number;
   unitPrice: number;
   thumbnail?: string;
-  vendor?: Option | null;
+  vendor?: (Option & { city?: string; subDistrict?: string }) | null;
 };
 export type Totals = {
   subTotal: number;

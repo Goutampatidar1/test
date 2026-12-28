@@ -747,6 +747,17 @@ exports.updateMe = asyncHandler(async (req, res) => {
     throw new AppError("Account not found", 404);
   }
 
+  if (Object.prototype.hasOwnProperty.call(req.body, "email")) {
+    if (req.body.email !== null && typeof req.body.email !== "string") throw new AppError("Invalid email address", 400);
+    const email = normalizeOptionalEmail(req.body.email);
+    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new AppError("Invalid email address", 400);
+    if (email) {
+      const taken = await User.findOne({ email, _id: { $ne: user._id } });
+      if (taken) throw new AppError("Email is already in use", 409);
+    }
+    user.email = email || undefined;
+  }
+
   const uploadedPath = profilePathFromFile(req);
   if (uploadedPath) {
     deleteUploadFileByPublicUrl(user.profileImage);

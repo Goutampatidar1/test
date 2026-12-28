@@ -408,17 +408,43 @@ footer,
 }
 .searchBox,
 .sort {
-  gap: 9px;
+  gap: 10px;
   border: 1px solid var(--line);
-  border-radius: 100px;
-  padding: 11px 15px;
+  border-radius: 999px;
+  padding: 11px 16px;
   background: var(--bg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.searchBox:focus-within {
+  border-color: var(--saffron);
+  box-shadow: 0 0 0 3px rgb(255 122 26 / 0.22);
+}
+.searchBox > svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
 }
 .searchBox input {
   border: 0;
   background: none;
-  width: 170px;
+  width: clamp(170px, 20vw, 240px);
+  min-width: 0;
   outline: none;
+}
+.searchBox input:focus-visible {
+  outline: none;
+}
+.searchBoxClear {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+.searchBoxClear:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
 }
 .filters {
   display: flex;

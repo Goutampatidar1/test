@@ -1,70 +1,129 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { request } from "./api";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Mail, MapPin, UserRound, Check, ChevronDown, Plus, Pencil, Wallet, ArrowRight } from "lucide-react";
+import AddressEditor, { type ShippingAddress } from "./AddressEditor";
+import "./account-profile.css";
+import AccountFeedback from "./AccountFeedback";
+import { currency, request } from "./api";
 import { useStoreI18n } from "../i18n/LanguageProvider";
+import { validateEmail, validateFullName } from "./validation";
 
-type Profile = { name: string; email?: string };
-type Address = { _id: string; addressLine: string; fullName: string };
+type Profile = { name: string; email?: string; phone?: string };
+type Address = ShippingAddress;
 
 /** Account header (avatar, name, email), the caller's shortcut tiles, then profile and address cards. */
-export default function AccountProfile({ token, children }: { token: string; children?: ReactNode }) {
+export default function AccountProfile({
+  token,
+  onOpenWallet,
+  children,
+}: {
+  token: string;
+  onOpenWallet?: () => void;
+  children?: ReactNode;
+}) {
   const { lang, translate } = useStoreI18n();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [feedback, setFeedback] = useState<{ title?: string; message: string; success: boolean } | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [addressEditor, setAddressEditor] = useState<Address | "new" | null>(null);
+  const saveButton = useRef<HTMLButtonElement>(null);
   const [retry, refresh] = useState(0);
   useEffect(() => {
     const ac = new AbortController();
+    setLoadFailed(false);
     Promise.all([
       request<{ user: Profile }>("/user/auth/me", token, undefined, ac.signal),
       request<Address>("/user/shipping-addresses", token, undefined, ac.signal),
+      request<{ walletBalance: number }>("/user/wallet", token, undefined, ac.signal).catch(() => null),
     ])
-      .then(([p, a]) => {
+      .then(([p, a, w]) => {
         if (ac.signal.aborted) return;
         setProfile(p.data[0].user);
         setAddresses(a.data);
-        setMessage("");
+        const bal = w?.data[0]?.walletBalance;
+        setWalletBalance(typeof bal === "number" && Number.isFinite(bal) ? bal : null);
+        setFeedback(null);
       })
       .catch((e) => {
-        if (!ac.signal.aborted) setMessage(e.message);
+        if (!ac.signal.aborted) { setLoadFailed(true); setFeedback({ success: false, message: e.message }); }
       });
     return () => ac.abort();
   }, [token, retry]);
   async function updateName(form: HTMLFormElement) {
-    const name = String(new FormData(form).get("name") || "").trim();
-    if (!name || !profile || busy) return;
+    const fields = new FormData(form);
+    const name = String(fields.get("name") || "").trim().replace(/\s+/g, " ");
+    const email = String(fields.get("email") || "").trim();
+    if (!profile || busy) return;
+    const validationError =
+      validateFullName(name, translate) ||
+      validateEmail(email, translate, { required: false });
+    if (validationError) {
+      setFeedback({
+        success: false,
+        title: translate("Check your details", "अपनी जानकारी जाँचें"),
+        message: validationError,
+      });
+      return;
+    }
     setBusy(true);
     try {
-      await request("/user/auth/me", token, { name }, undefined, "PATCH");
-      setProfile({ ...profile, name });
-      setMessage("Profile saved.");
+      const response = await request<{ user: Profile }>("/user/auth/me", token, { name, email }, undefined, "PATCH");
+      setProfile(response.data[0]?.user || { ...profile, name, email });
+      setFeedback({
+        success: true,
+        title: translate("Profile saved", "प्रोफ़ाइल सहेज दी गई"),
+        message: translate("Your name and email have been updated.", "आपका नाम और ईमेल अपडेट कर दिए गए हैं।"),
+      });
     } catch (e) {
-      setMessage((e as Error).message);
+      setFeedback({ success: false, message: (e as Error).message });
     } finally {
       setBusy(false);
     }
   }
   return (
-    <div className="accountProfile productFacts" lang={lang}>
+    <div className="accountProfile accountRedesign" lang={lang}>
       {profile ? (
         <>
           <div className="accountHead">
             <span className="accountAvatar" aria-hidden="true">{(profile.name || "?").trim().charAt(0).toUpperCase()}</span>
             <div>
+              <p className="accountEyebrow">{translate("MY OHO ACCOUNT", "मेरा ओहो खाता")}</p>
               <b>{profile.name}</b>
-              {profile.email && <span>{profile.email}</span>}
+              <span><Mail size={14} aria-hidden="true" /> {profile.email || translate("Add your email below", "नीचे अपना ईमेल जोड़ें")}</span>
+              {profile.phone ? <span>{profile.phone}</span> : null}
             </div>
           </div>
+          {onOpenWallet ? (
+            <div className="accountWalletCard">
+              <div className="accountWalletCard__info">
+                <span className="accountWalletCard__icon" aria-hidden="true">
+                  <Wallet size={22} />
+                </span>
+                <div>
+                  <span className="accountWalletCard__label">{translate("OHO Wallet balance", "ओहो वॉलेट बैलेंस")}</span>
+                  <strong>{walletBalance === null ? "—" : currency(walletBalance)}</strong>
+                </div>
+              </div>
+              <button type="button" className="accountWalletCard__btn" onClick={onOpenWallet}>
+                {translate("Add money & history", "पैसे जोड़ें और इतिहास")}
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
           {children}
-          <details>
-            <summary>{translate("Edit profile", "प्रोफ़ाइल बदलें")}</summary>
+          <details open className="accountSection">
+            <summary><UserRound size={19} aria-hidden="true" /> {translate("Edit profile", "प्रोफ़ाइल बदलें")}<ChevronDown size={16} aria-hidden="true" /></summary>
+            <p className="accountSectionLead">{translate("Keep your personal details up to date.", "अपनी व्यक्तिगत जानकारी अपडेट रखें।")}</p>
             <form
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 void updateName(e.currentTarget);
               }}
             >
-              <label>
+              <div className="accountFormFields"><label>
                 {translate("Full name", "पूरा नाम")}
                 <input
                   required
@@ -74,37 +133,63 @@ export default function AccountProfile({ token, children }: { token: string; chi
                   autoComplete="name"
                 />
               </label>
-              <button className="textBtn" disabled={busy}>
-                {translate("Save name", "नाम सहेजें")}
+              <label>{translate("Email address", "ईमेल पता")}
+                <input type="email" name="email" maxLength={254} defaultValue={profile.email || ""} autoComplete="email" placeholder="you@example.com" />
+              </label>
+              <label>{translate("Mobile number", "मोबाइल नंबर")}
+                <input type="tel" value={profile.phone || ""} readOnly aria-readonly="true" autoComplete="tel"
+                  placeholder={translate("Not available", "उपलब्ध नहीं है")} />
+                <small>{translate("Your registered mobile number cannot be edited here.", "आपका पंजीकृत मोबाइल नंबर यहाँ बदला नहीं जा सकता।")}</small>
+              </label></div>
+              <button ref={saveButton} className="primary accountSave" disabled={busy}>
+                <Check size={17} aria-hidden="true" /> {busy ? translate("Saving…", "सहेज रहे हैं…") : translate("Save changes", "बदलाव सहेजें")}
               </button>
             </form>
           </details>
-          <details>
-            <summary>{translate("Saved addresses", "सहेजे गए पते")} ({addresses.length})</summary>
+          <details open className="accountSection">
+            <summary><MapPin size={19} aria-hidden="true" />{translate("Saved addresses", "सहेजे गए पते")} ({addresses.length})<ChevronDown size={16} aria-hidden="true" /></summary>
+            <div className="accountAddressActions"><span>{translate("Manage delivery addresses", "डिलीवरी पते प्रबंधित करें")}</span><button type="button" onClick={() => setAddressEditor("new")}><Plus size={16} aria-hidden="true" />{translate("Add address", "पता जोड़ें")}</button></div>
+            {addressEditor ? <AddressEditor key={addressEditor === "new" ? "new" : addressEditor._id} token={token} initial={addressEditor === "new" ? null : addressEditor}
+              onCancel={() => setAddressEditor(null)} onSaved={(saved) => {
+                const wasEdit = addressEditor !== "new";
+                setAddresses((prev) => prev.some((row) => row._id === saved._id) ? prev.map((row) => row._id === saved._id ? saved : row) : [...prev, saved]);
+                setAddressEditor(null);
+                setFeedback({
+                  success: true,
+                  title: translate(wasEdit ? "Address updated" : "Address saved", wasEdit ? "पता अपडेट हो गया" : "पता सहेजा गया"),
+                  message: translate("Your delivery address has been saved.", "आपका डिलीवरी पता सहेज दिया गया है।"),
+                });
+              }} /> : null}
             {addresses.length ? (
               addresses.map((a) => (
-                <p key={a._id}>
+                <div className="accountAddress" key={a._id}>
                   <b>{a.fullName}</b>
                   <br />
                   {a.addressLine}
-                </p>
+                  {a.phone ? <><br />{a.phone}</> : null}<br />
+                  <button type="button" onClick={() => setAddressEditor(a)} aria-label={`${translate("Edit address", "पता बदलें")} ${a.fullName}`}><Pencil size={15} aria-hidden="true" />{translate("Edit", "बदलें")}</button>
+                </div>
               ))
             ) : (
-              <p>{translate("Add your first delivery address during checkout.", "चेकआउट के समय अपना पहला डिलीवरी पता जोड़ें।")}</p>
+              <p>{translate("Add a delivery address to make checkout quicker.", "तेज़ चेकआउट के लिए डिलीवरी पता जोड़ें।")}</p>
             )}
           </details>
         </>
       ) : (
-        !message && <p role="status">{translate("Loading account…", "खाता लोड हो रहा है…")}</p>
+        !feedback && !loadFailed && <p role="status">{translate("Loading account…", "खाता लोड हो रहा है…")}</p>
       )}
-      {message && (
-        <p role="status">
-          {message === "Profile saved." ? translate("Profile saved.", "प्रोफ़ाइल सहेज दी गई।") : message}{" "}
-          {!profile && (
-            <button onClick={() => refresh((n) => n + 1)}>{translate("Retry", "फिर कोशिश करें")}</button>
-          )}
-        </p>
-      )}
+      {!profile && loadFailed ? <button className="primary" onClick={() => { setFeedback(null); refresh((n) => n + 1); }}>{translate("Retry", "फिर कोशिश करें")}</button> : null}
+      {feedback ? (
+        <AccountFeedback
+          title={feedback.title}
+          message={feedback.message}
+          success={feedback.success}
+          onClose={() => {
+            setFeedback(null);
+            window.requestAnimationFrame(() => saveButton.current?.focus());
+          }}
+        />
+      ) : null}
     </div>
   );
 }

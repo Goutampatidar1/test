@@ -70,6 +70,7 @@ test("normal ecommerce checkout starts online orders pending without delivery OT
   const addressId = new mongoose.Types.ObjectId();
   const generated = { keyId: "synthetic", orderId: "order_pending", amount: 100, amountPaise: 10000, currency: "INR" };
   const mock = (name, field, fn) => context.mock.method(require("../utils/" + name), field, fn);
+  mock("orderCommission", "snapshotVendorCommissionPercent", async () => 10);
   mock("appCommerceSettings", "getPaymentMethodsConfig", async () => [{ type: "online", isActive: true }]);
   mock("shippingAddress", "getUserShippingAddress", async () => ({ _id: addressId }));
   mock("shippingAddress", "toShippingAddressItem", async () => ({ _id: addressId, ecomAvailable: true }));
@@ -83,7 +84,10 @@ test("normal ecommerce checkout starts online orders pending without delivery OT
   mock("ecomInvoice", "ensureOrderInvoicePdf", async () => { throw new Error("no file output in unit test"); });
   const otp = mock("deliveryOrderOtp", "createDeliveryOtpForOrder", async () => { throw new Error("unpaid order must not create delivery OTP"); });
   const notifications = mock("ecomOrderNotifications", "queueOrderPlacedNotification", () => { throw new Error("unpaid order must not notify fulfillment"); });
-  context.mock.method(Order, "create", async (input) => new Order({ ...input, _id: new mongoose.Types.ObjectId() }));
+  context.mock.method(Order, "create", async (input) => {
+    assert.equal(input.vendorCommissionPercent, 10);
+    return new Order({ ...input, _id: new mongoose.Types.ObjectId() });
+  });
   context.mock.method(Product, "updateOne", async () => ({ modifiedCount: 1 }));
   context.mock.method(Cart, "updateOne", async () => ({ modifiedCount: 1 }));
   context.mock.method(Transaction, "updateOne", async () => ({ modifiedCount: 1 }));

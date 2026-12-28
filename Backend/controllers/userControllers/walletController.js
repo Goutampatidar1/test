@@ -2,7 +2,11 @@ const { asyncHandler } = require("../../utils/asyncHandler");
 const { sendSuccess } = require("../../utils/apiResponse");
 const { getPagination } = require("../../utils/listQuery");
 const { parseDateRangeFromQuery } = require("../../utils/dateOnly");
-const { getUserWalletBalance, addWalletTopUp } = require("../../utils/userWallet");
+const {
+  getUserWalletBalance,
+  createWalletTopUpOrder,
+  addWalletTopUp,
+} = require("../../utils/userWallet");
 const { listUserWalletTransactions } = require("../../utils/walletTransactionHistory");
 
 function formatWalletAmount(value) {
@@ -16,10 +20,23 @@ function readWalletAddParams(req) {
 
   return {
     transactionId:
+      body.razorpay_payment_id ??
+      body.razorpayPaymentId ??
       body.transaction_id ??
       body.transactionId ??
+      query.razorpay_payment_id ??
       query.transaction_id ??
       query.transactionId,
+    razorpayOrderId:
+      body.razorpay_order_id ??
+      body.razorpayOrderId ??
+      body.orderId ??
+      query.razorpay_order_id ??
+      query.orderId,
+    razorpaySignature:
+      body.razorpay_signature ??
+      body.razorpaySignature ??
+      body.signature,
     amount: body.amount ?? query.amount,
   };
 }
@@ -33,15 +50,30 @@ exports.getWallet = asyncHandler(async (req, res) => {
   });
 });
 
+exports.initiateWalletTopUp = asyncHandler(async (req, res) => {
+  const amount = req.body?.amount ?? req.query?.amount;
+  const result = await createWalletTopUpOrder(req.user._id, amount);
+
+  return sendSuccess(res, "Wallet top-up order created", {
+    amount: result.amount,
+    amountLabel: formatWalletAmount(result.amount),
+    keyId: result.keyId,
+    orderId: result.orderId,
+    razorpay: result.razorpay,
+  });
+});
+
 exports.addWalletAmount = asyncHandler(async (req, res) => {
-  const { transactionId, amount } = readWalletAddParams(req);
-  const result = await addWalletTopUp(req.user._id, transactionId, amount);
+  const params = readWalletAddParams(req);
+  const result = await addWalletTopUp(req.user._id, params);
 
   return sendSuccess(
     res,
     result.alreadyCredited ? "Wallet already credited for this transaction" : "Amount added to wallet",
     {
       transaction_id: result.transaction.transactionId,
+      razorpay_payment_id: result.transaction.gatewayPaymentId || result.transaction.transactionId,
+      razorpay_order_id: result.transaction.gatewayOrderId || "",
       amount: result.transaction.amount,
       amountLabel: formatWalletAmount(result.transaction.amount),
       walletBalance: result.walletBalance,

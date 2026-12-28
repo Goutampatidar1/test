@@ -47,8 +47,16 @@ function OtpBoxes({ label, onComplete }: { label: string; onComplete: () => void
   );
 }
 import { useStoreI18n } from "../i18n/LanguageProvider";
+import AccountFeedback from "./AccountFeedback";
 import { request } from "./api";
 import { clearPendingReferral, readPendingReferral, savePendingReferral } from "../lib/referral-attribution";
+import {
+  sanitizeIndianMobile,
+  validateEmail,
+  validateFullName,
+  validateIndianMobile,
+  validateOtpCode,
+} from "./validation";
 export default function SignIn({
   busy,
   run,
@@ -69,6 +77,12 @@ export default function SignIn({
   const [showPassword,setShowPassword]=useState(false);
   const form = useRef<HTMLFormElement>(null);
   const [wait, setWait] = useState(0);
+  const [feedback, setFeedback] = useState<{
+    title: string;
+    message: string;
+    success: boolean;
+    onOk?: () => Promise<void> | void;
+  } | null>(null);
   useEffect(() => {
     if (!wait) return;
     const t = setTimeout(() => setWait((w) => w - 1), 1000);
@@ -109,40 +123,153 @@ export default function SignIn({
         ref={form}
         className="authForm authStep"
         lang={lang}
+        noValidate
         key={mode + sentTo + (collectingProfile ? ":profile" : "")}
         onSubmit={(e) => {
           e.preventDefault();
           const fields = Object.fromEntries(new FormData(e.currentTarget));
           void run(async () => {
-            if (usingOtp && !sentTo) {
-              await request("/user/auth/otp/send", "", {
-                phone: fields.phone,
-                purpose,
-              });
-              setSentTo(String(fields.phone));
-              setWait(30);
-              return;
-            }
-            if (mode === "register" && !collectingProfile) {
-              const verified = await request<{ registrationToken: string }>(
-                "/user/auth/otp/verify", "", { phone: sentTo, otp: fields.otp, purpose },
+            try {
+              if (usingOtp && !sentTo) {
+                const phone = sanitizeIndianMobile(String(fields.phone || ""));
+                const phoneError = validateIndianMobile(phone, translate);
+                if (phoneError) {
+                  setFeedback({
+                    success: false,
+                    title: translate("Invalid mobile number", "अमान्य मोबाइल नंबर"),
+                    message: phoneError,
+                  });
+                  return;
+                }
+                await request("/user/auth/otp/send", "", {
+                  phone,
+                  purpose,
+                });
+                setSentTo(phone);
+                setWait(30);
+                setFeedback({
+                  success: true,
+                  title: translate("Verification code sent", "सत्यापन कोड भेजा गया"),
+                  message: translate(
+                    `We sent a 4-digit verification code to +91 ${phone}.`,
+                    `हमने +91 ${phone} पर 4 अंकों का सत्यापन कोड भेजा है।`,
+                  ),
+                });
+                return;
+              }
+              if (usingOtp && sentTo && !collectingProfile) {
+                const otpError = validateOtpCode(String(fields.otp || ""), translate);
+                if (otpError) {
+                  setFeedback({
+                    success: false,
+                    title: translate("Invalid verification code", "अमान्य सत्यापन कोड"),
+                    message: otpError,
+                  });
+                  return;
+                }
+              }
+              if (mode === "register" && !collectingProfile) {
+                const verified = await request<{ registrationToken: string }>(
+                  "/user/auth/otp/verify", "", { phone: sentTo, otp: fields.otp, purpose },
+                );
+                const verifiedToken = verified.data[0]?.registrationToken;
+                if (!verifiedToken) throw Error(translate("Phone verification did not complete.", "मोबाइल सत्यापन पूरा नहीं हुआ।"));
+                setRegistrationToken(verifiedToken);
+                setFeedback({
+                  success: true,
+                  title: translate("Mobile verified", "मोबाइल सत्यापित हो गया"),
+                  message: translate(
+                    "Your mobile number is verified. Enter your details to complete registration.",
+                    "आपका मोबाइल नंबर सत्यापित हो गया है। पंजीकरण पूरा करने के लिए अपनी जानकारी भरें।",
+                  ),
+                });
+                return;
+              }
+              if (collectingProfile) {
+                const name = String(fields.name || "").trim().replace(/\s+/g, " ");
+                const email = String(fields.email || "").trim();
+                const password = String(fields.password || "");
+                const code = String(fields.referralCode || "").trim().toUpperCase();
+                const profileError =
+                  validateFullName(name, translate) ||
+                  validateEmail(email, translate, { required: false }) ||
+                  (password && password.length < 6
+                    ? translate("Password must be at least 6 characters.", "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।")
+                    : "") ||
+                  (code && !/^[A-Z0-9]{10}$/.test(code)
+                    ? translate("Referral code must be 10 letters or numbers.", "रेफ़रल कोड 10 अक्षरों या अंकों का होना चाहिए।")
+                    : "");
+                if (profileError) {
+                  setFeedback({
+                    success: false,
+                    title: translate("Check your details", "अपनी जानकारी जाँचें"),
+                    message: profileError,
+                  });
+                  return;
+                }
+              } else if (mode === "login") {
+                const email = String(fields.email || "").trim();
+                const password = String(fields.password || "");
+                const loginError =
+                  validateEmail(email, translate, { required: true }) ||
+                  (!password ? translate("Password is required.", "पासवर्ड आवश्यक है।") : "");
+                if (loginError) {
+                  setFeedback({
+                    success: false,
+                    title: translate("Check your sign-in details", "लॉगिन जानकारी जाँचें"),
+                    message: loginError,
+                  });
+                  return;
+                }
+              }
+              const r = await request<{ token: string; referral?: { status: string } }>(
+                mode === "phone" ? "/user/auth/otp/verify"
+                  : collectingProfile ? "/user/auth/register/complete" : "/user/auth/login",
+                "",
+                mode === "phone" ? { phone: sentTo, otp: fields.otp, purpose }
+                  : collectingProfile
+                    ? {
+                        name: String(fields.name || "").trim().replace(/\s+/g, " "),
+                        email: String(fields.email || "").trim(),
+                        password: String(fields.password || ""),
+                        registrationToken,
+                        ...(referralCode ? { referralCode } : {}),
+                      }
+                    : {
+                        email: String(fields.email || "").trim(),
+                        password: String(fields.password || ""),
+                      },
               );
-              const verifiedToken = verified.data[0]?.registrationToken;
-              if (!verifiedToken) throw Error(translate("Phone verification did not complete.", "मोबाइल सत्यापन पूरा नहीं हुआ।"));
-              setRegistrationToken(verifiedToken);
-              return;
+              const token = r.data[0]?.token;
+              if (!token) throw Error(translate("Sign-in did not complete.", "लॉगिन पूरा नहीं हुआ।"));
+              if (r.data[0]?.referral?.status === "applied") clearPendingReferral();
+              const isRegistration = collectingProfile;
+              setFeedback({
+                success: true,
+                title: isRegistration
+                  ? translate("Account created!", "खाता बन गया!")
+                  : translate("Welcome back!", "फिर से स्वागत है!"),
+                message: isRegistration
+                  ? translate(
+                      "Welcome to OHO E-Bazar! Your account has been created successfully.",
+                      "ओहो ई-बाज़ार में आपका स्वागत है! आपका खाता सफलतापूर्वक बन गया है।",
+                    )
+                  : translate(
+                      "You have signed in to your OHO E-Bazar account successfully.",
+                      "आप अपने ओहो ई-बाज़ार खाते में सफलतापूर्वक लॉगिन हो गए हैं।",
+                    ),
+                onOk: () => onToken(token),
+              });
+            } catch (err) {
+              setFeedback({
+                success: false,
+                title:
+                  mode === "register"
+                    ? translate("Registration could not complete", "पंजीकरण पूरा नहीं हो सका")
+                    : translate("Sign-in failed", "लॉगिन नहीं हो सका"),
+                message: (err as Error).message || translate("Please try again.", "कृपया फिर कोशिश करें।"),
+              });
             }
-            const r = await request<{ token: string; referral?: { status: string } }>(
-              mode === "phone" ? "/user/auth/otp/verify"
-                : collectingProfile ? "/user/auth/register/complete" : "/user/auth/login",
-              "",
-              mode === "phone" ? { phone: sentTo, otp: fields.otp, purpose }
-                : collectingProfile ? { ...fields, registrationToken, ...(referralCode ? { referralCode } : {}) } : fields,
-            );
-            const token = r.data[0]?.token;
-            if (!token) throw Error(translate("Sign-in did not complete.", "लॉगिन पूरा नहीं हुआ।"));
-            if (r.data[0]?.referral?.status === "applied") clearPendingReferral();
-            await onToken(token);
           });
         }}
       >
@@ -162,7 +289,7 @@ export default function SignIn({
                 maxLength={10}
                 pattern="[A-Z0-9]{10}"
                 onChange={event => {
-                  const value = event.target.value.toUpperCase().replace(/\s/g, "");
+                  const value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
                   setReferralCode(value);
                   if (value) savePendingReferral(value);
                   else clearPendingReferral();
@@ -185,11 +312,7 @@ export default function SignIn({
                 placeholder="98765 43210"
                 title={translate("10-digit Indian mobile number", "10 अंकों का भारतीय मोबाइल नंबर")}
                 onInput={(e) => {
-                  // Accept pasted "+91 98765 43210" / "098765…": keep the 10-digit mobile number.
-                  let v = e.currentTarget.value.replace(/\D/g, "");
-                  if (v.length > 10 && v.startsWith("91")) v = v.slice(2);
-                  if (v.length > 10 && v.startsWith("0")) v = v.slice(1);
-                  e.currentTarget.value = v.slice(0, 10);
+                  e.currentTarget.value = sanitizeIndianMobile(e.currentTarget.value);
                 }}
                 required
               />
@@ -240,8 +363,24 @@ export default function SignIn({
             className="textBtn"
             disabled={busy || wait > 0}
             onClick={() => void run(async () => {
-              await request("/user/auth/otp/send", "", { phone: sentTo, purpose });
-              setWait(30);
+              try {
+                await request("/user/auth/otp/send", "", { phone: sentTo, purpose });
+                setWait(30);
+                setFeedback({
+                  success: true,
+                  title: translate("Verification code resent", "नया कोड भेजा गया"),
+                  message: translate(
+                    `We sent a new 4-digit code to +91 ${sentTo}.`,
+                    `हमने +91 ${sentTo} पर नया 4 अंकों का कोड भेजा है।`,
+                  ),
+                });
+              } catch (err) {
+                setFeedback({
+                  success: false,
+                  title: translate("Could not resend code", "कोड दोबारा नहीं भेजा जा सका"),
+                  message: (err as Error).message || translate("Please try again.", "कृपया फिर कोशिश करें।"),
+                });
+              }
             })}
           >
             {wait > 0 ? translate("Resend code in ", "नया कोड ") + wait + "s" : translate("Resend code", "कोड दोबारा भेजें")}
@@ -278,6 +417,18 @@ export default function SignIn({
           : translate("New here? Create an account", "नए हैं? खाता बनाएँ")}
       </button>
       </div>
+      {feedback ? (
+        <AccountFeedback
+          title={feedback.title}
+          message={feedback.message}
+          success={feedback.success}
+          onClose={() => {
+            const next = feedback.onOk;
+            setFeedback(null);
+            if (next) void run(async () => { await next(); });
+          }}
+        />
+      ) : null}
     </div>
   );
 }

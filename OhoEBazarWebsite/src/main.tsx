@@ -19,6 +19,7 @@ const pageRoutes: [RegExp, (m: RegExpExecArray) => Record<string, string>][] = [
   [/^\/cart$/, () => ({ panel: "bag" })],
   [/^\/checkout$/, () => ({ panel: "checkout" })],
   [/^\/account$/, () => ({ panel: "account" })],
+  [/^\/wallet$/, () => ({ panel: "wallet" })],
   [/^\/orders$/, () => ({ panel: "history" })],
   [/^\/products$/, () => ({})],
   [/^\/category\/([^/]+)$/, (r) => ({ category: decodeURIComponent(r[1]) })],

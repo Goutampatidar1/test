@@ -1,0 +1,11 @@
+.retailPage .deliveryAreaCard { width: min(100%, 680px); margin: 24px auto 12px; padding: clamp(24px, 4vw, 40px); background: #fffdfa; border: 1px solid #e6d9c9; border-radius: 22px; box-shadow: 0 12px 40px #50301406; }
+.deliveryAreaCard__icon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 17px; background: #fff0da; color: #a8511b; margin-bottom: 24px; }
+.deliveryAreaCard__eyebrow { color: #87552d; font-size: .68rem; font-weight: 700; letter-spacing: .12em; margin: 0 0 10px; }
+.retailPage .deliveryAreaCard h2 { font-size: clamp(1.6rem, 4vw, 2rem); line-height: 1.25; margin: 0; }
+.deliveryAreaCard__lead { font-size: .9rem; line-height: 1.7; color: #70604e; margin: 14px 0 26px; max-width: 490px; }
+.deliveryAreaForm__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.retailStore .deliveryAreaForm label { display: grid; gap: 8px; margin: 0; color: #4a3c2f; font-size: .85rem; }
+.retailStore .deliveryAreaForm select { width: 100%; min-width: 0; margin: 0; min-height: 48px; padding: 10px 12px; border: 1px solid #ddcebd; border-radius: 10px; background: #fff; font-size: .9rem; color: #30281f; }
+.retailPage .deliveryAreaForm > .primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: auto; min-height: 46px; margin-top: 26px; padding: 12px 20px; font-size: .85rem; border-radius: 11px; }
+.deliveryAreaForm [role="alert"] { padding: 12px 14px; margin: 18px 0 0; border: 1px solid #e6bfb5; border-radius: 10px; color: #9b3523; background: #fff1ed; font-size: .85rem; }
+@media (max-width: 520px) { .deliveryAreaForm__fields { grid-template-columns: minmax(0, 1fr); } .retailPage .deliveryAreaForm > .primary { max-width: 100%; white-space: normal; } }

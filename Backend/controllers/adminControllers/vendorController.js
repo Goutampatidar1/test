@@ -7,7 +7,7 @@ const { deleteUploadFileByPublicUrl } = require("../../utils/deleteUploadFile");
 const { assertObjectId } = require("../../utils/assertObjectId");
 const { publicUploadPathFromFile } = require("../../utils/publicUploadPath");
 const { getPagination, searchFilter } = require("../../utils/listQuery");
-const { applyVendorApprovalStatus } = require("../../utils/vendorApproval");
+const { applyVendorApprovalStatus, notifyVendorApprovalSaved } = require("../../utils/vendorApproval");
 
 const UPLOAD_FOLDER = "vendor";
 const ALLOWED_GENDERS = new Set(["male", "female", "other"]);
@@ -510,9 +510,8 @@ exports.updateVendor = asyncHandler(async (req, res) => {
   if (status !== undefined) {
     vendor.status = status;
   }
-  if (approvalStatus !== undefined) {
-    applyVendorApprovalStatus(vendor, { approvalStatus, rejectionReason }, { recipientType: "vendor" });
-  }
+  const approvalNotification = approvalStatus !== undefined
+    ? applyVendorApprovalStatus(vendor, { approvalStatus, rejectionReason }, { recipientType: "vendor" }) : null;
   if (city !== undefined) {
     const cityNorm = normalizeRequired(city);
     if (!cityNorm) throw new AppError("City is required", 400);
@@ -526,6 +525,7 @@ exports.updateVendor = asyncHandler(async (req, res) => {
   }
 
   await vendor.save();
+  notifyVendorApprovalSaved(approvalNotification);
   res.json({
     message: "Vendor updated",
     vendor: toPublicProfile(await Vendor.findById(vendor._id)),

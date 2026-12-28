@@ -48,6 +48,7 @@ export default function SiteHeader({ onAccount }: { onAccount?: () => void }) {
         }}
         onSaved={go("/?saved=1#catalog")}
         onAccount={onAccount ?? go("/account")}
+        onWallet={go("/wallet")}
         onOrders={go("/orders")}
         onBag={go("/cart")}
       />

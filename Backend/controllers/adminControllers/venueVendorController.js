@@ -7,7 +7,7 @@ const { deleteUploadFileByPublicUrl } = require("../../utils/deleteUploadFile");
 const { assertObjectId } = require("../../utils/assertObjectId");
 const { publicUploadPathFromFile } = require("../../utils/publicUploadPath");
 const { getPagination, searchFilter } = require("../../utils/listQuery");
-const { applyVendorApprovalStatus } = require("../../utils/vendorApproval");
+const { applyVendorApprovalStatus, notifyVendorApprovalSaved } = require("../../utils/vendorApproval");
 const { isValidEmail } = require("../../utils/email");
 const { normalizePhone, phoneLookupValues } = require("../../utils/phone");
 const {
@@ -441,9 +441,8 @@ exports.updateVenueVendor = asyncHandler(async (req, res) => {
 
   if (fcm_id !== undefined) venueVendor.fcm_id = normalizeOptional(fcm_id);
   if (status !== undefined) venueVendor.status = status;
-  if (approvalStatus !== undefined) {
-    applyVendorApprovalStatus(venueVendor, { approvalStatus, rejectionReason }, { recipientType: "venueVendor" });
-  }
+  const approvalNotification = approvalStatus !== undefined
+    ? applyVendorApprovalStatus(venueVendor, { approvalStatus, rejectionReason }, { recipientType: "venueVendor" }) : null;
   if (password) venueVendor.passwordHash = await hashPassword(password);
 
   try {
@@ -460,6 +459,7 @@ exports.updateVenueVendor = asyncHandler(async (req, res) => {
     }
     throw err;
   }
+  notifyVendorApprovalSaved(approvalNotification);
   res.json({
     message: "Venue vendor updated",
     venueVendor: toPublicProfile(await VenueVendor.findById(venueVendor._id)),

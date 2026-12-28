@@ -15,6 +15,8 @@ router.delete("/me", protectUser, authController.deleteMe);
 router.get("/wallet", protectUser, walletController.getWallet);
 router.get("/wallet/transactions", protectUser, walletController.listWalletTransactions);
 router.get("/wallet-transactions", protectUser, walletController.listWalletTransactions);
+router.post("/wallet/topup/order", protectUser, walletController.initiateWalletTopUp);
+router.post("/wallet/topup/confirm", protectUser, walletController.addWalletAmount);
 router.post("/wallet/add", protectUser, walletController.addWalletAmount);
 
 module.exports = router;

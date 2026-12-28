@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FiEdit2 } from "react-icons/fi";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Swal from "sweetalert2";
@@ -105,7 +106,7 @@ export function DeliveryView() {
               Approve
             </button>
           ) : null}
-          <Link to="edit" className="btn btn--accent vendor-detail-page__edit">Edit</Link>
+          <Link to="edit" className="btn btn--accent vendor-detail-page__edit" aria-label="Edit" title="Edit delivery partner"><FiEdit2 aria-hidden="true" /></Link>
         </div>
       </div>
 

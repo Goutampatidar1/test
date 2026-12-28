@@ -8,10 +8,14 @@ function unwrapList(data) {
   return [];
 }
 
+function unwrapProduct(data) {
+  return Array.isArray(data?.data) ? data.data[0] ?? null : data?.data ?? data;
+}
+
 export async function vendorEcomGetDashboard() {
   try {
     const { data } = await api.get("/vendor/home");
-    return data?.data ?? data;
+    return Array.isArray(data?.data) ? data.data[0] ?? {} : data?.data ?? data;
   } catch (error) {
     normalizeApiError(error);
   }
@@ -52,7 +56,7 @@ export async function vendorEcomCreateProduct(fields, files = {}) {
   }
   try {
     const { data } = await api.post("/vendor/products", fd);
-    return data?.data ?? data;
+    return unwrapProduct(data);
   } catch (error) {
     normalizeApiError(error);
   }
@@ -62,6 +66,31 @@ export async function vendorEcomDeleteProduct(productId) {
   try {
     const { data } = await api.delete(`/vendor/products/${productId}`);
     return data;
+  } catch (error) {
+    normalizeApiError(error);
+  }
+}
+
+export async function vendorEcomGetProduct(productId) {
+  try {
+    const { data } = await api.get(`/vendor/products/${productId}`);
+    return unwrapProduct(data);
+  } catch (error) {
+    normalizeApiError(error);
+  }
+}
+
+export async function vendorEcomUpdateProduct(productId, fields, files = {}) {
+  const fd = new FormData();
+  Object.entries(fields).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) fd.append(key, String(value));
+  });
+  (files.images || []).forEach((file) => {
+    if (file instanceof File) fd.append("images", file);
+  });
+  try {
+    const { data } = await api.patch(`/vendor/products/${productId}`, fd);
+    return unwrapProduct(data);
   } catch (error) {
     normalizeApiError(error);
   }
@@ -213,6 +242,53 @@ export async function vendorEcomListOrders({ page = 1, limit = 20, status } = {}
     const pagination = data?.pagination ?? data?.data?.pagination ?? null;
     return { items, pagination };
   } catch (error) {
+    normalizeApiError(error);
+  }
+}
+
+function unwrapOrder(data) {
+  const order = Array.isArray(data?.data) ? data.data[0] : data?.data;
+  if (!order?.orderId) throw new Error("The server did not return order details.");
+  return order;
+}
+
+export async function vendorEcomGetOrder(orderId) {
+  try {
+    const { data } = await api.get(`/vendor/orders/${orderId}`);
+    return unwrapOrder(data);
+  } catch (error) {
+    normalizeApiError(error);
+  }
+}
+
+export async function vendorEcomUpdateOrder(orderId, action, reason) {
+  try {
+    let response;
+    if (action === "accept" || action === "reject") {
+      response = await api.post(`/vendor/orders/${orderId}/${action}`, action === "reject" ? { reason } : {});
+    } else if (action === "shipped" || action === "delivered") {
+      response = await api.patch(`/vendor/orders/${orderId}/status`, { status: action });
+    } else {
+      throw new Error("This order action is not supported.");
+    }
+    return unwrapOrder(response.data);
+  } catch (error) {
+    normalizeApiError(error);
+  }
+}
+
+export async function vendorEcomDownloadOrderInvoice(orderId) {
+  try {
+    const response = await api.get(`/vendor/orders/${orderId}/invoice?format=pdf`, { responseType: "blob" });
+    if (!response.data?.type?.includes("application/pdf")) throw new Error("The invoice is currently unavailable.");
+    return response.data;
+  } catch (error) {
+    if (error?.response?.data instanceof Blob) {
+      try {
+        const body = JSON.parse(await error.response.data.text());
+        if (body?.message) error.message = body.message;
+      } catch { /* Keep the request error when no JSON message is available. */ }
+    }
     normalizeApiError(error);
   }
 }

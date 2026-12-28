@@ -36,9 +36,11 @@ function titleFromPath(pathname, navItems) {
   }
   if (segment === "products") {
     if (parts[1] === "new") return "Add Product";
+    if (parts[2] === "edit") return "Edit Product";
+    if (parts[1]) return "View Product";
     return "Products";
   }
-  if (segment === "orders") return "Orders";
+  if (segment === "orders") return parts[1] ? "Order Details" : "Orders";
   if (segment === "pages" && parts[1]) {
     return "Page";
   }
@@ -73,7 +75,7 @@ export function VendorLayout() {
   const navItems = useMemo(() => getNavItemsForMode(panelMode), [panelMode]);
   const pageTitle = useMemo(() => titleFromPath(pathname, navItems), [pathname, navItems]);
   const usesPageShell = /^\/vendor\/(dashboard|venues|bookings|products|orders)/.test(pathname);
-  const isEcomProductEditor = /^\/vendor\/products\/new/.test(pathname);
+  const isEcomProductEditor = /^\/vendor\/products\/(?:new|[^/]+\/edit)$/.test(pathname);
   const serviceApproval = accounts?.service?.approvalStatus ?? accounts?.service?.user?.approvalStatus;
   const activeApproval =
     panelMode === "ecom"

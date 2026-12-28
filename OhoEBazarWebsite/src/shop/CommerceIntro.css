@@ -52,10 +52,19 @@
   align-items: center;
   gap: 10px;
   max-width: 440px;
-  padding: 5px 5px 5px 16px;
+  padding: 4px 4px 4px 16px;
   border: 1px solid #c6b7a5;
-  border-radius: 10px;
+  border-radius: 999px;
   background: #fffdf9;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.commerceIntroSearch:focus-within {
+  border-color: #bd5b22;
+  box-shadow: 0 0 0 3px rgb(255 122 26 / 0.22);
+}
+.commerceIntroSearch > svg {
+  flex-shrink: 0;
+  color: #716251;
 }
 .commerceIntroSearch input {
   width: 100%;
@@ -63,7 +72,11 @@
   border: 0;
   background: transparent;
   color: #2b2119;
-  min-height: 42px;
+  min-height: 40px;
+  outline: none;
+}
+.commerceIntroSearch input:focus-visible {
+  outline: none;
 }
 .commerceIntroSearch input::placeholder {
   color: #716251;
@@ -72,9 +85,9 @@
 .commerceIntroSearch button {
   display: grid;
   place-items: center;
-  flex: 0 0 44px;
-  height: 44px;
-  border-radius: 7px;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 999px;
   background: #ff7a1a;
   color: #251507;
 }

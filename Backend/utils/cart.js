@@ -558,7 +558,7 @@ async function hydrateCartItems(cart, baseUrl) {
     approvalStatus: "approved",
     isOpen: { $ne: false },
   })
-    .select("businessName shopLogo")
+    .select("businessName shopLogo city subDistrict")
     .lean();
   const vendorMap = new Map(vendors.map((vendor) => [String(vendor._id), vendor]));
 
@@ -587,6 +587,8 @@ async function hydrateCartItems(cart, baseUrl) {
           ? {
               _id: vendor._id,
               name: vendor.businessName,
+              city: vendor.city || "",
+              subDistrict: vendor.subDistrict || "",
               shopLogo: vendor.shopLogo ? toAbsoluteUploadUrl(vendor.shopLogo, baseUrl) : "",
             }
           : null,

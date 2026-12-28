@@ -6,7 +6,7 @@ import {
   venueVendorGetShopStatus,
   venueVendorUpdateShopStatus,
 } from "../api/venueVendorAuth.js";
-import { vendorEcomGetDashboard, vendorEcomListProducts } from "../api/vendorEcom.js";
+import { vendorEcomGetDashboard, vendorEcomListProducts, vendorEcomListOrders } from "../api/vendorEcom.js";
 import { vendorPanelGetMe } from "../api/vendorPanelAuth.js";
 import { publicListCategories } from "../api/publicCatalog.js";
 import { venueVendorListCategories } from "../api/venueVendorCatalog.js";
@@ -113,6 +113,7 @@ export function CombinedDashboard() {
         venueVendorListCategories({ limit: 100 }).catch(() => []),
         publicListCategories({ mode: "ecom", limit: 12, includeEmpty: true }).catch(() => []),
         serviceToken ? venueVendorGetShopStatus(serviceToken) : Promise.resolve(null),
+        vendorEcomListOrders({ limit: 5 }),
       ];
       if (serviceToken) tasks.push(vendorPanelGetMe(serviceToken, "service"));
       if (ecomToken) tasks.push(vendorPanelGetMe(ecomToken, "ecom"));
@@ -127,7 +128,8 @@ export function CombinedDashboard() {
       const svcCategories = results[4];
       const ecomCategories = results[5];
       const shopStatus = results[6];
-      const profileResults = results.slice(7);
+      const recentResult = results[7];
+      const profileResults = results.slice(8);
       const serviceProfile = serviceToken ? profileResults[0] : null;
       const ecomProfile = ecomToken ? profileResults[serviceToken ? 1 : 0] : null;
 
@@ -146,12 +148,12 @@ export function CombinedDashboard() {
       const totalProducts = productsResult?.pagination?.total ?? 0;
       setProductCount(totalProducts);
       setShopStats({
-        newOrders: ecomData?.newOrders?.length ?? ecomData?.stats?.pendingOrders ?? 0,
+        newOrders: ecomData?.stats?.pendingOrders ?? ecomData?.newOrders?.length ?? 0,
         totalOrders: ecomData?.stats?.totalOrders ?? 0,
         completedOrders: ecomData?.stats?.completedOrders ?? 0,
         totalProducts,
       });
-      setRecentOrders(Array.isArray(ecomData?.newOrders) ? ecomData.newOrders : []);
+      setRecentOrders(recentResult.items);
       setServiceCategories(Array.isArray(svcCategories) ? svcCategories : []);
       setShopCategories(Array.isArray(ecomCategories) ? ecomCategories : []);
 
@@ -489,7 +491,7 @@ export function CombinedDashboard() {
                   recentOrders.map((order) => (
                     <tr key={order.orderId ?? order.id}>
                       <td className="vendor-dash-table__id">
-                        {order.orderDisplayId || order.orderNumber || order.orderId}
+                        <Link to={`/vendor/orders/${order.orderId || order.id}`}>{order.orderDisplayId || order.orderNumber || order.orderId}</Link>
                       </td>
                       <td>{order.customerName || "—"}</td>
                       <td>{order.productName || "—"}</td>

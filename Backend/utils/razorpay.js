@@ -166,11 +166,82 @@ async function verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, r
   return { paymentId, orderId, amountPaise, currency: "INR", status: "captured", verifiedAt: new Date() };
 }
 
+/** Wallet top-up verification establishes capture, currency, and amount with Razorpay. */
+async function verifyCapturedWalletPayment({
+  razorpayOrderId = "",
+  razorpayPaymentId,
+  razorpaySignature = "",
+  amountRupees,
+}) {
+  const orderId = String(razorpayOrderId || "").trim();
+  const paymentId = String(razorpayPaymentId || "").trim();
+  if (!/^pay_[a-zA-Z0-9]+$/.test(paymentId)) {
+    throw new AppError("Valid Razorpay payment ID is required", 400);
+  }
+  if (orderId && !/^order_[a-zA-Z0-9]+$/.test(orderId)) {
+    throw new AppError("Valid Razorpay order ID is required", 400);
+  }
+  const { keyId, keySecret } = await getRazorpayCredentials();
+  if (razorpaySignature) {
+    if (!orderId) {
+      throw new AppError("razorpay_order_id is required to verify payment signature", 400);
+    }
+    verifyRazorpayPaymentSignature({
+      razorpayOrderId: orderId,
+      razorpayPaymentId: paymentId,
+      razorpaySignature,
+      keySecret,
+    });
+  }
+  let response;
+  let payment;
+  try {
+    response = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
+      headers: {
+        Authorization: "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64"),
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(10000),
+    });
+    payment = await response.json();
+  } catch {
+    throw new AppError("Payment verification is temporarily unavailable. Retry wallet verification.", 502);
+  }
+  if (!response.ok) throw new AppError("Payment could not be verified with Razorpay", 502);
+  const amountPaise = toPaise(amountRupees);
+  if (
+    payment.id !== paymentId ||
+    (orderId && payment.order_id !== orderId) ||
+    payment.currency !== "INR" ||
+    payment.amount !== amountPaise
+  ) {
+    throw new AppError("Payment does not match this wallet top-up or its amount", 400);
+  }
+  if (
+    payment.status !== "captured" ||
+    payment.captured !== true ||
+    Number(payment.amount_refunded || 0) !== 0 ||
+    payment.refund_status
+  ) {
+    throw new AppError("Payment has not been captured or has been refunded", 400);
+  }
+  return {
+    paymentId,
+    orderId: String(payment.order_id || orderId || "").trim(),
+    amountPaise,
+    currency: "INR",
+    status: "captured",
+    notes: payment.notes && typeof payment.notes === "object" ? payment.notes : {},
+    verifiedAt: new Date(),
+  };
+}
+
 module.exports = {
   getRazorpayCredentials,
   createRazorpayOrder,
   verifyRazorpayPaymentSignature,
   verifyRazorpayCheckoutPayment,
   verifyCapturedEcomPayment,
+  verifyCapturedWalletPayment,
   toPaise,
 };

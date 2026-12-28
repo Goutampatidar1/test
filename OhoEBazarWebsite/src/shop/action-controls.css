@@ -1,0 +1,50 @@
+/* Shared secondary actions. Ordinary prose and footer links keep their link styles. */
+.store.retailStore button.textBtn,
+.store.retailStore a.textBtn,
+.store.retailStore .retailPage .retailBack,
+.store.retailStore .ordersBack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-width: 0;
+  min-height: 42px;
+  max-width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #dfd2c2;
+  border-radius: 10px;
+  background: #fffdfa;
+  color: #65472f;
+  font: 600 .82rem/1.45 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.store.retailStore button.textBtn:hover:not(:disabled),
+.store.retailStore a.textBtn:hover,
+.store.retailStore .ordersBack:hover {
+  border-color: #bb8a5f;
+  background: #fff3e5;
+  color: #874316;
+}
+.store.retailStore .textBtn > svg,
+.store.retailStore .ordersBack > svg { width: 16px; height: 16px; flex-shrink: 0; margin: 0; }
+.store.retailStore .textBtn:focus-visible,
+.store.retailStore .ordersBack:focus-visible { outline: 3px solid #ad5418; outline-offset: 3px; }
+.store.retailStore button.textBtn:disabled { cursor: not-allowed; opacity: .55; }
+.store.retailStore .retailPage .retailBack { margin: 0 0 24px; }
+.store.retailStore .ordersBack { margin: 0 0 20px; }
+.store.retailStore .authCard > .textBtn { display: flex; margin-top: 12px; }
+.store.retailStore .otpActions { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 14px; }
+.store.retailStore .retailPage:has(> .checkout),
+.store.retailStore .retailPage:has(> .ordersPage),
+.store.retailStore .retailPage:has(> .accountRedesign) { max-width: 1120px; }
+.store.retailStore .retailPage:has(.deliveryAreaCard) { max-width: 900px; }
+.store.retailStore .viewProductLink { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; gap: 8px; padding: 10px 15px; border: 1px solid #dfd2c2; border-radius: 10px; background: #fffdfa; color: #65472f; font-size: .82rem; text-decoration: none; }
+@media (max-width: 600px) {
+  .store.retailStore .retailPage .retailBack { font-size: .78rem; padding: 9px 12px; margin-bottom: 20px; }
+  .store.retailStore .textBtn { overflow-wrap: anywhere; }
+}

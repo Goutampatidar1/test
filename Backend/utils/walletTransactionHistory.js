@@ -236,8 +236,13 @@ async function listUserWalletTransactions(userId, options = {}) {
     ecomFilter.createdAt = dateRange.mongoRange;
   }
 
+  const topUpStatusFilter =
+    status && String(status).trim().toLowerCase() === "initiated"
+      ? { status: "initiated" }
+      : { status: { $ne: "initiated" } };
+
   const [topUps, walletPayments, walletRefunds] = await Promise.all([
-    WalletTransaction.find({ ...topUpFilter, type: "topup" })
+    WalletTransaction.find({ ...topUpFilter, ...topUpStatusFilter, type: "topup" })
       .sort({ createdAt: -1 })
       .limit(500)
       .lean(),

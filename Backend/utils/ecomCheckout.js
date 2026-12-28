@@ -1,4 +1,5 @@
 const Order = require("../models/other/order");
+const { snapshotVendorCommissionPercent } = require("./orderCommission");
 const Product = require("../models/other/product");
 const Cart = require("../models/other/cart");
 const Transaction = require("../models/other/transaction");
@@ -437,6 +438,7 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
     const paymentStatus = isWalletPayment ? "paid" : "pending";
 
     order = await Order.create({
+      vendorCommissionPercent: await snapshotVendorCommissionPercent(),
       orderNumber: await generateEcomOrderNumber(),
       user: userId,
       items: orderItems,

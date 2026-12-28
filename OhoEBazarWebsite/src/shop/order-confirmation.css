@@ -1,0 +1,82 @@
+.retailPage .orderConfirmation {
+  width: min(100%, 580px);
+  margin: clamp(12px, 3vw, 36px) auto 12px;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid #e9dfd2;
+  border-radius: 24px;
+  background: #fffdfa;
+  box-shadow: 0 16px 48px #5333190a;
+  text-align: center;
+  color: #2b241d;
+}
+.orderConfirmation__icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 24px;
+  border: 8px solid #f1f8ef;
+  border-radius: 50%;
+  background: #e3f2df;
+  color: #28633a;
+}
+.orderConfirmation__eyebrow {
+  margin: 0 0 12px;
+  color: #80532d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.retailPage .orderConfirmation h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+}
+.orderConfirmation__message {
+  max-width: 360px;
+  margin: 0 auto;
+  color: #6e6257;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.orderConfirmation__reference {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 28px;
+  padding: 18px 16px;
+  background: #f7f3ed;
+  border: 1px solid #eee5d9;
+  border-radius: 14px;
+  text-align: left;
+}
+.orderConfirmation__reference > svg { flex-shrink: 0; color: #80532d; }
+.orderConfirmation__reference > div { min-width: 0; flex: 1; }
+.orderConfirmation__reference div span { display: block; color: #6e6257; font-size: 0.75rem; }
+.orderConfirmation__reference strong { display: block; font-size: 1rem; overflow-wrap: anywhere; }
+.orderConfirmation__badge {
+  border-radius: 30px;
+  padding: 4px 9px;
+  color: #28633a;
+  background: #e3f2df;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.retailPage .orderConfirmation__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: 1rem;
+}
+.orderConfirmation__redirect {
+  margin: 16px 0 0;
+  color: #6e6257;
+  font-size: 0.8rem;
+}
+@media (max-width: 380px) {
+  .orderConfirmation__reference { flex-wrap: wrap; }
+  .orderConfirmation__badge { margin-left: 34px; }
+}

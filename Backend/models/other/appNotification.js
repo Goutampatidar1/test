@@ -6,6 +6,8 @@ const NOTIFICATION_TYPES = [
   "ecom_order_status_updated",
   "venue_booking_placed",
   "vendor_registered",
+  "account_approved",
+  "account_rejected",
   "venue_vendor_registered",
   "product_pending_approval",
   "admin_broadcast",

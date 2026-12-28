@@ -218,7 +218,8 @@ async function seedPendingVendors(passwordHash) {
     status: "inactive",
     vendorPanelType: "ecom",
   });
-  await upsert(VenueVendor, { email: "pending.service@ohoebazar.local" }, {
+  await upsert(VenueVendor, { phone: "9833300003" }, {
+    email: "pending.service@ohoebazar.local",
     name: "Pending Service Owner",
     phone: "9833300003",
     passwordHash,

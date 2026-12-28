@@ -30,6 +30,7 @@ const RecentView = require("./other/recentView");
 const VenueTransaction = require("./other/venueTransaction");
 const VenueWishlist = require("./other/venueWishlist");
 const WalletTransaction = require("./other/walletTransaction");
+const WalletPaymentClaim = require("./other/walletPaymentClaim");
 const DeliveryWalletTransaction = require("./other/deliveryWalletTransaction");
 const DeliveryWithdrawalRequest = require("./other/deliveryWithdrawalRequest");
 const DriverCodSettlement = require("./other/driverCodSettlement");
@@ -72,6 +73,7 @@ module.exports = {
   VenueTransaction,
   VenueWishlist,
   WalletTransaction,
+  WalletPaymentClaim,
   DeliveryWalletTransaction,
   DeliveryWithdrawalRequest,
   DriverCodSettlement,

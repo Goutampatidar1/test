@@ -1,9 +1,12 @@
 const mongoose = require("mongoose");
 const User = require("../models/entity/user");
 const WalletTransaction = require("../models/other/walletTransaction");
+const WalletPaymentClaim = require("../models/other/walletPaymentClaim");
+const EcomPaymentClaim = require("../models/other/ecomPaymentClaim");
 const Transaction = require("../models/other/transaction");
 const AppError = require("./AppError");
 const { createEcomRefundTransaction } = require("./ecomTransaction");
+const { createRazorpayOrder, verifyCapturedWalletPayment } = require("./razorpay");
 
 function toObjectId(value) {
   return new mongoose.Types.ObjectId(String(value));
@@ -229,8 +232,8 @@ function parseWalletTopUpAmount(value) {
     throw new AppError("amount is required", 400);
   }
   const amount = Number(value);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new AppError("amount must be greater than 0", 400);
+  if (!Number.isFinite(amount) || amount < 1) {
+    throw new AppError("amount must be at least ₹1", 400);
   }
   return normalizeAmount(amount);
 }
@@ -243,52 +246,239 @@ function parseWalletTransactionId(value) {
   return transactionId;
 }
 
-async function addWalletTopUp(userId, transactionIdRaw, amountRaw) {
-  const transactionId = parseWalletTransactionId(transactionIdRaw);
+async function createWalletTopUpOrder(userId, amountRaw) {
   const amount = parseWalletTopUpAmount(amountRaw);
+  const user = await User.findById(userId).select("_id").lean();
+  if (!user) throw new AppError("User not found", 404);
 
-  const existing = await WalletTransaction.findOne({ transactionId }).lean();
-  if (existing) {
-    if (String(existing.user) !== String(userId)) {
+  const receipt = `wt_${String(userId).slice(-8)}_${Date.now().toString(36)}`.slice(0, 40);
+  const razorpayOrder = await createRazorpayOrder({
+    amountRupees: amount,
+    receipt,
+    notes: {
+      purpose: "wallet_topup",
+      userId: String(userId),
+    },
+  });
+
+  await WalletTransaction.create({
+    user: toObjectId(userId),
+    transactionId: razorpayOrder.orderId,
+    gateway: "razorpay",
+    gatewayOrderId: razorpayOrder.orderId,
+    type: "topup",
+    status: "initiated",
+    amount,
+    currency: "INR",
+    remarks: "Wallet top-up initiated",
+  });
+
+  return {
+    amount,
+    keyId: razorpayOrder.keyId,
+    orderId: razorpayOrder.orderId,
+    razorpay: razorpayOrder,
+  };
+}
+
+async function addWalletTopUp(userId, transactionIdOrPayload, amountRaw) {
+  const opts =
+    transactionIdOrPayload && typeof transactionIdOrPayload === "object"
+      ? transactionIdOrPayload
+      : { transactionId: transactionIdOrPayload, amount: amountRaw };
+
+  const paymentId = parseWalletTransactionId(
+    opts.razorpayPaymentId || opts.transactionId
+  );
+  const orderId = String(opts.razorpayOrderId || "").trim();
+  const signature = String(opts.razorpaySignature || "").trim();
+  const hasExplicitAmount =
+    opts.amount !== undefined && opts.amount !== null && opts.amount !== "";
+
+  const existingByPayment = await WalletTransaction.findOne({
+    $or: [{ transactionId: paymentId }, { gatewayPaymentId: paymentId }],
+  }).lean();
+
+  if (existingByPayment) {
+    if (String(existingByPayment.user) !== String(userId)) {
       throw new AppError("Invalid transaction_id", 400);
     }
-    if (normalizeAmount(existing.amount) !== amount) {
+    if (
+      hasExplicitAmount &&
+      normalizeAmount(existingByPayment.amount) !== parseWalletTopUpAmount(opts.amount)
+    ) {
       throw new AppError("amount does not match this transaction_id", 400);
     }
-    if (existing.status === "success") {
+    if (existingByPayment.status === "success") {
       return {
         alreadyCredited: true,
         walletBalance: await getUserWalletBalance(userId),
-        transaction: existing,
+        transaction: existingByPayment,
       };
     }
     throw new AppError("Transaction cannot be credited", 400);
   }
 
-  let walletTxn;
-  try {
-    walletTxn = await WalletTransaction.create({
-      user: toObjectId(userId),
-      transactionId,
-      amount,
+  let initiatedTx = null;
+  if (orderId) {
+    initiatedTx = await WalletTransaction.findOne({
+      $or: [{ gatewayOrderId: orderId }, { transactionId: orderId }],
       type: "topup",
-      status: "success",
-      currency: "INR",
-      remarks: "Wallet top-up",
-      processedAt: new Date(),
-    });
-  } catch (err) {
-    if (err?.code === 11000) {
-      return addWalletTopUp(userId, transactionId, amount);
+    }).lean();
+
+    if (initiatedTx) {
+      if (String(initiatedTx.user) !== String(userId)) {
+        throw new AppError("This top-up order does not belong to your account", 403);
+      }
+      if (
+        hasExplicitAmount &&
+        normalizeAmount(initiatedTx.amount) !== parseWalletTopUpAmount(opts.amount)
+      ) {
+        throw new AppError("amount does not match this top-up order", 400);
+      }
+      if (initiatedTx.status === "success") {
+        if (initiatedTx.gatewayPaymentId && initiatedTx.gatewayPaymentId !== paymentId) {
+          throw new AppError("A different payment is already bound to this top-up", 409);
+        }
+        return {
+          alreadyCredited: true,
+          walletBalance: await getUserWalletBalance(userId),
+          transaction: initiatedTx,
+        };
+      }
+      if (!["initiated", "pending"].includes(initiatedTx.status)) {
+        throw new AppError("This top-up session cannot be confirmed", 409);
+      }
     }
-    throw err;
+  }
+
+  const amount = initiatedTx
+    ? normalizeAmount(initiatedTx.amount)
+    : parseWalletTopUpAmount(opts.amount);
+
+  const proof = await verifyCapturedWalletPayment({
+    razorpayOrderId: orderId,
+    razorpayPaymentId: paymentId,
+    razorpaySignature: signature,
+    amountRupees: amount,
+  });
+
+  if (proof.notes?.userId && String(proof.notes.userId) !== String(userId)) {
+    throw new AppError("This payment does not belong to your account", 403);
+  }
+
+  const [usedEcomClaim, usedEcomTx] = await Promise.all([
+    EcomPaymentClaim.findById(paymentId).select("_id").lean(),
+    Transaction.findOne({ gatewayPaymentId: paymentId, type: "payment" }).select("_id").lean(),
+  ]);
+  if (usedEcomClaim || usedEcomTx) {
+    throw new AppError("This payment has already been used for an order", 409);
+  }
+
+  let claim;
+  try {
+    claim = await WalletPaymentClaim.findOneAndUpdate(
+      { _id: paymentId },
+      {
+        $setOnInsert: {
+          user: toObjectId(userId),
+          walletTransaction: initiatedTx?._id || null,
+          gatewayOrderId: proof.orderId || orderId,
+          amountPaise: proof.amountPaise,
+          currency: proof.currency,
+          verifiedAt: proof.verifiedAt,
+        },
+      },
+      { upsert: true, new: true }
+    ).lean();
+  } catch (err) {
+    if (err?.code !== 11000) throw err;
+    claim = await WalletPaymentClaim.findById(paymentId).lean();
+  }
+
+  if (
+    !claim ||
+    String(claim.user) !== String(userId) ||
+    claim.amountPaise !== proof.amountPaise ||
+    claim.currency !== "INR" ||
+    (orderId && claim.gatewayOrderId && claim.gatewayOrderId !== orderId)
+  ) {
+    throw new AppError("This payment has already been claimed", 409);
+  }
+
+  let walletTxn;
+  if (initiatedTx) {
+    walletTxn = await WalletTransaction.findOneAndUpdate(
+      {
+        _id: initiatedTx._id,
+        user: toObjectId(userId),
+        status: { $in: ["initiated", "pending"] },
+      },
+      {
+        $set: {
+          transactionId: paymentId,
+          gateway: "razorpay",
+          gatewayOrderId: proof.orderId || orderId,
+          gatewayPaymentId: paymentId,
+          status: "success",
+          providerResponse: { walletCaptureVerified: true, ...proof },
+          remarks: "Wallet top-up",
+          processedAt: proof.verifiedAt,
+        },
+      },
+      { new: true }
+    ).lean();
+
+    if (!walletTxn) {
+      const latest = await WalletTransaction.findById(initiatedTx._id).lean();
+      if (latest?.status === "success" && latest.gatewayPaymentId === paymentId) {
+        return {
+          alreadyCredited: true,
+          walletBalance: await getUserWalletBalance(userId),
+          transaction: latest,
+        };
+      }
+      throw new AppError("Wallet top-up state changed. Refresh your wallet.", 409);
+    }
+  } else {
+    try {
+      const created = await WalletTransaction.create({
+        user: toObjectId(userId),
+        transactionId: paymentId,
+        gateway: "razorpay",
+        gatewayOrderId: proof.orderId || "",
+        gatewayPaymentId: paymentId,
+        type: "topup",
+        status: "success",
+        amount,
+        currency: "INR",
+        providerResponse: { walletCaptureVerified: true, ...proof },
+        remarks: "Wallet top-up",
+        processedAt: proof.verifiedAt,
+      });
+      walletTxn = created.toObject ? created.toObject() : created;
+    } catch (err) {
+      if (err?.code === 11000) {
+        const dup = await WalletTransaction.findOne({
+          $or: [{ transactionId: paymentId }, { gatewayPaymentId: paymentId }],
+        }).lean();
+        if (dup && String(dup.user) === String(userId) && dup.status === "success") {
+          return {
+            alreadyCredited: true,
+            walletBalance: await getUserWalletBalance(userId),
+            transaction: dup,
+          };
+        }
+      }
+      throw err;
+    }
   }
 
   const walletBalance = await creditUserWallet(userId, amount);
   return {
     alreadyCredited: false,
     walletBalance,
-    transaction: walletTxn.toObject ? walletTxn.toObject() : walletTxn,
+    transaction: walletTxn,
   };
 }
 
@@ -297,6 +487,7 @@ module.exports = {
   creditUserWallet,
   debitUserWallet,
   createWalletPaymentForOrder,
+  createWalletTopUpOrder,
   isCodPaymentMethod,
   isDigitallyPaidOrder,
   shouldRefundOrderToWallet,
