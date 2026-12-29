@@ -37,6 +37,7 @@ import MarketFooter from "./MarketFooter";
 import AccountProfile from "./AccountProfile";
 import WalletPanel from "./WalletPanel";
 import ShoppingArea, { hasDeliveryArea, type DeliveryArea } from "./ShoppingArea";
+import ShopReels from "./ShopReels";
 import { useWishlist } from "./useWishlist";
 import { productPath, productIdFromPath, productSharePath } from "../lib/store-routes";
 import "./commerce.css";
@@ -968,11 +969,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
           quantity={totalQty}
           catalogArea={catalogArea}
           signedIn={!!token}
-          catalogHref={pageLabel ? "/shop#catalog" : "#catalog"}
+          catalogHref={pageLabel || location.pathname === "/reels" ? "/shop#catalog" : "#catalog"}
           savedCount={favorites.length}
           savedActive={onlySaved}
           onCatalog={(categoryId, search) => {
-            if (pageLabel) {
+            if (pageLabel || location.pathname === "/reels") {
               const filters = new URLSearchParams();
               if (categoryId) filters.set("category", categoryId);
               if (search) filters.set("search", search);
@@ -995,7 +996,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
           onOrders={() => openAccount("history")}
           onBag={() => open("bag")}
         />
-        {!pageLabel && <main id="shopping-main">
+        {location.pathname === "/reels" ? <ShopReels /> : !pageLabel && <main id="shopping-main">
           {!intro && <CommerceIntro onBrowse={browse} onSearch={(value) => { setQuery(value); setPage(1); browse(); }} />}
           {intro}
           {intro && <Hero

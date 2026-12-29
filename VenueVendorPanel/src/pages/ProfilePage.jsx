@@ -123,7 +123,7 @@ function DocPreview({ label, url, file, onFile, inputId, required = false }) {
         type="file"
         accept=".pdf,image/*"
         className="user-upload__input"
-        required={required && !file}
+        aria-required={required && !file}
         onChange={(e) => {
           handleChange(e.target.files?.[0] || null);
           e.target.value = "";
@@ -151,6 +151,10 @@ function SingleProfilePage() {
     return TABS.some((item) => item.id === requested) ? requested : "personal";
   });
   const [form, setForm] = useState(() => formFromUser(user));
+  useEffect(() => {
+    const requested = searchParams.get("tab");
+    if (TABS.some((item) => item.id === requested)) setTab(requested);
+  }, [searchParams]);
   const [profileFile, setProfileFile] = useState(null);
   const [aadhaarFrontFile, setAadhaarFrontFile] = useState(null);
   const [aadhaarBackFile, setAadhaarBackFile] = useState(null);

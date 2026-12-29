@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { currency, photo, request, type Option, type Product } from "./api";
 import "./navigation.css";
+import { useShopReelsAvailable } from "./ShopReels";
 
 type Props = {
   categories: Option[];
@@ -32,6 +33,7 @@ type Props = {
 };
 export default function ShopNavigation(p: Props) {
   const { translate, lang, setLang, categoryName } = useStoreI18n();
+  const reelsAvailable = useShopReelsAvailable();
   // Hide on downward travel and reveal on upward travel, with one measurement per frame.
   const [chrome, setChrome] = useState({ top: true, hidden: false });
   useEffect(() => {
@@ -200,6 +202,7 @@ export default function ShopNavigation(p: Props) {
           <button aria-haspopup="dialog" aria-expanded={mode === "menu"} aria-controls="shopping-navigation-dialog" onClick={() => setMode("menu")}>{translate("Categories", "श्रेणियाँ")}<ChevronDown size={13} />
           </button>
           <button onClick={p.onOrders}>{translate("My orders", "मेरे ऑर्डर")}</button>
+          {reelsAvailable && <a href="/reels" aria-current={location.pathname === "/reels" ? "page" : undefined}>{translate("Reels", "रील्स")}</a>}
           <a href="/all-india">{translate("All India", "पूरे भारत में")}</a>
           <a href="/refer-and-earn">{translate("Refer & Earn", "रेफ़र करें और कमाएँ")}</a>
           <a className="navDownloadLink" href="/#download-app"><Smartphone size={16} aria-hidden="true" />{translate("Get the app", "ऐप डाउनलोड करें")}</a>
@@ -270,6 +273,7 @@ export default function ShopNavigation(p: Props) {
         </div>
       </header>
       <nav className="shopDock" aria-label={translate("Mobile shopping shortcuts", "मोबाइल खरीदारी के विकल्प")}>
+        {reelsAvailable && <a href="/reels" aria-label={translate("Reels", "रील्स")}>▷ {translate("Reels", "रील्स")}</a>}
         <button onClick={() => browse()}>
           <ShoppingBag />{translate("Shop", "खरीदारी")}</button>
         <button onClick={() => setMode("search")}>

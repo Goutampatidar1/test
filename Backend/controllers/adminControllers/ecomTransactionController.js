@@ -8,7 +8,7 @@ const { buildAdminEcomPaymentSummariesForOrders } = require("../../utils/ecomOrd
 const { generateSimpleRef } = require("../../utils/simpleRefNumber");
 
 const ORDER_PAYMENT_FIELDS =
-  "orderNumber grandTotal subTotal shippingCharge items paymentMethod paymentStatus orderStatus";
+  "orderNumber grandTotal subTotal shippingCharge items paymentMethod paymentStatus orderStatus vendorCommissionPercent";
 
 const ALLOWED_TRANSACTION_STATUSES = new Set(["initiated", "pending", "success", "failed", "cancelled", "refunded"]);
 const ALLOWED_TRANSACTION_TYPES = new Set(["payment", "refund"]);

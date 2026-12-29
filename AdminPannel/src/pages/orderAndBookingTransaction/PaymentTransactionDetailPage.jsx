@@ -172,6 +172,13 @@ export function PaymentTransactionDetailPage() {
                   <>
                     <DetailRow label="Vendor" value={tx.paymentSummary.vendorName} />
                     <DetailRow label="Admin commission" value={formatAmount(tx.paymentSummary.adminCommission)} />
+                    {kind === "ecom" ? <>
+                      <DetailRow label="Commission rate at order creation" value={`${tx.paymentSummary.adminCommissionPercent ?? 0}%`} />
+                      {tx.paymentSummary.settlementStatus === "cancelled" ? <>
+                        <DetailRow label="Settlement" value="Cancelled order — no commission or vendor earnings due" />
+                        <DetailRow label="Original commission before cancellation" value={formatAmount(tx.paymentSummary.originalAdminCommission)} />
+                      </> : null}
+                    </> : null}
                     <DetailRow label="Vendor amount" value={formatAmount(tx.paymentSummary.vendorAmount)} />
                     {kind === "ecom" ? (
                       <DetailRow label="Shipping charge" value={formatAmount(tx.paymentSummary.shippingCharge)} />

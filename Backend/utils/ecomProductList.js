@@ -73,7 +73,6 @@ async function listMobileProducts(query = {}, userId = null, baseUrl = "", optio
     filter.childCategory = childCategory;
   }
   if (vendorId) {
-    filter.role = "Vendor";
     filter.addedById = vendorId;
   }
   if (variantType) {
@@ -104,12 +103,12 @@ async function listMobileProducts(query = {}, userId = null, baseUrl = "", optio
   // Location filter:
   // vendor=<id> (shop page): do not apply city filter.
   let areaVendorIds = options.vendorIds;
-  if (!vendorId && areaVendorIds === undefined) {
+  if (areaVendorIds === undefined) {
     const { resolveShoppingArea, getAreaVendorIds } = require("./catalogLocation");
     const area = await resolveShoppingArea({ query, user: userId ? { _id: userId } : null });
     areaVendorIds = await getAreaVendorIds(area);
   }
-  if (!vendorId && areaVendorIds !== null && areaVendorIds !== undefined) {
+  if (areaVendorIds !== null && areaVendorIds !== undefined) {
     const { applyAreaToProductFilter } = require("./catalogLocation");
     filter = applyAreaToProductFilter(filter, areaVendorIds);
   }

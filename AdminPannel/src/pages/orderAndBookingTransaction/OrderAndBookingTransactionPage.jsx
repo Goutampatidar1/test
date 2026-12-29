@@ -638,6 +638,7 @@ export function OrderAndBookingTransactionPage() {
                         ) : null}
                         <td>
                           <span className="data-table__strong">{row.transactionId}</span>
+                          {isOrderTab ? <small style={{ display: "block", marginTop: 6, textTransform: "capitalize" }}>{row.raw?.type || "payment"} · {row.status}</small> : null}
                         </td>
                         <td>
                           <span className="data-table__strong">{row.orderId}</span>
@@ -646,7 +647,7 @@ export function OrderAndBookingTransactionPage() {
                         <td>{row.vendor}</td>
                         {showSettlementCols ? (
                           <>
-                            <td>{formatAmount(row.adminCommission)}</td>
+                            <td>{formatAmount(row.adminCommission)}{isOrderTab && row.raw?.paymentSummary?.settlementStatus === "cancelled" ? <small style={{ display: "block", marginTop: 6 }}>Cancelled order · no earnings due</small> : null}</td>
                             <td>{formatAmount(row.vendorAmount)}</td>
                             {isOrderTab ? <td>{formatAmount(row.shippingCharge)}</td> : null}
                             <td>{formatAmount(row.totalAmount)}</td>

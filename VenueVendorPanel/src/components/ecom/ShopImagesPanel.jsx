@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
+import { useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
 import { vendorEcomUpdateShopImages } from "../../api/vendorEcom.js";
 import { AppImage } from "../AppImage.jsx";
@@ -8,6 +9,12 @@ import { setAccountUser } from "../../store/authSlice.js";
 const MAX_SHOP_IMAGES = 10;
 
 export function ShopImagesPanel({ user }) {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash !== "#shop-images") return;
+    const frame = requestAnimationFrame(() => document.getElementById("shop-images")?.scrollIntoView({ behavior: "instant", block: "center" }));
+    return () => cancelAnimationFrame(frame);
+  }, [location.key, location.hash]);
   const dispatch = useDispatch();
   const galleryInputId = useId();
   const logoInputId = useId();

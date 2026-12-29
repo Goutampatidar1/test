@@ -166,6 +166,9 @@ function buildVendorProfileFormData(fields = {}, files = {}) {
   });
   if (files.profileFile instanceof File) fd.append("file", files.profileFile);
   if (files.shopLogo instanceof File) fd.append("shopLogo", files.shopLogo);
+  for (const key of ["aadhaarCardFront", "aadhaarCardBack", "panCard"]) {
+    if (files[key] instanceof File) fd.append(key, files[key]);
+  }
   if (Array.isArray(files.shopImages)) {
     files.shopImages.forEach((file) => {
       if (file instanceof File) fd.append("shopImages", file);
@@ -177,6 +180,7 @@ function buildVendorProfileFormData(fields = {}, files = {}) {
 export async function vendorEcomUpdateMe(fields, files = {}) {
   const payload = mapEcomProfileFields(fields);
   const hasFiles =
+    ["aadhaarCardFront", "aadhaarCardBack", "panCard"].some((key) => files[key] instanceof File) ||
     files.profileFile instanceof File ||
     files.shopLogo instanceof File ||
     (Array.isArray(files.shopImages) && files.shopImages.some((file) => file instanceof File));

@@ -32,7 +32,7 @@ if (pageRoute) {
   const listing = /^\/(category|shop)\//.test(path) || path === "/products";
   history.replaceState(null, "", path + (params.size ? "?" + params : "") + (location.hash || (listing ? "#catalog" : "")));
 }
-const shopping = path === "/shop" || !!pageRoute || !!productIdFromPath(path);
+const shopping = path === "/shop" || path === "/reels" || !!pageRoute || !!productIdFromPath(path);
 const Home = lazy(() => import("./home/Home"));
 const Store = lazy(() => import("./shop/Shop"));
 const AllIndia = lazy(() => import("./all-india/AllIndiaPage"));

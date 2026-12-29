@@ -651,7 +651,6 @@ exports.listProducts = asyncHandler(async (req, res) => {
   if (vendorId) {
     assertObjectId(vendorId, "Invalid vendor id");
     filter.addedById = vendorId;
-    filter.role = "Vendor";
   }
   if (variantType) {
     const vt = String(variantType).trim();
@@ -677,14 +676,12 @@ exports.listProducts = asyncHandler(async (req, res) => {
   const priceRangeFilter = buildProductPriceRangeFilter(minPrice, maxPrice);
   if (priceRangeFilter) Object.assign(filter, priceRangeFilter);
 
-  // vendor=<id> (shop page): do not apply city filter.
+  // Platform goods bypass area restrictions; shop goods must match the requested area.
   let areaVendorIds = null;
   const localCatalog = req.query.catalogScope === "local";
-  if (!vendorId || localCatalog) {
-    const area = await resolveShoppingArea(req, { ignoreAllLocations: localCatalog });
-    areaVendorIds = await getAreaVendorIds(area, { requireDeliveryMatch: localCatalog });
-    filter = applyAreaToProductFilter(filter, areaVendorIds);
-  }
+  const area = await resolveShoppingArea(req, { ignoreAllLocations: localCatalog });
+  areaVendorIds = await getAreaVendorIds(area, { requireDeliveryMatch: localCatalog });
+  filter = applyAreaToProductFilter(filter, areaVendorIds);
 
   const searchOr = searchFilter(search, ["name", "slug", "description", "shortDescription", "sku"]);
   let matchedVendors = [];

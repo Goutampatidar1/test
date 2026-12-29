@@ -40,6 +40,11 @@ async function assertPublicVendor(vendorId) {
     .lean();
 
   if (!vendor) {
+    const platformProducts = await Product.countDocuments(activePublicProductBaseFilter({ addedById: vendorId, role: { $in: ["Admin", "admin"] } }));
+    if (platformProducts > 0) {
+      const config = await require("../models/bussiness/appConfig").findOne().select("user_logo admin_logo").lean();
+      return { _id: vendorId, name: "OHO E-BAZAR", businessName: "OHO E-BAZAR", shopLogo: config?.user_logo || config?.admin_logo || "", shopDescription: "Shop products from OHO E-BAZAR.", city: "", state: "", isPlatform: true };
+    }
     throw new AppError("Vendor not found", 404);
   }
 
@@ -242,7 +247,7 @@ async function buildPublicVendorProfile(vendorId, baseUrl) {
 }
 
 async function listVendorProducts(vendorId, baseUrl, { page = 1, limit = 20, skip = 0 } = {}) {
-  await assertPublicVendor(vendorId);
+  const publicVendor = await assertPublicVendor(vendorId);
 
   const filter = activePublicProductBaseFilter({ addedById: vendorId });
 
@@ -266,7 +271,7 @@ async function listVendorProducts(vendorId, baseUrl, { page = 1, limit = 20, ski
   const items = products
     .map((product) => {
       const enriched = applyRatingStatsToProduct(product, ratingStatsMap);
-      return toPublicProductListCard(enriched, vendor, baseUrl, { isWishlisted: false });
+      return toPublicProductListCard(enriched, vendor || publicVendor, baseUrl, { isWishlisted: false });
     })
     .filter(Boolean);
 

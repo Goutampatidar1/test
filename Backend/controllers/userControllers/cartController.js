@@ -75,12 +75,18 @@ exports.listCart = asyncHandler(async (req, res) => {
   await refreshCartTotals(cart);
 
   const items = await hydrateCartItems(cart, baseUrl);
+  const testSellerId = process.env.ECOM_TEST_SELLER_ID;
+  const orderBlockReason = testSellerId && items.some(item => String(item.vendor?._id || "") === testSellerId)
+    ? "Test store products can be added to your cart. Choose another seller to place an order."
+    : items.some(item => item.inStock === false || item.quantity > item.variantStock) ? "One or more cart items are out of stock or exceed available stock." : "";
+  const availability = { orderAllowed: items.length > 0 && !orderBlockReason, orderBlockReason: orderBlockReason || (items.length ? "" : "Cart is empty") };
 
   return res.status(200).json({
     status: items.length > 0,
     message: "Cart fetched",
     data: items,
     summary: toCartSummary(cart, items.length),
+    ...availability,
   });
 });
 

@@ -57,6 +57,8 @@ const orderItemSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    taxType: { type: String, enum: ["inclusive", "exclusive"] },
+    taxPercent: { type: Number, min: 0 },
     totalPrice: {
       type: Number,
       required: true,

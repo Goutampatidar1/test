@@ -176,6 +176,8 @@ function buildOrderItems(lines) {
     unitPrice: line.unitPrice,
     discountValue: line.discountValue,
     taxValue: line.taxValue,
+    taxType: line.taxType,
+    taxPercent: line.taxPercent,
     totalPrice: line.totalPrice,
     ...(line.vendor ? { vendor: line.vendor } : {}),
   }));
@@ -348,22 +350,10 @@ function toCheckoutOrderPayload(order, addressSnapshot, transaction, customer, e
   };
 }
 
-async function placeCheckoutOrder(userId, body = {}, options = {}) {
+async function prepareCheckout(userId, body = {}, options = {}) {
   const paymentMethod = normalizePaymentMethod(body.paymentMethod);
   await assertPaymentMethodAllowed(paymentMethod);
-
-  // Legacy callback aliases remain usable, but payment adoption requires a stored checkout.
-  if (paymentMethod === "online" && isVenuePaymentConfirmed(body)) {
-    const gatewayOrderId = readRazorpayOrderId(body);
-    const gatewayPaymentId = readGatewayPaymentId(body);
-    const lookup = gatewayOrderId ? { gatewayOrderId } : { gatewayPaymentId };
-    const transaction = (gatewayOrderId || gatewayPaymentId) && await Transaction.findOne({
-      ...lookup, user: userId, type: "payment", paymentMethod: "online",
-    }).lean();
-    if (!transaction) throw new AppError("Create checkout before confirming its online payment", 400);
-    return confirmEcomOrderPayment(userId, transaction.order, body, options);
-  }
-
+  if (String(body.couponCode || "").trim()) throw new AppError("Coupons are not supported for this checkout", 400, "COUPON_NOT_SUPPORTED");
   const addressId = body.addressId ?? body.shippingAddressId ?? body._id;
   if (!addressId) {
     throw new AppError("addressId is required", 400);
@@ -381,7 +371,8 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
   const customer = buildCustomerSnapshot(options.user, addressSnapshot);
   const notes = String(body.notes || "").trim();
 
-  const cart = await getOrCreateCart(userId);
+  const cart = options.readOnly ? await Cart.findOne({ user: userId }).lean() : await getOrCreateCart(userId);
+  if (!cart) throw new AppError("Cart is empty", 400, "CART_EMPTY");
   await refreshCartTotals(cart);
 
   if (!cart.items?.length) {
@@ -391,7 +382,7 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
   const checkoutLines = await validateCartForCheckout(cart);
   const testSellerId = process.env.ECOM_TEST_SELLER_ID;
   if (testSellerId && checkoutLines.some(line => String(line.vendor ?? "") === testSellerId)) {
-    throw new AppError("Test store products can be added to your cart. Choose another seller to place an order.", 400);
+    throw new AppError("Test store products can be added to your cart. Choose another seller to place an order.", 400, "TEST_STORE_ORDER_BLOCKED");
   }
   await assertVendorsDeliverableToAddress(checkoutLines, addressSnapshot);
   const orderItems = buildOrderItems(checkoutLines);
@@ -425,9 +416,46 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
     }
   }
 
+  return { paymentMethod, addressSnapshot, customer, notes, cart, checkoutLines, orderItems,
+    subTotal, discountTotal, taxTotal, shippingCharge, grandTotal, isWalletPayment, isOnlinePayment };
+}
+
+async function validateCheckoutOrder(userId, body = {}, options = {}) {
+  try {
+    const checkout = await prepareCheckout(userId, body, { ...options, readOnly: true });
+    return { orderAllowed: true, paymentMethod: checkout.paymentMethod, addressId: String(body.addressId || body.shippingAddressId || body._id),
+      totals: { subTotal: checkout.subTotal, discountTotal: checkout.discountTotal, taxTotal: checkout.taxTotal,
+        shippingCharge: checkout.shippingCharge, grandTotal: checkout.grandTotal },
+      requiresCheckoutBeforePayment: true };
+  } catch (error) {
+    if (error.statusCode && !error.errorCode) error.errorCode = "CHECKOUT_VALIDATION_FAILED";
+    throw error;
+  }
+}
+
+async function placeCheckoutOrder(userId, body = {}, options = {}) {
+  const paymentMethod = normalizePaymentMethod(body.paymentMethod);
+  await assertPaymentMethodAllowed(paymentMethod);
+
+  // Legacy callback aliases remain usable, but payment adoption requires a stored checkout.
+  if (paymentMethod === "online" && isVenuePaymentConfirmed(body)) {
+    const gatewayOrderId = readRazorpayOrderId(body);
+    const gatewayPaymentId = readGatewayPaymentId(body);
+    const lookup = gatewayOrderId ? { gatewayOrderId } : { gatewayPaymentId };
+    const transaction = (gatewayOrderId || gatewayPaymentId) && await Transaction.findOne({
+      ...lookup, user: userId, type: "payment", paymentMethod: "online",
+    }).lean();
+    if (!transaction) throw new AppError("Create checkout before confirming its online payment", 400);
+    return confirmEcomOrderPayment(userId, transaction.order, body, options);
+  }
+
+  const { addressSnapshot, customer, notes, cart, checkoutLines, orderItems,
+    subTotal, discountTotal, taxTotal, shippingCharge, grandTotal, isWalletPayment, isOnlinePayment } = await prepareCheckout(userId, body, options);
+
   const decrementedLines = [];
   let order = null;
   let debitedAmount = 0;
+  let razorpayOrder = null;
 
   try {
     for (const line of checkoutLines) {
@@ -458,7 +486,6 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
 
     let walletBalance = null;
     let walletTransaction = null;
-    let razorpayOrder = null;
 
     if (isWalletPayment) {
       walletBalance = await debitUserWallet(userId, grandTotal);
@@ -555,6 +582,18 @@ async function placeCheckoutOrder(userId, body = {}, options = {}) {
       requiresPayment: isOnlinePayment,
     });
   } catch (err) {
+    if (isOnlinePayment && order?._id && razorpayOrder?.orderId) {
+      // A gateway session may already be used by a client: retain its order and reservation.
+      // Recreate a missing transaction so the existing confirmation endpoint can recover it.
+      await createEcomTransactionForOrder(order, {
+        gateway: "razorpay", gatewayOrderId: razorpayOrder.orderId,
+        remarks: `Online payment awaiting confirmation for order ${order.orderNumber}`,
+      }).catch(() => {});
+      err.errorCode = "CHECKOUT_PAYMENT_SESSION_RETAINED";
+      err.statusCode = 503;
+      err.message = `Checkout could not finish. Order ${order.orderNumber} and its payment session are retained. Check order history before retrying; do not pay again.`;
+      throw err;
+    }
     if (debitedAmount > 0) {
       await creditUserWallet(userId, debitedAmount).catch(() => {});
     }
@@ -653,6 +692,7 @@ async function confirmEcomOrderPayment(userId, orderId, body = {}, options = {})
 }
 
 module.exports = {
+  validateCheckoutOrder,
   placeCheckoutOrder,
   confirmEcomOrderPayment,
   generateEcomOrderNumber,

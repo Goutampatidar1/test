@@ -100,4 +100,12 @@ test("normal ecommerce checkout starts online orders pending without delivery OT
   assert.equal(result.deliveryOtp, null);
   assert.equal(otp.mock.callCount(), 0);
   assert.equal(notifications.mock.callCount(), 0);
+  const deleted = context.mock.method(Order, "deleteOne", async () => { throw Error("Must retain gateway-linked order"); });
+  context.mock.method(Cart, "updateOne", async () => { throw Error("Synthetic cart write failure after gateway session creation"); });
+  const stockWritesBefore = Product.updateOne.mock.callCount();
+  await assert.rejects(() => checkout.placeCheckoutOrder(userId, { paymentMethod: "online", addressId, totalAmount: 100 }), {
+    statusCode: 503, errorCode: "CHECKOUT_PAYMENT_SESSION_RETAINED",
+  });
+  assert.equal(deleted.mock.callCount(), 0);
+  assert.equal(Product.updateOne.mock.callCount(), stockWritesBefore + 1, "reservation remains; stock is not restored for an active payment session");
 });

@@ -39,3 +39,4 @@
   .retailStore .accountRedesign .accountTiles button > svg { grid-row: auto; margin-bottom: 5px; }
   .retailStore .accountRedesign details.accountSection { padding: 20px; }
 }
+.retailStore .accountRedesign .accountFormFields select { width: 100%; min-height: 48px; padding: 12px 14px; margin: 0; border: 1px solid #ddcebd; border-radius: 10px; background: #fff; color: #30281f; font: inherit; }

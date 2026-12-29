@@ -748,9 +748,7 @@ exports.updateMe = asyncHandler(async (req, res) => {
   }
 
   if (Object.prototype.hasOwnProperty.call(req.body, "email")) {
-    if (req.body.email !== null && typeof req.body.email !== "string") throw new AppError("Invalid email address", 400);
-    const email = normalizeOptionalEmail(req.body.email);
-    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new AppError("Invalid email address", 400);
+    const email = require("../../utils/profileEmail").normalizeProfileEmail(req.body.email);
     if (email) {
       const taken = await User.findOne({ email, _id: { $ne: user._id } });
       if (taken) throw new AppError("Email is already in use", 409);
@@ -791,7 +789,7 @@ exports.updateMe = asyncHandler(async (req, res) => {
     if (gender && !ALLOWED_GENDERS.has(String(gender))) {
       throw new AppError("Invalid gender. Use male, female, or other", 400);
     }
-    user.gender = gender;
+    user.gender = gender || undefined;
   }
   if (fcm_id !== undefined) {
     user.fcm_id = fcm_id;

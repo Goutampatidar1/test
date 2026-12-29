@@ -51,6 +51,7 @@ function assertVariantStockAvailable(product, variant, quantity, { productName }
   if (qty <= 0) return;
 
   const stock = Number(variant?.stock ?? product?.stock) || 0;
+  if (stock <= 0) throw new AppError("Out of stock", 400);
   if (qty > stock) {
     const label = productName || product?.name || "Product";
     throw new AppError(`${label}: only ${stock} item(s) available`, 400);
@@ -577,6 +578,8 @@ async function hydrateCartItems(cart, baseUrl) {
         productName: item.productName || product.name,
         sku: item.sku || product.sku,
         quantity: item.quantity,
+        ...require("./productStock").productStock(product),
+        variantStock: require("./productStock").stockQuantity(product.variantType === "multi" ? product.combinations?.find(combo => combo.sku === item.variantSku && combo.status !== "inactive")?.stock : product.stock),
         unitPrice,
         unitPriceLabel: formatInrAmount(unitPrice),
         totalPrice,
@@ -629,6 +632,8 @@ async function validateCartForCheckout(cart) {
       unitPrice: totals.unitPrice,
       discountValue: totals.discountValue,
       taxValue: totals.taxValue,
+      taxType: product.taxType === "inclusive" ? "inclusive" : "exclusive",
+      taxPercent: Math.max(0, Number(product.taxValue) || 0),
       totalPrice: totals.totalPrice,
       vendor:
         String(product.role || "") === "Vendor" && product.addedById

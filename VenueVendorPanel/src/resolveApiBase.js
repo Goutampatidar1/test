@@ -49,7 +49,7 @@ export function resolveApiBase() {
   if (typeof window !== "undefined") {
     const { hostname, protocol, port } = window.location;
     if (isLocalDevHost(hostname)) {
-      return `http://localhost:${BACKEND_DEV_PORT}`;
+      return `http://${hostname}:${BACKEND_DEV_PORT}`;
     }
     if (isPrivateLanHost(hostname)) {
       const scheme = protocol === "https:" ? "https" : "http";

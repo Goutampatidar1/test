@@ -45,6 +45,7 @@ async function setup(page, mode) {
     calls.checkout++;
     r.fulfill(json([order]));
   });
+  await page.route(/\/api\/user\/checkout\/validate$/, r => r.fulfill(json([{ orderAllowed: true, totals: summary }])));
   await page.route(/\/api\/user\/confirm-order-payment\//, (r) => {
     calls.confirm.push({ url: r.request().url(), body: r.request().postDataJSON() });
     r.fulfill(json([{ ...order, requiresPayment: false }]));
@@ -56,6 +57,15 @@ async function setup(page, mode) {
   await page.getByLabel("UPI, card or net banking").check();
   return calls;
 }
+
+test("@e2e blocked validation never creates checkout or opens Razorpay", async ({ page }) => {
+  const calls = await setup(page, ["success"]);
+  await page.route(/\/api\/user\/checkout\/validate$/, r => r.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ status: false, code: "TEST_STORE_ORDER_BLOCKED", message: "Test store products cannot be ordered", data: [] }) }));
+  await page.getByRole("button", { name: /^Pay/ }).click();
+  await expect(page.getByRole("alert")).toContainText("Test store products cannot be ordered");
+  expect(calls.checkout).toBe(0);
+  expect(await page.evaluate(() => window.__rzpOpened || 0)).toBe(0);
+});
 
 test("@e2e online payment: success confirms the order with Razorpay's signature", async ({ page }) => {
   const calls = await setup(page, ["success"]);

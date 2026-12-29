@@ -7,7 +7,7 @@ import { currency, request } from "./api";
 import { useStoreI18n } from "../i18n/LanguageProvider";
 import { validateEmail, validateFullName } from "./validation";
 
-type Profile = { name: string; email?: string; phone?: string };
+type Profile = { name: string; email?: string; phone?: string; dob?: string | null; gender?: string | null };
 type Address = ShippingAddress;
 
 /** Account header (avatar, name, email), the caller's shortcut tiles, then profile and address cards. */
@@ -55,6 +55,8 @@ export default function AccountProfile({
     const fields = new FormData(form);
     const name = String(fields.get("name") || "").trim().replace(/\s+/g, " ");
     const email = String(fields.get("email") || "").trim();
+    const dob = String(fields.get("dob") || "");
+    const gender = String(fields.get("gender") || "");
     if (!profile || busy) return;
     const validationError =
       validateFullName(name, translate) ||
@@ -69,12 +71,13 @@ export default function AccountProfile({
     }
     setBusy(true);
     try {
-      const response = await request<{ user: Profile }>("/user/auth/me", token, { name, email }, undefined, "PATCH");
-      setProfile(response.data[0]?.user || { ...profile, name, email });
+      const response = await request<{ user: Profile }>("/user/auth/me", token, { name, email, dob, gender }, undefined, "PATCH");
+      if (!response.data[0]?.user) throw new Error("The server did not return the saved profile. Please reload your account.");
+      setProfile(response.data[0].user);
       setFeedback({
         success: true,
         title: translate("Profile saved", "प्रोफ़ाइल सहेज दी गई"),
-        message: translate("Your name and email have been updated.", "आपका नाम और ईमेल अपडेट कर दिए गए हैं।"),
+        message: translate("Your profile details have been updated.", "आपकी प्रोफ़ाइल अपडेट कर दी गई है।"),
       });
     } catch (e) {
       setFeedback({ success: false, message: (e as Error).message });
@@ -135,6 +138,17 @@ export default function AccountProfile({
               </label>
               <label>{translate("Email address", "ईमेल पता")}
                 <input type="email" name="email" maxLength={254} defaultValue={profile.email || ""} autoComplete="email" placeholder="you@example.com" />
+              </label>
+              <label>{translate("Date of birth", "जन्म तिथि")}
+                <input type="date" name="dob" autoComplete="bday" defaultValue={profile.dob?.slice(0, 10) || ""} max={new Date().toLocaleDateString("en-CA")} />
+              </label>
+              <label>{translate("Gender", "लिंग")}
+                <select name="gender" defaultValue={profile.gender || ""} autoComplete="sex">
+                  <option value="">{translate("Prefer not to say", "बताना नहीं चाहते")}</option>
+                  <option value="male">{translate("Male", "पुरुष")}</option>
+                  <option value="female">{translate("Female", "महिला")}</option>
+                  <option value="other">{translate("Other", "अन्य")}</option>
+                </select>
               </label>
               <label>{translate("Mobile number", "मोबाइल नंबर")}
                 <input type="tel" value={profile.phone || ""} readOnly aria-readonly="true" autoComplete="tel"

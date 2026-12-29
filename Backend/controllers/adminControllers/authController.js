@@ -226,12 +226,20 @@ exports.getMe = asyncHandler(async (req, res) => {
 });
 
 exports.updateMe = asyncHandler(async (req, res) => {
+  if (Object.prototype.hasOwnProperty.call(req.body, "email")) {
+    const email = require("../../utils/profileEmail").normalizeProfileEmail(req.body.email);
+    if (!email) throw new AppError("Email address is required", 400);
+    const taken = await Admin.findOne({ email, _id: { $ne: req.user._id } });
+    if (taken) throw new AppError("Email is already in use", 409);
+    req.body.email = email;
+  }
   const admin = await Admin.findById(req.user._id);
   if (!admin) {
     throw new AppError("Account not found", 404);
   }
 
   const { name, phone, profileImage } = req.body;
+  if (Object.prototype.hasOwnProperty.call(req.body, "email")) admin.email = req.body.email;
 
   if (req.file) {
     deleteUploadFileByPublicUrl(admin.profileImage);

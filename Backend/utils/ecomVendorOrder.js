@@ -173,60 +173,20 @@ function computeVendorShippingShare(order, vendorMerchandiseTotal) {
  * Split one order line into merchandise + tax using stored line tax when present,
  * otherwise product taxType/taxValue (exclusive add-on or inclusive extract).
  */
-function resolveVendorLineMoney(item, product) {
+function resolveVendorLineMoney(item) {
   const qty = Math.max(0, Number(item.quantity) || 0);
-  const unitPrice = Number(item.unitPrice) || 0;
-  const storedTaxPerUnit = Number(item.taxValue) || 0;
-  const percent = Number(product?.taxValue) || 0;
-  const taxType = String(product?.taxType || "").trim().toLowerCase();
-
-  if (storedTaxPerUnit > 0) {
-    return {
-      productAmount: money(unitPrice * qty),
-      taxAmount: money(storedTaxPerUnit * qty),
-      taxPercent: percent > 0 ? percent : money(unitPrice > 0 ? (storedTaxPerUnit / unitPrice) * 100 : 0),
-      taxType: taxType === "inclusive" ? "inclusive" : "exclusive",
-    };
+  const amount = money((Number(item.unitPrice) || 0) * qty);
+  const total = Number.isFinite(Number(item.totalPrice)) ? money(item.totalPrice) : money(amount + (Number(item.taxValue) || 0) * qty);
+  const taxType = item.taxType === "inclusive" ? "inclusive" : "exclusive";
+  const taxPercent = Number(item.taxPercent) || 0;
+  if (taxType === "inclusive" && taxPercent > 0) {
+    const base = money(total / (1 + taxPercent / 100));
+    return { productAmount: base, taxAmount: money(total - base), taxPercent, taxType };
   }
-
-  if (percent > 0 && taxType === "exclusive") {
-    const taxPerUnit = Math.round((unitPrice * percent) / 100);
-    return {
-      productAmount: money(unitPrice * qty),
-      taxAmount: money(taxPerUnit * qty),
-      taxPercent: percent,
-      taxType: "exclusive",
-    };
-  }
-
-  if (percent > 0 && taxType === "inclusive") {
-    const basePerUnit = money(unitPrice / (1 + percent / 100));
-    const taxPerUnit = money(unitPrice - basePerUnit);
-    return {
-      productAmount: money(basePerUnit * qty),
-      taxAmount: money(taxPerUnit * qty),
-      taxPercent: percent,
-      taxType: "inclusive",
-    };
-  }
-
-  // Last resort: order line totalPrice may already include tax while taxValue was 0.
-  const lineTotal = Number(item.totalPrice);
-  if (Number.isFinite(lineTotal) && lineTotal > unitPrice * qty + 0.01) {
-    return {
-      productAmount: money(unitPrice * qty),
-      taxAmount: money(lineTotal - unitPrice * qty),
-      taxPercent: 0,
-      taxType: "exclusive",
-    };
-  }
-
-  return {
-    productAmount: money(unitPrice * qty),
-    taxAmount: 0,
-    taxPercent: 0,
-    taxType: taxType === "inclusive" ? "inclusive" : "exclusive",
-  };
+  // Historical rows lack tax-mode snapshots; use saved charged amounts, never live products.
+  const taxAmount = money(Math.max(0, total - amount));
+  return { productAmount: money(total - taxAmount), taxAmount,
+    taxPercent: taxPercent || (amount > 0 ? money(taxAmount / amount * 100) : 0), taxType };
 }
 
 function summarizeVendorLineMoney(vendorItems, productMap = new Map()) {
@@ -398,11 +358,12 @@ function buildVendorPaymentDetail(order, vendorItems, commissionPercent, product
   }
 
   const subTotal = productPrice;
-  const shippingCost = computeVendorShippingShare(order, productPrice);
+  const merchandiseBasis = money(vendorItems.reduce((sum, item) => sum + (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0), 0));
+  const shippingCost = computeVendorShippingShare(order, merchandiseBasis);
   const grossTotal = money(productPrice + taxAmount + shippingCost);
   const percent = Number(commissionPercent) || 0;
   // Commission on merchandise (product price), not tax â€” matches vendor app payment breakdown.
-  const commissionAmount = money((productPrice * percent) / 100);
+  const commissionAmount = money((merchandiseBasis * percent) / 100);
   const netTotal = money(Math.max(0, grossTotal - commissionAmount));
   const paymentMethodLabel =
     PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod ?? "";
@@ -1272,6 +1233,8 @@ async function markVendorOrderProcessing(vendorId, orderId) {
 }
 
 module.exports = {
+  resolveVendorLineMoney,
+  buildVendorPaymentDetail,
   normalizeStatusTab,
   orderStatusesForTab,
   buildVendorOrdersFilter,

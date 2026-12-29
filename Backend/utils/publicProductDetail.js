@@ -322,11 +322,7 @@ async function buildPublicProductDetail(productId, { userId, baseUrl }) {
     sizes: variantData.sizes,
     combinations: variantData.combinations,
     moq: enrichedProduct.moq ?? 1,
-    stock: enrichedProduct.stock ?? 0,
-    inStock:
-      enrichedProduct.variantType === "multi"
-        ? variantData.combinations.some((combo) => combo.inStock)
-        : (Number(enrichedProduct.stock) || 0) > 0,
+    ...require("./productStock").productStock(enrichedProduct),
     taxType: enrichedProduct.taxType,
     taxValue: enrichedProduct.taxValue,
     category,

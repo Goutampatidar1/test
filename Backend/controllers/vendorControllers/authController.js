@@ -283,11 +283,19 @@ exports.checkAvailability = mobileAuth.checkAvailability;
 exports.refresh = mobileAuth.refresh;
 
 exports.updateMe = asyncHandler(async (req, res) => {
+  if (Object.prototype.hasOwnProperty.call(req.body, "email")) {
+    const email = require("../../utils/profileEmail").normalizeProfileEmail(req.body.email);
+    if (email && await Vendor.findOne({ email, _id: { $ne: req.user._id } })) {
+      throw new AppError("Email is already in use", 409);
+    }
+    req.body.email = email;
+  }
   const vendor = await Vendor.findById(req.user._id);
   if (!vendor) {
     throw new AppError("Account not found", 404);
   }
 
+  if (Object.prototype.hasOwnProperty.call(req.body, "email")) vendor.email = req.body.email;
   const {
     name,
     phone,

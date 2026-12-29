@@ -163,6 +163,9 @@ export default function Checkout({
       // A dismissed online payment is retried on the same order instead of creating a new one.
       let order: PendingPayment | null = pending.current;
       if (!order) {
+        await request("/user/checkout/validate", token, {
+          addressId: address, paymentMethod: method, totalAmount: totals.grandTotal,
+        });
         const r = await request<PendingPayment>(
           "/user/checkout",
           token,

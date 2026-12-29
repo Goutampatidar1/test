@@ -2,7 +2,7 @@ const { asyncHandler } = require("../../utils/asyncHandler");
 const { assertObjectId } = require("../../utils/assertObjectId");
 const AppError = require("../../utils/AppError");
 const { getPublicBaseUrl } = require("../../utils/mediaUrl");
-const { placeCheckoutOrder, confirmEcomOrderPayment } = require("../../utils/ecomCheckout");
+const { placeCheckoutOrder, confirmEcomOrderPayment, validateCheckoutOrder } = require("../../utils/ecomCheckout");
 
 function resolveAddressId(req) {
   const body = req.body ?? {};
@@ -41,6 +41,19 @@ async function handleCheckout(req, res) {
 
 exports.checkout = asyncHandler(handleCheckout);
 exports.payNow = asyncHandler(handleCheckout);
+exports.validateCheckout = asyncHandler(async (req, res) => {
+  try {
+    const body = { ...(req.query || {}), ...(req.body || {}) };
+    const addressId = body.addressId ?? body.shippingAddressId ?? body._id;
+    if (!addressId) throw new AppError("addressId is required", 400);
+    assertObjectId(String(addressId), "Invalid address id");
+    const result = await validateCheckoutOrder(req.user._id, { ...body, addressId }, { user: req.user });
+    return res.status(200).json({ status: true, message: "Checkout is valid. Create checkout before opening payment.", data: [result] });
+  } catch (error) {
+    if (error.statusCode && !error.errorCode) error.errorCode = "CHECKOUT_VALIDATION_FAILED";
+    throw error;
+  }
+});
 
 exports.confirmOrderPayment = asyncHandler(async (req, res) => {
   const orderId = String(req.params.orderId || "").trim();

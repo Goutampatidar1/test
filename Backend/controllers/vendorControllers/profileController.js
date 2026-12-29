@@ -175,7 +175,7 @@ exports.updateProfile = asyncHandler(async (req, res) => {
 
   try {
     if (email !== undefined) {
-      const emailNorm = normalizeOptionalEmail(email);
+      const emailNorm = require("../../utils/profileEmail").normalizeProfileEmail(email);
       if (emailNorm) {
         const taken = await Vendor.findOne({
           email: emailNorm,

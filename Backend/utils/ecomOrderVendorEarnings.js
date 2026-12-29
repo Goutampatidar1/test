@@ -192,10 +192,13 @@ async function buildAdminEcomPaymentSummariesForOrders(orders = []) {
       vendorAmount += money(merchandise + taxAmount + shippingShare - commissionAmount);
     }
 
+    const reversed = ["cancelled", "refunded"].includes(String(order.orderStatus || "").toLowerCase());
     summaries.set(String(order._id), {
       vendorName: vendorNames.length ? vendorNames.join(", ") : "—",
-      adminCommission: Math.round(adminCommission * 100) / 100,
-      vendorAmount: Math.round(vendorAmount * 100) / 100,
+      adminCommission: reversed ? 0 : Math.round(adminCommission * 100) / 100,
+      vendorAmount: reversed ? 0 : Math.round(vendorAmount * 100) / 100,
+      settlementStatus: reversed ? "cancelled" : "active",
+      originalAdminCommission: Math.round(adminCommission * 100) / 100,
       shippingCharge: Number(order.shippingCharge) || 0,
       totalAmount: Number(order.grandTotal) || 0,
       adminCommissionPercent: commissionPercent,

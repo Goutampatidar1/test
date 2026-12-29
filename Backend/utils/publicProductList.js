@@ -298,7 +298,7 @@ function toPublicProductListCard(product, vendor, baseUrl, { isWishlisted = fals
     mrpLabel: mrp > price ? formatInrAmount(mrp) : null,
     discountType: product.discountType,
     discountValue: product.discountValue,
-    stock: product.stock,
+    ...require("./productStock").productStock(product),
     variantType: product.variantType,
     category,
     subCategory,
@@ -337,8 +337,8 @@ function applyCardHighlights(card, product) {
   const hasDiscount = card.mrp > card.price && card.mrp > 0;
   const discountPercent = hasDiscount ? Math.round(((card.mrp - card.price) / card.mrp) * 100) : 0;
   const savings = hasDiscount ? Math.round((card.mrp - card.price) * 100) / 100 : 0;
-  const stock = Number(product.stock);
-  const trackedStock = Number.isFinite(stock);
+  const { stock } = require("./productStock").productStock(product);
+  const trackedStock = true;
   const isNew =
     product.createdAt &&
     Date.now() - new Date(product.createdAt).getTime() < NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000;
@@ -350,6 +350,7 @@ function applyCardHighlights(card, product) {
   card.savings = savings;
   card.savingsLabel = savings > 0 ? `Save ${formatInrAmount(savings)}` : null;
   card.inStock = !trackedStock || stock > 0;
+  card.stock = stock;
   card.lowStock = trackedStock && stock > 0 && stock <= LOW_STOCK_THRESHOLD;
   card.isNew = Boolean(isNew);
   card.isHotDeal = Boolean(isHotDeal);

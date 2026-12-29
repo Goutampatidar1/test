@@ -73,6 +73,9 @@ function getVendorFulfillment(order, vendorId) {
 }
 
 function resolveVendorFulfillmentStatus(order, vendorId) {
+  const orderStatus = String(order?.orderStatus || "pending").toLowerCase();
+  // Whole-order cancellation/refund overrides older per-vendor fulfillment snapshots.
+  if (orderStatus === "cancelled" || orderStatus === "refunded") return orderStatus;
   const fulfillment = getVendorFulfillment(order, vendorId);
   if (fulfillment?.status) {
     return String(fulfillment.status).toLowerCase();

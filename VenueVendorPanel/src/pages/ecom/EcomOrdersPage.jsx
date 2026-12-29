@@ -38,6 +38,16 @@ export function EcomOrdersPage() {
     return () => window.clearTimeout(timer);
   }, [loadOrders]);
 
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") loadOrders(); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [loadOrders]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return orders;

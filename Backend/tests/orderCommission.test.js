@@ -34,4 +34,13 @@ test("admin financial summaries calculate each order using its own saved commiss
   const summaries = await buildAdminEcomPaymentSummariesForOrders(orders);
   assert.deepEqual(orders.map((order) => summaries.get(String(order._id)).adminCommission), [0, 0, 19.9]);
   assert.deepEqual(orders.map((order) => summaries.get(String(order._id)).vendorAmount), [239, 239, 219.1]);
+  for (const orderStatus of ["cancelled", "refunded"]) {
+    const cancelled = { ...makeOrder(10), orderStatus };
+    const summary = (await buildAdminEcomPaymentSummariesForOrders([cancelled])).get(String(cancelled._id));
+    assert.equal(summary.adminCommission, 0);
+    assert.equal(summary.vendorAmount, 0);
+    assert.equal(summary.originalAdminCommission, 19.9);
+    assert.equal(summary.adminCommissionPercent, 10);
+    assert.equal(summary.settlementStatus, "cancelled");
+  }
 });
