@@ -644,14 +644,13 @@ async function listPromotionalBanners({ cityId, subDistrictId, ownerType = "", b
   const ecomSet = new Set(vendors.map((v) => String(v._id)));
   const venueSet = new Set(venueVendors.map((v) => String(v._id)));
   const venues = venueIds.length ? await Venue.find({ addedById: { $in: venueIds }, role: "VenueVendor", status: "active", adminApproved: true }).select("_id addedById").lean() : [];
-  const venueMap = new Map(venues.map(venue => [String(venue._id), venue]));
   const defaultVenue = new Map(venues.map(venue => [String(venue.addedById), venue._id]));
 
   return activeRows
     .filter((row) => {
-      if (isService(row)) return venueSet.has(String(row.venueVendor)) && (row.targetVenueId
-        ? String(venueMap.get(String(row.targetVenueId))?.addedById || "") === String(row.venueVendor)
-        : defaultVenue.has(String(row.venueVendor)));
+      // Service-vendor banner campaigns may advertise the business without a specific venue.
+      // Their visibility follows campaign approval/dates/area and owner eligibility, not venue count.
+      if (isService(row)) return venueSet.has(String(row.venueVendor));
       return ecomSet.has(String(row.vendor));
     })
     .map((row) => {
@@ -680,7 +679,7 @@ async function listPromotionalBanners({ cityId, subDistrictId, ownerType = "", b
         targetProductId: row.targetProductId || null,
         categoryId: "",
         targetType: appTargetType,
-        targetVenueId: ownerTypeNorm === "venue" ? row.targetVenueId || defaultVenue.get(String(row.venueVendor)) : null,
+        targetVenueId: ownerTypeNorm === "venue" ? row.targetVenueId || defaultVenue.get(String(row.venueVendor)) || null : null,
         ownerType: ownerTypeNorm,
         // Promotion target area (chosen at seller upload) — not shop registration address
         targetCityId: row.cityId || null,

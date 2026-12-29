@@ -96,7 +96,8 @@ async function submitEnquiry(req, res, source) {
 }
 
 /** Full enquiry form: dates, guests, event, message. */
-exports.createVenueEnquiry = asyncHandler((req, res) => submitEnquiry(req, res, "standard"));
+exports.createVenueEnquiry = asyncHandler((req, res) => submitEnquiry(req, res,
+  ["quick", "callback", "call_request"].includes(String(req.body?.source || req.body?.type || "").trim().toLowerCase()) ? "quick" : "standard"));
 
 /** Shortcut: one tap, uses profile name/phone, dates optional. */
 exports.createQuickEnquiry = asyncHandler((req, res) => submitEnquiry(req, res, "quick"));
@@ -106,11 +107,14 @@ exports.listMyEnquiries = asyncHandler(async (req, res) => {
   const { page, limit, skip } = getPagination(req.query);
   const status = String(req.query.status || "").trim().toLowerCase();
   const filter = { user: req.user._id };
+  const source = String(req.query.source || "").trim().toLowerCase();
+  if (["quick", "callback", "call_request"].includes(source)) filter.source = { $in: ["quick", "callback", "call_request"] };
+  else if (source === "standard") filter.source = "standard";
   if (status === "open") filter.status = { $in: OPEN_STATUSES };
   else if (status === "pending") {
     // Open Enquiry: waiting standard rows only. Quick and call-request stay out.
     filter.status = "pending";
-    filter.source = "standard";
+    if (!filter.source) filter.source = "standard";
   } else if (status && status !== "all") filter.status = status;
 
   const unreadFilter = { ...filter, userUnread: { $ne: false } };

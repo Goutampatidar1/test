@@ -32,4 +32,14 @@ test("sponsored feed combines shop and legacy service owners, supplies venue tar
   assert.ok(queryFilter.$and[1].$or.some(filter => filter.cityId === null && filter.subDistrictId === null));
   await listPromotionalBanners({ ownerType: "service" });
   assert.deepEqual(queryFilter.$and[0], { ownerType: { $in: ["venue", "service"] } });
+  // Two active service campaigns and one shop campaign must all be returned,
+  // even if the service business has no venue-level target.
+  rows[2].startDate = base.startDate;
+  context.mock.method(Venue, "find", () => ({ select: () => ({ lean: async () => [] }) }));
+  const mixed = await listPromotionalBanners({ cityId: String(city), subDistrictId: String(tehsil) });
+  assert.equal(mixed.length, 3);
+  assert.equal(mixed.filter(row => row.ownerType === "venue").length, 2);
+  assert.equal(mixed.filter(row => row.ownerType === "ecom").length, 1);
+  assert.equal(mixed[1].targetVenueId, null);
+  assert.equal(String(mixed[1].venueVendorId), String(service));
 });

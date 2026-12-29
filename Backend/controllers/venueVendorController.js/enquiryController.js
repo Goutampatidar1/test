@@ -210,6 +210,7 @@ exports.acceptEnquiry = asyncHandler(async (req, res) => {
   );
 
   enquiry.status = "accepted";
+  enquiry.userUnread = true;
   enquiry.acceptedAt = new Date();
   enquiry.respondedAt = enquiry.acceptedAt;
   enquiry.holdExpiresAt = new Date(enquiry.acceptedAt.getTime() + windowHours * HOUR_MS);

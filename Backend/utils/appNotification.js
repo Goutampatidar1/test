@@ -22,7 +22,7 @@ function toPublicAppNotification(doc) {
 
 async function listRecipientNotifications(recipientType, recipientId, query = {}) {
   const { page, limit, skip } = getPagination(query);
-  const filter = { recipientType, recipient: recipientId };
+  const filter = { recipientType, recipient: recipientId, deletedAt: null };
 
   if (String(query.unreadOnly || query.unread || "").toLowerCase() === "true") {
     filter.isRead = false;
@@ -31,7 +31,7 @@ async function listRecipientNotifications(recipientType, recipientId, query = {}
   const [rows, total, unreadCount] = await Promise.all([
     AppNotification.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     AppNotification.countDocuments(filter),
-    AppNotification.countDocuments({ recipientType, recipient: recipientId, isRead: false }),
+    AppNotification.countDocuments({ recipientType, recipient: recipientId, isRead: false, deletedAt: null }),
   ]);
 
   return {
@@ -48,7 +48,7 @@ async function listRecipientNotifications(recipientType, recipientId, query = {}
 
 async function markNotificationRead(recipientType, recipientId, notificationId) {
   const notification = await AppNotification.findOneAndUpdate(
-    { _id: notificationId, recipientType, recipient: recipientId },
+    { _id: notificationId, recipientType, recipient: recipientId, deletedAt: null },
     { $set: { isRead: true } },
     { new: true }
   ).lean();
@@ -101,6 +101,12 @@ async function markBroadcastsRead(recipientType, recipientId, broadcasts = []) {
 }
 
 module.exports = {
+  async deleteRecipientNotifications(recipientType, recipientId, notificationId) {
+    const filter = { recipientType, recipient: recipientId, deletedAt: null, ...(notificationId ? { _id: notificationId } : {}) };
+    const result = await AppNotification.updateMany(filter, { $set: { deletedAt: new Date(), isRead: true } });
+    if (notificationId && !result.matchedCount) throw new AppError("Notification not found", 404);
+    return { deletedCount: result.modifiedCount || 0 };
+  },
   toPublicAppNotification,
   listRecipientNotifications,
   markNotificationRead,

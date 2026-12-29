@@ -245,7 +245,7 @@ function statusLabel(status) {
     case "pending":
       return "Waiting for venue";
     case "accepted":
-      return "Accepted — ready to book";
+        return "Accepted";
     case "rejected":
       return "Declined";
     case "cancelled":
@@ -271,7 +271,7 @@ function toEnquiryPayload(enquiry, { baseUrl = "", audience = "user", vendorCont
     enquiryNumber: row.enquiryNumber,
     status: row.status,
     statusLabel: statusLabel(row.status),
-    source: row.source,
+    source: ["quick", "callback", "call_request"].includes(row.source) ? "quick" : "standard",
     venue: venue
       ? {
           _id: venue._id,

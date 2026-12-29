@@ -41,6 +41,15 @@ async function handleCheckout(req, res) {
 
 exports.checkout = asyncHandler(handleCheckout);
 exports.payNow = asyncHandler(handleCheckout);
+exports.validateDelivery = asyncHandler(async (req, res) => {
+  try {
+    const result = await require("../../utils/ecomCheckout").validateOrderDelivery(req.user._id, resolveAddressId(req));
+    return res.status(200).json(result);
+  } catch (error) {
+    if (error.statusCode >= 400 && error.statusCode < 500) return res.status(error.statusCode).json({ status: false, deliverable: false, message: error.message, code: error.errorCode || "DELIVERY_VALIDATION_FAILED", ...(error.vendorId ? { vendorId: error.vendorId } : {}) });
+    throw error;
+  }
+});
 exports.validateCheckout = asyncHandler(async (req, res) => {
   try {
     const body = { ...(req.query || {}), ...(req.body || {}) };

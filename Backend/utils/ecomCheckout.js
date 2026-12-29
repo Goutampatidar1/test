@@ -252,10 +252,22 @@ async function assertVendorsDeliverableToAddress(checkoutLines, addressSnapshot)
     .slice(0, 3);
   const who = names.length ? ` (${names.join(", ")}${mismatched.length > 3 ? ", …" : ""})` : "";
 
-  throw new AppError(
+  const error = new AppError(
     `Order not deliverable${who}. Vendor city and tehsil must match the delivery address.`,
-    400
+    400, "ORDER_NOT_DELIVERABLE"
   );
+  error.vendorId = String(mismatched[0]._id);
+  throw error;
+}
+
+async function validateOrderDelivery(userId, addressId) {
+  const address = await buildAddressSnapshot(await getUserShippingAddress(userId, addressId));
+  if (!address.ecomAvailable) throw new AppError(address.ecomUnavailableReason || "E-commerce is not available for this delivery address.", 400, "ORDER_NOT_DELIVERABLE");
+  const cart = await Cart.findOne({ user: userId }).lean();
+  if (!cart?.items?.length) throw new AppError("Cart is empty", 400, "CART_EMPTY");
+  const lines = await validateCartForCheckout(cart);
+  await assertVendorsDeliverableToAddress(lines, address);
+  return { status: true, deliverable: true };
 }
 
 function buildCustomerSnapshot(userDoc, addressSnapshot) {
@@ -692,6 +704,7 @@ async function confirmEcomOrderPayment(userId, orderId, body = {}, options = {})
 }
 
 module.exports = {
+  validateOrderDelivery,
   validateCheckoutOrder,
   placeCheckoutOrder,
   confirmEcomOrderPayment,

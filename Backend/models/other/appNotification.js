@@ -81,6 +81,7 @@ const appNotificationSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    deletedAt: { type: Date, default: null, index: true },
     metadata: {
       type: mongoose.Schema.Types.Mixed,
       default: {},

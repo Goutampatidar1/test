@@ -17,6 +17,12 @@ exports.listNotifications = asyncHandler(async (req, res) => {
     pagination: result.pagination,
   });
 });
+exports.deleteNotifications = asyncHandler(async (req, res) => {
+  const id = req.params.notificationId;
+  if (id) assertObjectId(id, "Invalid notification id");
+  const result = await require("../../utils/appNotification").deleteRecipientNotifications("user", req.user._id, id);
+  return sendSuccess(res, id ? "Notification deleted" : "Notifications cleared", result);
+});
 
 exports.markNotificationRead = asyncHandler(async (req, res) => {
   const notificationId = String(req.params.notificationId || "").trim();
