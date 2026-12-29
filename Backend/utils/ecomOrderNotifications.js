@@ -62,6 +62,8 @@ async function deliverNotification({
   orderStatus = "",
   metadata = {},
 }) {
+  const routing = recipientType === "user" ? require("./orderNotificationRouting").orderNotificationRouting({ type, order, metadata }) : null;
+  if (routing) metadata = { ...metadata, ...routing };
   const notification = await AppNotification.create({
     recipientType,
     recipient: recipientId,
@@ -85,6 +87,7 @@ async function deliverNotification({
         orderNumber: String(order?.orderNumber ?? ""),
         orderStatus: String(orderStatus || order?.orderStatus || ""),
         notificationId: String(notification._id),
+        ...(routing ? { ...routing, orderId: routing.orderId || "", referenceId: routing.referenceId || "" } : {}),
       },
     });
   }

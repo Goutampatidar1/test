@@ -4,6 +4,7 @@ const { getPagination } = require("./listQuery");
 
 function toPublicAppNotification(doc) {
   if (!doc) return null;
+  const routing = doc.recipientType === "user" ? require("./orderNotificationRouting").orderNotificationRouting(doc) : null;
   return {
     _id: doc._id,
     type: doc.type,
@@ -17,6 +18,7 @@ function toPublicAppNotification(doc) {
     metadata: doc.metadata ?? {},
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
+    ...(routing || {}),
   };
 }
 
