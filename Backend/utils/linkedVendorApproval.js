@@ -12,6 +12,8 @@ async function counterpart(account, ownerType) {
 }
 
 async function syncLinkedVendorApproval(account, ownerType) {
+  // The admin's registration approval is the only operation shared by both accounts.
+  if (account.approvalStatus !== "approved") return;
   const other = await counterpart(account, ownerType);
   if (!other) return;
   const notification = applyVendorApprovalStatus(other, {
@@ -24,15 +26,6 @@ async function syncLinkedVendorApproval(account, ownerType) {
 async function assertServicePromotionOwnerApproved(id) {
   const service = await VenueVendor.findById(id);
   if (!service) throw new AppError("Service vendor account not found", 404);
-  // Repair legacy split approvals only for an active, pending linked account.
-  if (service.status === "active" && service.approvalStatus === "pending") {
-    const shop = await counterpart(service, "venue");
-    if (shop?.status === "active" && shop.approvalStatus === "approved") {
-      service.approvalStatus = "approved";
-      service.rejectionReason = null;
-      await service.save();
-    }
-  }
   if (service.status !== "active" || service.approvalStatus !== "approved") {
     throw new AppError("Approve the active service account before approving its banner.", 400);
   }
