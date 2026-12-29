@@ -18,10 +18,16 @@ export function ProductForm({ initialCategoryId = "", initialProduct, onSuccess,
   const [form, setForm] = useState({
     name: initialProduct?.name ?? "",
     description: initialProduct?.description ?? "",
+    shortDescription: initialProduct?.shortDescription ?? "",
     category: initialProduct?.category?._id ?? initialProduct?.category ?? initialCategoryId,
     subCategory: initialProduct?.subCategory?._id ?? initialProduct?.subCategory ?? "",
     price: initialProduct?.price ?? "",
     stock: initialProduct?.stock ?? "",
+    taxType: initialProduct?.taxType ?? "inclusive",
+    taxValue: initialProduct?.taxValue ?? "0",
+    discountType: initialProduct?.discountType ?? "percentage",
+    discountValue: initialProduct?.discountValue ?? "0",
+    moq: initialProduct?.moq ?? "1",
   });
   const [existingImages, setExistingImages] = useState(initialProduct?.images ?? []);
   const [photoPreview, setPhotoPreview] = useState([]);
@@ -130,9 +136,15 @@ export function ProductForm({ initialCategoryId = "", initialProduct, onSuccess,
       const fields = {
           name: form.name.trim(),
           description: form.description.trim(),
+          shortDescription: form.shortDescription.trim(),
           category: form.category,
           subCategory: form.subCategory,
           price: form.price,
+          taxType: form.taxType,
+          taxValue: form.taxValue,
+          discountType: form.discountType,
+          discountValue: form.discountValue,
+          moq: form.moq,
           ...(initialProduct?.variantType !== "multi" ? { stock: form.stock || "0" } : {}),
       };
       const product = isEditing
@@ -175,7 +187,7 @@ export function ProductForm({ initialCategoryId = "", initialProduct, onSuccess,
           </div>
           <div className="service-add-form__field">
             <label htmlFor={id("description")} className="service-add-form__label">
-              Short description
+              Description
             </label>
             <textarea
               id={id("description")}
@@ -185,6 +197,10 @@ export function ProductForm({ initialCategoryId = "", initialProduct, onSuccess,
               onChange={onChange("description")}
               placeholder="Brief description for customers"
             />
+          </div>
+          <div className="service-add-form__field">
+            <label htmlFor={id("shortDescription")} className="service-add-form__label">Short description</label>
+            <textarea id={id("shortDescription")} className="form-control service-add-form__input" rows={2} value={form.shortDescription} onChange={onChange("shortDescription")} />
           </div>
           <div className="service-add-form__field">
             <label htmlFor={id("category")} className="service-add-form__label">
@@ -259,6 +275,37 @@ export function ProductForm({ initialCategoryId = "", initialProduct, onSuccess,
         </div>
       </section>
 
+      <section className="service-add-form__section">
+        <h3 className="service-add-form__title">Tax, discount and order quantity</h3>
+        <div className="service-add-form__fields">
+          <div className="service-add-form__field">
+            <label htmlFor={id("taxType")} className="service-add-form__label">Tax type</label>
+            <select id={id("taxType")} className="form-control service-add-form__input" value={form.taxType} onChange={onChange("taxType")}>
+              <option value="inclusive">Inclusive — tax included in price</option>
+              <option value="exclusive">Exclusive — tax added to price</option>
+            </select>
+          </div>
+          <div className="service-add-form__field">
+            <label htmlFor={id("taxValue")} className="service-add-form__label">Tax rate (%)</label>
+            <input id={id("taxValue")} type="number" min="0" step="0.01" required className="form-control service-add-form__input" value={form.taxValue} onChange={onChange("taxValue")} />
+          </div>
+          <div className="service-add-form__field">
+            <label htmlFor={id("discountType")} className="service-add-form__label">Discount type</label>
+            <select id={id("discountType")} className="form-control service-add-form__input" value={form.discountType} onChange={onChange("discountType")}>
+              <option value="percentage">Percentage (%)</option><option value="flat">Flat amount</option>
+            </select>
+          </div>
+          <div className="service-add-form__field">
+            <label htmlFor={id("discountValue")} className="service-add-form__label">Discount value</label>
+            <input id={id("discountValue")} type="number" min="0" max={form.discountType === "percentage" ? 100 : Number(form.price) || undefined} step="0.01" required className="form-control service-add-form__input" value={form.discountValue} onChange={onChange("discountValue")} />
+          </div>
+          <div className="service-add-form__field">
+            <label htmlFor={id("moq")} className="service-add-form__label">Minimum order quantity</label>
+            <input id={id("moq")} type="number" min="1" step="1" required className="form-control service-add-form__input" value={form.moq} onChange={onChange("moq")} />
+          </div>
+        </div>
+        <p className="service-add-form__hint">Inclusive tax stays within the price. Exclusive tax is added at checkout. Tax changes apply to new orders.</p>
+      </section>
       <section className="service-add-form__section">
         <div className="service-add-form__title-row">
           <h3 className="service-add-form__title">Product photos</h3>

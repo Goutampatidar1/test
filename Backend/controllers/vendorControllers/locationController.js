@@ -5,21 +5,7 @@ const AppError = require("../../utils/AppError");
 const { asyncHandler } = require("../../utils/asyncHandler");
 const { assertObjectId } = require("../../utils/assertObjectId");
 const { getPagination, searchFilter } = require("../../utils/listQuery");
-const { sendSuccess } = require("../../utils/apiResponse");
 const { toVendorState, toVendorCity, toVendorSubDistrict } = require("../../utils/mobilePresenters");
-
-async function getActiveCityIdsWithSubDistricts(stateId) {
-  const cityIds = await SubDistrict.distinct("city", { status: "active" });
-  if (!cityIds.length) return [];
-
-  if (!stateId) return cityIds;
-
-  return City.find({
-    _id: { $in: cityIds },
-    state: stateId,
-    status: "active",
-  }).distinct("_id");
-}
 
 async function listCitiesHandler(req, res, { onlyWithSubDistricts = false } = {}) {
   const stateId = req.params.stateId || req.query.state || req.query.stateId;
@@ -37,10 +23,15 @@ async function listCitiesHandler(req, res, { onlyWithSubDistricts = false } = {}
     filter.state = stateId;
   }
 
+  const counts = await SubDistrict.aggregate([
+    { $match: { status: "active" } },
+    { $group: { _id: "$city", count: { $sum: 1 } } },
+  ]);
+  const countMap = new Map(counts.map(row => [String(row._id), row.count]));
   if (onlyWithSubDistricts) {
-    const cityIds = await getActiveCityIdsWithSubDistricts(stateId);
+    const cityIds = counts.map(row => row._id);
     if (!cityIds.length) {
-      return sendSuccess(res, "Cities fetched", []);
+      return res.status(200).json({ status: true, message: "Cities fetched", data: [] });
     }
     filter._id = { $in: cityIds };
   }
@@ -62,8 +53,8 @@ async function listCitiesHandler(req, res, { onlyWithSubDistricts = false } = {}
     .limit(limit)
     .lean();
 
-  const items = cities.map((doc) => toVendorCity(doc)).filter(Boolean);
-  sendSuccess(res, "Cities fetched", items);
+  const items = cities.map((doc) => ({ ...toVendorCity(doc), subDistrictCount: countMap.get(String(doc._id)) || 0 }));
+  res.status(200).json({ status: true, message: "Cities fetched", data: items });
 }
 
 /** Active states for vendor register / address forms (no auth) */
@@ -82,7 +73,7 @@ exports.listStates = asyncHandler(async (req, res) => {
   const states = await State.find(filter).sort({ name: 1 }).skip(skip).limit(limit).lean();
 
   const items = states.map((doc) => toVendorState(doc)).filter(Boolean);
-  sendSuccess(res, "States fetched", items);
+  res.status(200).json({ status: true, message: "States fetched", data: items });
 });
 
 /** Active cities (no auth). Optional state filter. */
@@ -136,5 +127,5 @@ exports.listSubDistricts = asyncHandler(async (req, res) => {
     .lean();
 
   const items = subDistricts.map((doc) => toVendorSubDistrict(doc)).filter(Boolean);
-  sendSuccess(res, "Sub-districts fetched", items);
+  res.status(200).json({ status: true, message: "Sub-districts fetched", data: items });
 });

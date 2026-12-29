@@ -29,15 +29,15 @@ async function resolvePromotionArea(req) {
 exports.listPromotionalBanners = asyncHandler(async (req, res) => {
   const { cityId, subDistrictId } = await resolvePromotionArea(req);
   if (!cityId && !subDistrictId) {
-    return sendSuccess(res, "cityId or subDistrictId is required", []);
+    return res.status(200).json({ status: true, message: "cityId or subDistrictId is required", data: [] });
   }
   const items = await listPromotionalBanners({
     cityId,
     subDistrictId,
-    ownerType: req.query.ownerType || req.query.type || "",
+    ownerType: req.query.ownerType || "",
     baseUrl: getPublicBaseUrl(req),
   });
-  sendSuccess(res, "Promotional banners fetched successfully", items);
+  res.status(200).json({ status: true, message: "Promotional banners fetched successfully", data: items });
 });
 
 /** GET /api/user/verified-vendors */

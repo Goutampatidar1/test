@@ -37,8 +37,8 @@ router.get("/category-venues/:categoryId", optionalProtectUser, publicCatalogCon
 router.get("/categories/:categoryId/venues", optionalProtectUser, publicCatalogController.listVenues);
 router.get("/venues/:id", publicCatalogController.getVenueById);
 router.get("/states", locationController.listStates);
-router.get("/cities", locationController.listCities);
-router.get("/states/:stateId/cities", locationController.listCities);
+router.get("/cities", locationController.listUserCities);
+router.get("/states/:stateId/cities", locationController.listUserCities);
 router.get("/sub-districts", locationController.listSubDistricts);
 router.get("/cities/:cityId/sub-districts", locationController.listSubDistricts);
 

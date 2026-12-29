@@ -8,6 +8,8 @@ const NOTIFICATION_TYPES = [
   "vendor_registered",
   "account_approved",
   "account_rejected",
+  "promotion_approved",
+  "promotion_rejected",
   "venue_vendor_registered",
   "product_pending_approval",
   "admin_broadcast",

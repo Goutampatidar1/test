@@ -524,6 +524,7 @@ async function approvePromotionRequest(requestId, adminId) {
   sub.reviewedBy = adminId || null;
   if (!sub.purchaseDate) sub.purchaseDate = new Date();
   await sub.save();
+  notifyPromotionReview(sub, "approved");
   return sub;
 }
 
@@ -535,13 +536,29 @@ async function rejectPromotionRequest(requestId, adminId, reason = "") {
     throw new AppError("Payment is not completed yet", 400);
   }
 
+  const alreadyRejected = sub.approvalStatus === "rejected";
   sub.approvalStatus = "rejected";
   sub.status = "rejected";
   sub.rejectionReason = String(reason || "").trim() || "Rejected by admin";
   sub.reviewedAt = new Date();
   sub.reviewedBy = adminId || null;
   await sub.save();
+  if (!alreadyRejected) notifyPromotionReview(sub, "rejected");
   return sub;
+}
+
+function notifyPromotionReview(sub, status) {
+  const service = sub.ownerType === "venue" || !!sub.venueVendor;
+  const recipientId = service ? sub.venueVendor : sub.vendor;
+  if (!recipientId) return;
+  const label = sub.planType === "banner" ? "Banner promotion" : "Promotion";
+  const reason = status === "rejected" ? String(sub.rejectionReason || "Rejected by admin").trim() : "";
+  require("./appNotify").queueAppNotification({
+    recipientType: service ? "venueVendor" : "vendor", recipientId,
+    type: `promotion_${status}`, title: `${label} ${status}`,
+    message: status === "approved" ? `${label}${sub.planName ? ` (${sub.planName})` : ""} was approved. Open Promotions to view its schedule and status.` : `${label} was rejected. ${reason}`,
+    metadata: { event: `promotion_${status}`, promotionId: String(sub._id), ownerType: service ? "venue" : "ecom", planType: sub.planType, status: sub.status, rejectionReason: reason, linkPath: "/vendor/promotions", screen: "promotions" },
+  });
 }
 
 function activeApprovedLocationFilter({ planType, cityId, subDistrictId }) {
@@ -575,7 +592,7 @@ function mapUserAppBannerTargetType(targetType, ownerType) {
 
 function ownerTypeFilter(ownerType) {
   const normalized = String(ownerType || "").trim().toLowerCase();
-  if (normalized === "venue") return { ownerType: "venue" };
+  if (normalized === "venue" || normalized === "service") return { ownerType: { $in: ["venue", "service"] } };
   if (normalized === "ecom") {
     return { $or: [{ ownerType: "ecom" }, { ownerType: { $exists: false } }, { ownerType: null }] };
   }
@@ -584,19 +601,28 @@ function ownerTypeFilter(ownerType) {
 
 async function listPromotionalBanners({ cityId, subDistrictId, ownerType = "", baseUrl = "" } = {}) {
   await expireDueSubscriptions({ planType: "banner" });
+  const areaFilter = activeApprovedLocationFilter({ planType: "banner", cityId, subDistrictId });
+  delete areaFilter.cityId;
+  delete areaFilter.subDistrictId;
+  const globalArea = { cityId: null, subDistrictId: null };
+  const areaChoices = [globalArea];
+  if (subDistrictId) areaChoices.push({ subDistrictId });
+  if (cityId) areaChoices.push({ cityId, ...(subDistrictId ? { subDistrictId: null } : {}) });
   const rows = await PromotionSubscription.find({
-    ...activeApprovedLocationFilter({ planType: "banner", cityId, subDistrictId }),
-    ...ownerTypeFilter(ownerType),
+    ...areaFilter,
+    $and: [ownerTypeFilter(ownerType), ...(cityId || subDistrictId ? [{ $or: areaChoices }] : [])],
     bannerImage: { $nin: [null, ""] },
   })
     .sort({ updatedAt: -1, createdAt: -1 })
     .lean();
 
+  const activeRows = rows.filter(row => row.startDate && row.expiryDate && computeApprovedRuntimeStatus(row.startDate, row.expiryDate) === "active");
+  const isService = row => ["venue", "service"].includes(row.ownerType) || !!row.venueVendor;
   const ecomIds = [
-    ...new Set(rows.filter((r) => (r.ownerType || "ecom") !== "venue" && r.vendor).map((r) => String(r.vendor))),
+    ...new Set(activeRows.filter(r => !isService(r) && r.vendor).map((r) => String(r.vendor))),
   ];
   const venueIds = [
-    ...new Set(rows.filter((r) => r.ownerType === "venue" && r.venueVendor).map((r) => String(r.venueVendor))),
+    ...new Set(activeRows.filter(r => isService(r) && r.venueVendor).map((r) => String(r.venueVendor))),
   ];
 
   const [vendors, venueVendors] = await Promise.all([
@@ -617,20 +643,25 @@ async function listPromotionalBanners({ cityId, subDistrictId, ownerType = "", b
   ]);
   const ecomSet = new Set(vendors.map((v) => String(v._id)));
   const venueSet = new Set(venueVendors.map((v) => String(v._id)));
+  const venues = venueIds.length ? await Venue.find({ addedById: { $in: venueIds }, role: "VenueVendor", status: "active", adminApproved: true }).select("_id addedById").lean() : [];
+  const venueMap = new Map(venues.map(venue => [String(venue._id), venue]));
+  const defaultVenue = new Map(venues.map(venue => [String(venue.addedById), venue._id]));
 
-  return rows
+  return activeRows
     .filter((row) => {
-      if (row.ownerType === "venue") return venueSet.has(String(row.venueVendor));
+      if (isService(row)) return venueSet.has(String(row.venueVendor)) && (row.targetVenueId
+        ? String(venueMap.get(String(row.targetVenueId))?.addedById || "") === String(row.venueVendor)
+        : defaultVenue.has(String(row.venueVendor)));
       return ecomSet.has(String(row.vendor));
     })
     .map((row) => {
       const image = row.bannerImage ? toAbsoluteUploadUrl(row.bannerImage, baseUrl) : null;
       if (!image) return null;
-      const ownerTypeNorm = row.ownerType || "ecom";
+      const ownerTypeNorm = isService(row) ? "venue" : "ecom";
       const productId = row.targetProductId || row.productId || "";
       const vendorId = row.vendor || null;
       const title = row.planName || "Sponsored";
-      const appTargetType = mapUserAppBannerTargetType(row.targetType, ownerTypeNorm);
+      const appTargetType = ownerTypeNorm === "venue" ? "venue" : mapUserAppBannerTargetType(row.targetType, ownerTypeNorm);
       return {
         _id: row._id,
         id: row._id,
@@ -649,7 +680,7 @@ async function listPromotionalBanners({ cityId, subDistrictId, ownerType = "", b
         targetProductId: row.targetProductId || null,
         categoryId: "",
         targetType: appTargetType,
-        targetVenueId: row.targetVenueId || null,
+        targetVenueId: ownerTypeNorm === "venue" ? row.targetVenueId || defaultVenue.get(String(row.venueVendor)) : null,
         ownerType: ownerTypeNorm,
         // Promotion target area (chosen at seller upload) — not shop registration address
         targetCityId: row.cityId || null,

@@ -342,6 +342,12 @@ export function PromotionRequestsPage() {
                 <strong>Status</strong>
                 <span className={`pill ${statusMeta(viewRow.status).pill}`}>{statusMeta(viewRow.status).label}</span>
               </div>
+              <div>
+                <strong>Payment status</strong>
+                <span className={`pill ${viewRow.paymentStatus === "paid" || viewRow.paymentStatus === "free" ? "pill--active" : "pill--vendor-pending"}`}>
+                  {{ paid: "Paid", free: "Free — no payment required", pending: "Pending", failed: "Failed" }[viewRow.paymentStatus] || "Not available"}
+                </span>
+              </div>
               {viewRow.rejectionReason ? (
                 <div>
                   <strong>Rejection reason</strong>
