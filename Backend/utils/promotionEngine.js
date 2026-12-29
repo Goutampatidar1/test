@@ -517,6 +517,9 @@ async function approvePromotionRequest(requestId, adminId) {
   }
 
   const nextStatus = computeApprovedRuntimeStatus(sub.startDate, sub.expiryDate);
+  if (sub.ownerType === "venue" || sub.venueVendor) {
+    await require("./linkedVendorApproval").assertServicePromotionOwnerApproved(sub.venueVendor);
+  }
   sub.approvalStatus = "approved";
   sub.status = nextStatus;
   sub.rejectionReason = null;

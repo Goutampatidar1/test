@@ -7,6 +7,7 @@ const notify = require("../utils/appNotify");
 const { approvePromotionRequest, rejectPromotionRequest } = require("../utils/promotionEngine");
 
 test("promotion review notifies the correct shop/service owner only after saving", async context => {
+  context.mock.method(require("../utils/linkedVendorApproval"), "assertServicePromotionOwnerApproved", async () => {});
   const sent = [];
   let saved = false;
   context.mock.method(notify, "queueAppNotification", payload => { assert.equal(saved, true); sent.push(payload); });

@@ -525,6 +525,7 @@ exports.updateVendor = asyncHandler(async (req, res) => {
   }
 
   await vendor.save();
+  if (approvalStatus !== undefined) await require("../../utils/linkedVendorApproval").syncLinkedVendorApproval(vendor, "ecom");
   notifyVendorApprovalSaved(approvalNotification);
   res.json({
     message: "Vendor updated",

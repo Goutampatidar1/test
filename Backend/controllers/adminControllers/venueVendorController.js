@@ -460,6 +460,7 @@ exports.updateVenueVendor = asyncHandler(async (req, res) => {
     throw err;
   }
   notifyVendorApprovalSaved(approvalNotification);
+  if (approvalStatus !== undefined) await require("../../utils/linkedVendorApproval").syncLinkedVendorApproval(venueVendor, "venue");
   res.json({
     message: "Venue vendor updated",
     venueVendor: toPublicProfile(await VenueVendor.findById(venueVendor._id)),
