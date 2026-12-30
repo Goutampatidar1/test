@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Heart,
   Menu,
+  MapPin,
   Search,
   ShoppingBag,
   Smartphone,
@@ -16,6 +17,8 @@ import "./navigation.css";
 import { useShopReelsAvailable } from "./ShopReels";
 
 type Props = {
+  locationLabel?: string;
+  onLocation?: () => void;
   categories: Option[];
   catalogArea: string;
   signedIn: boolean;
@@ -153,11 +156,6 @@ export default function ShopNavigation(p: Props) {
   return (
     <>
       <a className="shopSkip" href="#shopping-main">{translate("Skip to products", "उत्पादों पर जाएँ")}</a>
-      <p className="announceBar">
-        <span>{translate("Cash on delivery available", "डिलीवरी पर भुगतान उपलब्ध")}</span>
-        <span>{translate("Shop from local sellers in your city", "अपने शहर के विक्रेताओं से खरीदें")}</span>
-        <span>{translate("Secure UPI & card payments", "सुरक्षित UPI और कार्ड भुगतान")}</span>
-      </p>
       <header className="bar" data-top={chrome.top} data-hidden={chrome.hidden}>
         <a className="brand" href="/" aria-label={translate("OHO E-Bazar home", "ओहो ई-बाज़ार होम")}>
           <img src="/oho-logo.png" alt="OHO E-Bazar" width="80" height="42" />
@@ -171,6 +169,7 @@ export default function ShopNavigation(p: Props) {
             browse("", term);
           }}
         >
+          {p.onLocation && <button type="button" className="navLocation" onClick={p.onLocation} aria-label={"Change delivery location: " + (p.locationLabel || "Choose area")}><MapPin size={18} aria-hidden="true" /><span><small>Delivering to</small><strong>{p.locationLabel || "Choose area"}</strong></span><ChevronDown size={13} /></button>}
           <Search size={18} aria-hidden="true" />
           <input
             aria-label={translate("Search entire catalogue", "पूरी उत्पाद सूची में खोजें")}
@@ -194,6 +193,7 @@ export default function ShopNavigation(p: Props) {
             <ArrowRight size={18} aria-hidden="true" />
           </button>
         </form>
+        {p.onLocation && <button type="button" className="navLocationMobile" onClick={p.onLocation} aria-label={"Change delivery location: " + (p.locationLabel || "Choose area")}><MapPin size={16} aria-hidden="true" /><span>{p.locationLabel || "Choose delivery area"}</span><ChevronDown size={13} /></button>}
         <nav aria-label={translate("Shopping navigation", "खरीदारी नेविगेशन")}>
           <a
             href={p.catalogHref}

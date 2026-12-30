@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { MdEditSquare } from "react-icons/md";
 import { AiFillDelete, AiOutlineLink } from "react-icons/ai";
-import { deletePage, listPages } from "../../api/adminMisc.js";
+import { deletePage, listPages, restoreMissingPages } from "../../api/adminMisc.js";
 import { logout } from "../../store/authSlice.js";
 
 const APP_OPTIONS = [
@@ -38,12 +38,13 @@ export function StaticPageList() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [appFilter, setAppFilter] = useState("");
+  const [restoring, setRestoring] = useState(false);
 
   const loadRows = useCallback(async () => {
     if (!adminToken) return;
     setLoading(true);
     try {
-      const pages = await listPages(adminToken, appFilter ? { app: appFilter } : {});
+      const pages = await listPages(adminToken);
       setRows(Array.isArray(pages) ? pages : []);
     } catch (error) {
       if (error?.status === 401) return dispatch(logout());
@@ -55,7 +56,7 @@ export function StaticPageList() {
     } finally {
       setLoading(false);
     }
-  }, [adminToken, appFilter, dispatch]);
+  }, [adminToken, dispatch]);
 
   useEffect(() => {
     loadRows();
@@ -68,6 +69,21 @@ export function StaticPageList() {
     }
     return counts;
   }, [rows]);
+  const visibleRows = useMemo(() => appFilter ? rows.filter(row => row.app === appFilter) : rows, [rows, appFilter]);
+
+  const onRestore = async () => {
+    const confirmation = await Swal.fire({ icon: "question", title: "Add missing app pages?", text: "Adds the existing default pages for vendor, service vendor and delivery apps. Existing pages and edits are preserved.", showCancelButton: true, confirmButtonText: "Add missing pages" });
+    if (!confirmation.isConfirmed) return;
+    setRestoring(true);
+    try {
+      const result = await restoreMissingPages(adminToken, appFilter || undefined);
+      await loadRows();
+      await Swal.fire({ icon: "success", title: result.message, text: `${result.created} pages added. ${result.existing} existing pages preserved.` });
+    } catch (error) {
+      if (error?.status === 401) return dispatch(logout());
+      await Swal.fire({ icon: "error", title: "Could not add pages", text: error?.message || "Please try again." });
+    } finally { setRestoring(false); }
+  };
 
   const onDelete = async (row) => {
     const confirm = await Swal.fire({
@@ -110,6 +126,10 @@ export function StaticPageList() {
       <div className="page-card">
         <div className="page-card__head">
           <h2 className="page-card__title">Static Pages</h2>
+          <div className="row-actions">
+            <button type="button" className="btn btn--primary" onClick={() => navigate("/admin/static-pages/new" + (appFilter ? "?app=" + appFilter : ""))}>Add page</button>
+            {appFilter !== "user" && <button type="button" className="btn btn--ghost" disabled={restoring} onClick={onRestore}>{restoring ? "Adding pages..." : "Add missing app pages"}</button>}
+          </div>
           <p className="page-card__subtitle">
             CMS pages for User, Vendor, Service Vendor, and Delivery Partner apps. Use the App URL in mobile WebView.
           </p>
@@ -155,12 +175,12 @@ export function StaticPageList() {
                 <tr>
                   <td colSpan={8}>Loading...</td>
                 </tr>
-              ) : rows.length === 0 ? (
+              ) : visibleRows.length === 0 ? (
                 <tr>
-                  <td colSpan={8}>No static pages found.</td>
+                  <td colSpan={8}>No pages have been created for this app. Use Add page or Add missing app pages above.</td>
                 </tr>
               ) : (
-                rows.map((row, idx) => (
+                visibleRows.map((row, idx) => (
                   <tr key={row._id}>
                     <td className="data-table__muted">{idx + 1}</td>
                     <td>{APP_LABELS[row.app] || row.app || "—"}</td>

@@ -49,57 +49,11 @@ function toPublicBroadcast(doc, baseUrl) {
 }
 
 exports.listNotifications = asyncHandler(async (req, res) => {
-  const { page, limit, skip } = getPagination(req.query);
-  const baseUrl = getPublicBaseUrl(req);
-  const unreadOnly = String(req.query.unreadOnly || req.query.unread || "").toLowerCase() === "true";
-  const joinedAt = req.user?.createdAt;
+  res.status(200).json(await require("../../utils/vendorNotificationInbox").listVendorInbox("venueVendor", req.user, req.query, getPublicBaseUrl(req)));
+});
 
-  const [inbox, broadcasts] = await Promise.all([
-    listRecipientNotifications("venueVendor", req.user._id, { page: 1, limit: 100 }),
-    Notification.find({
-      audienceType: "vendors",
-      status: "active",
-      kind: { $ne: "announcement" },
-    })
-      .sort({ sentAt: -1, createdAt: -1 })
-      .lean(),
-  ]);
-
-  const alreadySent = new Set(
-    inbox.notifications
-      .map((row) => String(row.metadata?.broadcastId || ""))
-      .filter(Boolean)
-  );
-
-  const venueBroadcasts = broadcasts
-    .filter(isVenueVendorBroadcast)
-    .filter((row) => isBroadcastForAccount(row, joinedAt));
-
-  const items = [
-    ...inbox.notifications,
-    ...venueBroadcasts
-      .filter((row) => !alreadySent.has(String(row._id)))
-      .map((row) => toPublicBroadcast(row, baseUrl)),
-  ]
-    .filter(Boolean)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-  const visible = unreadOnly ? items.filter((row) => !row.isRead) : items;
-  const paged = visible.slice(skip, skip + limit);
-  const extraUnread = venueBroadcasts.filter((row) => !alreadySent.has(String(row._id))).length;
-
-  return res.status(200).json({
-    status: paged.length > 0,
-    message: "Notifications fetched",
-    data: paged,
-    unreadCount: inbox.unreadCount + extraUnread,
-    pagination: {
-      page,
-      limit,
-      total: visible.length,
-      pages: Math.ceil(visible.length / limit) || 1,
-    },
-  });
+exports.clearAllNotifications = asyncHandler(async (req, res) => {
+  res.status(200).json(await require("../../utils/vendorNotificationInbox").clearVendorInbox("venueVendor", req.user));
 });
 
 exports.markNotificationRead = asyncHandler(async (req, res) => {

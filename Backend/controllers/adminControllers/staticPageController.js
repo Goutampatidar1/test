@@ -136,6 +136,11 @@ exports.getAllPages = asyncHandler(async (req, res) => {
   });
 });
 
+exports.restoreMissingPages = asyncHandler(async (req, res) => {
+  const result = await require("../../utils/restoreStaticPages").restoreMissingStaticPages(req.body?.app);
+  res.json({ message: result.created ? "Missing app pages added" : "All default app pages already exist", ...result });
+});
+
 exports.getPageById = asyncHandler(async (req, res) => {
   assertObjectId(req.params.id, "Invalid page id");
   const page = await Page.findById(req.params.id).lean();

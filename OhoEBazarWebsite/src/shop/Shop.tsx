@@ -32,8 +32,8 @@ import Checkout, { readPendingPayment } from "./Checkout";
 import OrderConfirmation from "./OrderConfirmation";
 import OrderHistory, { type HistoryRow } from "./OrderHistory";
 import ShopNavigation from "./ShopNavigation";
-import { CommerceIntro } from "./CommerceIntro";
 import ShopBanners from "./ShopBanners";
+import { NearbyShops, CategoryCollections } from "./HomeCollections";
 import MarketFooter from "./MarketFooter";
 import AccountProfile from "./AccountProfile";
 import WalletPanel from "./WalletPanel";
@@ -42,12 +42,10 @@ import ShopReels from "./ShopReels";
 import { useWishlist } from "./useWishlist";
 import { productPath, productIdFromPath, productSharePath } from "../lib/store-routes";
 import "./commerce.css";
-import Hero from "./Hero";
 import ProductStudio from "./ProductStudio";
 import SignIn from "./SignIn";
 import Tracking from "./Tracking";
 import ProductReviews from "./ProductReviews";
-import AllIndiaSection from "../all-india/AllIndiaSection";
 import {
   currency,
   photo,
@@ -88,17 +86,6 @@ const empty: Totals = {
   grandTotal: 0,
 };
 
-// Editorial picks reference live records so pricing and purchase options stay authoritative.
-const featuredIds = [
-  "6a4e05b6901950a9855f9124", "6a4e274d901950a9855f9be6",
-  "6a4e0713901950a9855f9222", "6a4e0ab1901950a9855f9750",
-  "6a4e2ef0901950a9855f9f07", "6a4e50f1529a137a76680f49",
-];
-function featuredSelection(products: Product[]) {
-  const available = products.filter(p => p.inStock !== false && (p.thumbnail || p.image));
-  const picks = featuredIds.flatMap(id => available.filter(p => p._id === id));
-  return [...picks, ...available.filter(p => !picks.some(pick => pick._id === p._id))].slice(0, 6);
-}
 function departmentIcon(name: string) {
   const groups = [
     [/grocery|groceries|food/i, ShoppingBasket],
@@ -322,11 +309,9 @@ const entry = new URLSearchParams(window.location.search);
 const initialProductId =
   productIdFromPath(location.pathname) || entry.get("product");
 const initialSample = studio.find(item => item._id === initialProductId);
-const snapshot = document.querySelector("#initial-catalog")?.textContent;
-const firstProducts: Product[] = snapshot ? JSON.parse(snapshot) : [];
-
 /** The storefront. On the home page `intro` / `outro` carry the brand-story chapters around the catalog. */
 export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: ReactNode } = {}) {
+  const [catalogRequested, setCatalogRequested] = useState(() => location.pathname !== "/" || entry.size > 0 || location.hash === "#catalog");
   const { translate, lang, categoryName } = useStoreI18n();
   const [token, setToken] = useState(
     () => sessionStorage.getItem("oho.shop.session") || "",
@@ -378,24 +363,6 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
       "loading",
     );
   const [initialCatalogSettled, setInitialCatalogSettled] = useState(false);
-  const [featured, setFeatured] = useState<Product[]>(
-    () => featuredSelection(firstProducts),
-  );
-  useEffect(() => {
-    const ac = new AbortController();
-    request<Product>(
-      "/public/products?limit=100&page=1&" + catalogArea,
-      "",
-      undefined,
-      ac.signal,
-    )
-      .then((r) => {
-        if (!ac.signal.aborted)
-          setFeatured(featuredSelection(r.data));
-      })
-      .catch(() => {});
-    return () => ac.abort();
-  }, [catalogArea]);
   const [query, setQuery] = useState(entry.get("search") || ""),
     [category, setCategoryId] = useState(entry.get("category") || ""),
     [sort, setSort] = useState(entry.get("sort") || ""),
@@ -562,11 +529,12 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     open(token ? destination : "account");
   }
   function browse() {
-    document.querySelector("#catalog")?.scrollIntoView({
+    setCatalogRequested(true);
+    requestAnimationFrame(() => document.querySelector("#catalog")?.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches
         ? "instant"
         : "smooth",
-    });
+    }));
   }
   useEffect(() => {
     const ac = new AbortController();
@@ -979,6 +947,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
       <div className={"store" + (intro && !pageLabel ? "" : " retailStore")} id="storefront-top" lang={lang}>
         <ShopNavigation
           categories={cats}
+          locationLabel={[area?.subDistrict, area?.city].filter(Boolean).join(", ")}
+          onLocation={() => token ? open("area") : openAccount("account")}
           quantity={totalQty}
           catalogArea={catalogArea}
           signedIn={!!token}
@@ -1010,15 +980,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
           onBag={() => open("bag")}
         />
         {location.pathname === "/reels" ? <ShopReels /> : !pageLabel && <main id="shopping-main">
-          {!intro && <CommerceIntro onBrowse={browse} onSearch={(value) => { setQuery(value); setPage(1); browse(); }} />}
-          {intro}
-          <ShopBanners token={token} areaParams={catalogArea} city={area?.city} />
-          {intro && <Hero
-            deferPhotos
-            products={featured}
-            onProduct={inspect}
-            onStudio={() => open("film")}
-          />}
+          <ShopBanners token={token} areaParams={catalogArea} city={area?.city} section="regular" />
           {cats.length > 0 && (
             <section
               id="departments"
@@ -1057,14 +1019,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
               </div>
             </section>
           )}
-          <AllIndiaSection />
-          <ul className="trustStrip" aria-label="Why shop with OHO E-Bazar">
-            <li><Banknote aria-hidden="true" /><span><b>{translate("Cash on delivery", "कैश ऑन डिलीवरी")}</b>{translate("Pay when it arrives", "डिलीवरी पर भुगतान करें")}</span></li>
-            <li><ShieldCheck aria-hidden="true" /><span><b>{translate("Secure payments", "सुरक्षित भुगतान")}</b>{translate("UPI, cards and net banking", "UPI, कार्ड और नेट बैंकिंग")}</span></li>
-            <li><Store aria-hidden="true" /><span><b>{translate("Local sellers", "स्थानीय विक्रेता")}</b>{translate("Shops from your own city", "आपके अपने शहर की दुकानें")}</span></li>
-            <li><Truck aria-hidden="true" /><span><b>{translate("Track every order", "हर ऑर्डर की जानकारी")}</b>{translate("From shop to doorstep", "दुकान से आपके दरवाज़े तक")}</span></li>
-          </ul>
-          <section className="catalog" id="catalog">
+          <NearbyShops areaParams={catalogArea} />
+          {!category && !query && !seller && !onlySaved && <CategoryCollections categories={cats} areaParams={catalogArea} onProduct={inspect} />}
+          <section className="catalog" id="catalog" hidden={!catalogRequested && !category && !query && !seller && !onlySaved}>
             {token && (
               <p className="catalogArea">
                 {area ? `${translate("Shopping in", "खरीदारी का क्षेत्र")} ${[area.subDistrict, area.city].filter(Boolean).join(", ") || translate("your delivery area", "आपका डिलीवरी क्षेत्र")}` : translate("Choose a delivery area to see local products.", "स्थानीय उत्पाद देखने के लिए डिलीवरी क्षेत्र चुनें।")}
@@ -1366,30 +1323,6 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             </div>
             {studio.length > 6 && <button className="textBtn" aria-expanded={showAllStudio} aria-controls="studio-preview-products" onClick={() => setShowAllStudio(value => !value)}>{showAllStudio ? "Show fewer previews" : "Explore all " + studio.length + " previews"} <ChevronRight size={16} aria-hidden="true" /></button>}
           </section>}
-          {featured.some((p) => p.vendor?._id) && (
-            <section className="sellerShelf">
-              <h2>{translate("Shop by seller", "विक्रेता के अनुसार खरीदें")}</h2>
-              <div>
-                {Array.from(
-                  new Map(
-                    featured
-                      .filter((p) => p.vendor?._id)
-                      .map((p) => [p.vendor!._id, p.vendor!]),
-                  ).values(),
-                ).map((v) => (
-                  <a
-                    key={v._id}
-                    href={
-                      "/shop?vendor=" + encodeURIComponent(v._id) + "#catalog"
-                    }
-                  >
-                    {v.name}
-                    <ArrowUpRight size={16} />
-                  </a>
-                ))}
-              </div>
-            </section>
-          )}
           {!!viewed.length && (
             <section className="recentShelf" aria-label="Recently viewed">
               <h2>{translate("Recently viewed", "हाल ही में देखे गए")}</h2>
@@ -1409,6 +1342,13 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
               </div>
             </section>
           )}
+          <ShopBanners token={token} areaParams={catalogArea} city={area?.city} section="sponsored" />
+          <ul className="trustStrip" aria-label="Why shop with OHO E-Bazar">
+            <li><Banknote aria-hidden="true" /><span><b>{translate("Cash on delivery", "कैश ऑन डिलीवरी")}</b>{translate("Pay when it arrives", "डिलीवरी पर भुगतान करें")}</span></li>
+            <li><ShieldCheck aria-hidden="true" /><span><b>{translate("Secure payments", "सुरक्षित भुगतान")}</b>{translate("UPI, cards and net banking", "UPI, कार्ड और नेट बैंकिंग")}</span></li>
+            <li><Store aria-hidden="true" /><span><b>{translate("Local sellers", "स्थानीय विक्रेता")}</b>{translate("Shops from your own city", "आपके अपने शहर की दुकानें")}</span></li>
+            <li><Truck aria-hidden="true" /><span><b>{translate("Track every order", "हर ऑर्डर की जानकारी")}</b>{translate("From shop to doorstep", "दुकान से आपके दरवाज़े तक")}</span></li>
+          </ul>
           {outro}
           {!intro && location.pathname === "/" && initialCatalogSettled && (
             <Suspense fallback={null}><HomeCommunity /></Suspense>

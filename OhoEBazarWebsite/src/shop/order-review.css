@@ -1,0 +1,13 @@
+.orderReview { margin-top: 14px; width: 100%; max-width: 520px; }
+.orderReview summary { display: flex; align-items: center; gap: 8px; width: fit-content; padding: 10px 14px; border: 1px solid #dfc5ac; border-radius: 10px; color: #9b420d; cursor: pointer; font-weight: 600; }
+.orderReview form { display: grid; gap: 16px; margin-top: 16px; padding: 18px; border: 1px solid #e4d7c8; border-radius: 14px; background: #fffaf3; }
+.orderReview fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.orderReview legend { margin-bottom: 6px; }
+.orderReviewStars { display: flex; gap: 2px; }
+.orderReviewStars label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; color: #ba590c; cursor: pointer; }
+.orderReviewStars input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.orderReviewStars label:has(input:focus-visible) { outline: 2px solid #a8460c; border-radius: 8px; }
+.orderReviewText { display: grid; gap: 8px; }
+.orderReview textarea { width: 100%; min-width: 0; resize: vertical; padding: 12px; border: 1px solid #d9c8b6; border-radius: 10px; color: #30251c; background: white; font: inherit; }
+.orderReview .primary { width: fit-content; min-height: 44px; padding: 10px 18px; }
+.orderReview p { overflow-wrap: anywhere; }

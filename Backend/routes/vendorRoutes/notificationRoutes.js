@@ -7,6 +7,7 @@ const router = express.Router();
 router.use(protectVendor);
 
 router.get("/notifications", notificationController.listNotifications);
+router.delete("/notifications/clear-all", notificationController.clearAllNotifications);
 router.get("/notifications/read-all", notificationController.markAllNotificationsRead);
 router.put("/notifications/read-all", notificationController.markAllNotificationsRead);
 router.patch("/notifications/read-all", notificationController.markAllNotificationsRead);

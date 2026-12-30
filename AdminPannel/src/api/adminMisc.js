@@ -109,6 +109,15 @@ export async function createPage(token, payload) {
   }
 }
 
+export async function restoreMissingPages(token, app) {
+  try {
+    const { data } = await api.post(`${miscBase()}/pages/restore-missing`, app ? { app } : {}, { headers: authHeader(token) });
+    return data;
+  } catch (error) {
+    normalizeApiError(error);
+  }
+}
+
 export async function updatePage(token, id, payload) {
   try {
     const { data } = await api.patch(`${miscBase()}/pages/${encodeURIComponent(id)}`, payload, {

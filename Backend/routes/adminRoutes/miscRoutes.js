@@ -28,6 +28,7 @@ router.patch("/sms-settings", smsSettingsController.updateSmsSettings);
 
 /** CMS static pages */
 router.post("/pages", staticPageController.createPage);
+router.post("/pages/restore-missing", staticPageController.restoreMissingPages);
 router.get("/pages", staticPageController.getAllPages);
 router.get("/pages/slug/:slug", staticPageController.getPageBySlug);
 router.get("/pages/:id", staticPageController.getPageById);

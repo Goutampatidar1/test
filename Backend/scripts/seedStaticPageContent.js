@@ -435,7 +435,9 @@ async function main() {
   await mongoose.disconnect();
 }
 
-main().catch((err) => {
+module.exports = { PAGES };
+
+if (require.main === module) main().catch((err) => {
   console.error(err);
   process.exit(1);
 });

@@ -72,19 +72,19 @@ function BannerRail({ title, banners, sponsored = false }: { title: string; bann
     {banners.length > 1 && <p className="shopBannerPosition" aria-live="off">{active + 1} / {banners.length}</p>}
   </section>;
 }
-export default function ShopBanners({ token, areaParams, city = "" }: { token: string; areaParams: string; city?: string }) {
+export default function ShopBanners({ token, areaParams, city = "", section = "all" }: { token: string; areaParams: string; city?: string; section?: "regular" | "sponsored" | "all" }) {
   const [regular, setRegular] = useState<Banner[]>([]);
   const [sponsored, setSponsored] = useState<Banner[]>([]);
   useEffect(() => {
     const controller = new AbortController();
     setRegular([]); setSponsored([]);
-    void request<Banner>("/public/banners?type=user&city=" + encodeURIComponent(city), "", undefined, controller.signal)
+    if (section !== "sponsored") void request<Banner>("/public/banners?type=user&city=" + encodeURIComponent(city), "", undefined, controller.signal)
       .then(response => { if (!controller.signal.aborted) setRegular(response.data.filter(b => !!(b.image || b.bannerImage || b.bannerUrl) && !["venue", "service"].includes(b.targetType || ""))); })
       .catch(() => {});
-    if (token && areaParams) void request<Banner>("/user/promotional-banners?ownerType=ecom&" + areaParams, token, undefined, controller.signal)
+    if (section !== "regular" && token && areaParams) void request<Banner>("/user/promotional-banners?ownerType=ecom&" + areaParams, token, undefined, controller.signal)
       .then(response => { if (!controller.signal.aborted) setSponsored(response.data.filter(b => b.ownerType === "ecom" && !!(b.image || b.bannerImage || b.bannerUrl))); })
       .catch(() => {});
     return () => controller.abort();
-  }, [token, areaParams, city]);
+  }, [token, areaParams, city, section]);
   return <><BannerRail title="Offers for you" banners={regular} /><BannerRail title="Sponsored shops" banners={sponsored} sponsored /></>;
 }

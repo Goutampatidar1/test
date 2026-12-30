@@ -268,6 +268,10 @@
 }
 
 /* Persistent desktop search keeps the catalogue one action away. */
+.store .bar .navDesktopSearch .navLocation { display:flex; align-items:center; flex:0 0 auto; gap:8px; width:auto; max-width:230px; min-width:180px; padding:4px 14px 4px 2px; border:0; border-right:1px solid #e3d4c3; border-radius:0; background:transparent; color:#483321; text-align:left; }
+.navLocation span { display:grid; min-width:0; }.navLocation small { font-size:10px; color:#7e6954; }.navLocation strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.store .bar .navLocationMobile { display:none; }
+@media(max-width:1099px) { .store .bar:has(.navLocationMobile) { flex-wrap:wrap; height:auto; } .store .bar .navLocationMobile { display:flex; align-items:center; justify-content:flex-start; gap:8px; order:10; width:100%; min-height:38px; padding:8px 0; border:0; border-top:1px solid #eee0ce; border-radius:0; background:transparent; color:#784719; font-size:13px; } }
 @media (min-width: 1100px) {
   .store .bar {
     display: grid;

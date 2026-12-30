@@ -38,7 +38,7 @@ export function StaticPageAdd() {
   const [saving, setSaving] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [form, setForm] = useState({
-    app: "user",
+    app: APP_OPTIONS.some(option => option.value === new URLSearchParams(location.search).get("app")) ? new URLSearchParams(location.search).get("app") : "user",
     title: "",
     slug: "",
     content: "",

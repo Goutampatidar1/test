@@ -2,6 +2,7 @@
 import { ArrowLeft, Check, CreditCard, Download, MapPin, Package, ShieldCheck, Store, Truck, X } from "lucide-react";
 import { request, currency } from "./api";
 import OrderImage from "./OrderImage";
+import OrderReview from "./OrderReview";
 import { API_BASE } from "../lib/api";
 import { useStoreI18n } from "../i18n/LanguageProvider";
 import { orderTone } from "./orderStatus";
@@ -10,7 +11,7 @@ import "./orders.css";
 type Order = {
   orderNumber: string; orderStatus?: string; paymentStatus?: string; paymentMethod?: string;
   canCancel?: boolean; canDownloadInvoice?: boolean; placedAtLabel: string;
-  items: { productName: string; quantity: number; thumbnail?: string; variantLabel?: string; unitPrice?: number; totalPrice?: number }[];
+  items: { productId?: string; productName: string; quantity: number; thumbnail?: string; variantLabel?: string; unitPrice?: number; totalPrice?: number }[];
   summary: { totalAmount: number; subTotal?: number; shippingCost?: number };
   paymentDetail?: { subTotal?: number; discountTotal?: number; taxTotal?: number; shippingCost?: number; total?: number };
   paymentMethodLabel: string;
@@ -105,7 +106,9 @@ export default function Tracking({ id, token, onBack }: { id: string; token: str
             <div className="orderPanel__title"><Package size={20} aria-hidden="true" /><h3 id="ordered-items-title">{translate("Items in your order", "आपके ऑर्डर के उत्पाद")}</h3></div>
             <div className="orderItems">{row.items.map((item, index) => <div className="orderItem" key={index}>
               <OrderImage key={item.thumbnail} src={item.thumbnail} />
-              <div className="orderItem__info"><h4>{item.productName}</h4>{item.variantLabel ? <p>{item.variantLabel}</p> : null}<span>{translate("Quantity", "मात्रा")}: {item.quantity}{item.unitPrice != null ? ` · ${currency(item.unitPrice)} ${translate("each", "प्रति उत्पाद")}` : ""}</span></div>
+              <div className="orderItem__info"><h4>{item.productName}</h4>{item.variantLabel ? <p>{item.variantLabel}</p> : null}<span>{translate("Quantity", "मात्रा")}: {item.quantity}{item.unitPrice != null ? ` · ${currency(item.unitPrice)} ${translate("each", "प्रति उत्पाद")}` : ""}</span>
+                {row.orderStatus === "delivered" && item.productId && <OrderReview productId={item.productId} token={token} name={item.productName} />}
+              </div>
               {item.totalPrice != null ? <strong>{currency(item.totalPrice)}</strong> : null}
             </div>)}</div>
             {row.vendor?.name ? <div className="orderSeller"><Store size={18} aria-hidden="true" /><div><span>{translate("Sold by", "विक्रेता")}</span><strong>{row.vendor.name}</strong>{row.vendor.location ? <p>{row.vendor.location}</p> : null}</div></div> : null}
