@@ -300,8 +300,11 @@ async function addWalletTopUp(userId, transactionIdOrPayload, amountRaw) {
   }).lean();
 
   if (existingByPayment) {
-    if (String(existingByPayment.user) !== String(userId)) {
+    if (existingByPayment.type !== "topup" || String(existingByPayment.user) !== String(userId)) {
       throw new AppError("Invalid transaction_id", 400);
+    }
+    if (orderId && existingByPayment.gatewayOrderId !== orderId) {
+      throw new AppError("Payment order does not match this top-up", 400);
     }
     if (
       hasExplicitAmount &&
@@ -366,24 +369,60 @@ async function addWalletTopUp(userId, transactionIdOrPayload, amountRaw) {
   if (proof.notes?.userId && String(proof.notes.userId) !== String(userId)) {
     throw new AppError("This payment does not belong to your account", 403);
   }
+  if (proof.notes?.purpose && proof.notes.purpose !== "wallet_topup") {
+    throw new AppError("This payment is not a wallet top-up", 409);
+  }
+  if (!/^order_[a-zA-Z0-9]+$/.test(proof.orderId) || (orderId && proof.orderId !== orderId)) {
+    throw new AppError("Payment order does not match this top-up", 400);
+  }
 
-  const [usedEcomClaim, usedEcomTx] = await Promise.all([
-    EcomPaymentClaim.findById(paymentId).select("_id").lean(),
-    Transaction.findOne({ gatewayPaymentId: paymentId, type: "payment" }).select("_id").lean(),
+  // Mobile callbacks may supply only payment ID + amount. Resolve their session
+  // from the provider's order ID, never adopt an arbitrary captured payment.
+  if (!initiatedTx) {
+    initiatedTx = await WalletTransaction.findOne({
+      type: "topup", $or: [{ gatewayOrderId: proof.orderId }, { transactionId: proof.orderId }],
+    }).lean();
+  }
+  if (!initiatedTx) throw new AppError("Create a wallet top-up order before confirming payment", 409);
+  if (String(initiatedTx.user) !== String(userId)) {
+    throw new AppError("This top-up order does not belong to your account", 403);
+  }
+  if ((initiatedTx.gatewayOrderId || initiatedTx.transactionId) !== proof.orderId ||
+      Math.round(Number(initiatedTx.amount) * 100) !== proof.amountPaise ||
+      normalizeAmount(initiatedTx.amount) !== amount ||
+      (initiatedTx.currency && initiatedTx.currency !== "INR")) {
+    throw new AppError("Payment does not match this top-up session or its amount", 400);
+  }
+  if (!["initiated", "pending"].includes(initiatedTx.status)) {
+    throw new AppError("This top-up session cannot be confirmed", 409);
+  }
+
+  const [usedEcomTx, legacyWalletClaim] = await Promise.all([
+    Transaction.findOne({ type: "payment", $or: [
+      { gatewayPaymentId: paymentId }, { gatewayOrderId: proof.orderId },
+    ] }).select("_id").lean(),
+    WalletPaymentClaim.findById(paymentId).lean(),
   ]);
-  if (usedEcomClaim || usedEcomTx) {
+  if (usedEcomTx) {
     throw new AppError("This payment has already been used for an order", 409);
+  }
+  if (legacyWalletClaim && (String(legacyWalletClaim.user) !== String(userId) ||
+      String(legacyWalletClaim.walletTransaction) !== String(initiatedTx._id) ||
+      legacyWalletClaim.gatewayOrderId !== proof.orderId ||
+      legacyWalletClaim.amountPaise !== proof.amountPaise || legacyWalletClaim.currency !== "INR")) {
+    throw new AppError("This payment has already been claimed", 409);
   }
 
   let claim;
   try {
-    claim = await WalletPaymentClaim.findOneAndUpdate(
+    claim = await EcomPaymentClaim.findOneAndUpdate(
       { _id: paymentId },
       {
         $setOnInsert: {
+          purpose: "wallet_topup",
           user: toObjectId(userId),
-          walletTransaction: initiatedTx?._id || null,
-          gatewayOrderId: proof.orderId || orderId,
+          walletTransaction: initiatedTx._id,
+          gatewayOrderId: proof.orderId,
           amountPaise: proof.amountPaise,
           currency: proof.currency,
           verifiedAt: proof.verifiedAt,
@@ -393,32 +432,33 @@ async function addWalletTopUp(userId, transactionIdOrPayload, amountRaw) {
     ).lean();
   } catch (err) {
     if (err?.code !== 11000) throw err;
-    claim = await WalletPaymentClaim.findById(paymentId).lean();
+    claim = await EcomPaymentClaim.findById(paymentId).lean();
   }
 
   if (
     !claim ||
+    claim.purpose !== "wallet_topup" || claim.order ||
     String(claim.user) !== String(userId) ||
+    String(claim.walletTransaction) !== String(initiatedTx._id) ||
     claim.amountPaise !== proof.amountPaise ||
     claim.currency !== "INR" ||
-    (orderId && claim.gatewayOrderId && claim.gatewayOrderId !== orderId)
+    claim.gatewayOrderId !== proof.orderId
   ) {
     throw new AppError("This payment has already been claimed", 409);
   }
 
-  let walletTxn;
-  if (initiatedTx) {
-    walletTxn = await WalletTransaction.findOneAndUpdate(
+  const walletTxn = await WalletTransaction.findOneAndUpdate(
       {
         _id: initiatedTx._id,
         user: toObjectId(userId),
+        type: "topup",
         status: { $in: ["initiated", "pending"] },
       },
       {
         $set: {
           transactionId: paymentId,
           gateway: "razorpay",
-          gatewayOrderId: proof.orderId || orderId,
+          gatewayOrderId: proof.orderId,
           gatewayPaymentId: paymentId,
           status: "success",
           providerResponse: { walletCaptureVerified: true, ...proof },
@@ -429,7 +469,7 @@ async function addWalletTopUp(userId, transactionIdOrPayload, amountRaw) {
       { new: true }
     ).lean();
 
-    if (!walletTxn) {
+  if (!walletTxn) {
       const latest = await WalletTransaction.findById(initiatedTx._id).lean();
       if (latest?.status === "success" && latest.gatewayPaymentId === paymentId) {
         return {
@@ -439,39 +479,6 @@ async function addWalletTopUp(userId, transactionIdOrPayload, amountRaw) {
         };
       }
       throw new AppError("Wallet top-up state changed. Refresh your wallet.", 409);
-    }
-  } else {
-    try {
-      const created = await WalletTransaction.create({
-        user: toObjectId(userId),
-        transactionId: paymentId,
-        gateway: "razorpay",
-        gatewayOrderId: proof.orderId || "",
-        gatewayPaymentId: paymentId,
-        type: "topup",
-        status: "success",
-        amount,
-        currency: "INR",
-        providerResponse: { walletCaptureVerified: true, ...proof },
-        remarks: "Wallet top-up",
-        processedAt: proof.verifiedAt,
-      });
-      walletTxn = created.toObject ? created.toObject() : created;
-    } catch (err) {
-      if (err?.code === 11000) {
-        const dup = await WalletTransaction.findOne({
-          $or: [{ transactionId: paymentId }, { gatewayPaymentId: paymentId }],
-        }).lean();
-        if (dup && String(dup.user) === String(userId) && dup.status === "success") {
-          return {
-            alreadyCredited: true,
-            walletBalance: await getUserWalletBalance(userId),
-            transaction: dup,
-          };
-        }
-      }
-      throw err;
-    }
   }
 
   const walletBalance = await creditUserWallet(userId, amount);

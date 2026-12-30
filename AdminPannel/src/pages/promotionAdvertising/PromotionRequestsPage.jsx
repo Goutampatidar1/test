@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import { AiOutlineEye } from "react-icons/ai";
 import {
@@ -36,11 +36,47 @@ function formatDate(value) {
 }
 
 function isVenueRow(row) {
-  return row?.vendor?.kind === "venue" || row?.ownerType === "venue";
+  return row?.vendor?.kind === "venue" || ["venue", "service"].includes(row?.ownerType);
 }
 
 function statusMeta(status) {
   return STATUS_META[status] || { label: status || "—", pill: "pill--pay-neutral" };
+}
+
+function bannerApprovalBlockReason(row) {
+  if (row?.planType !== "banner") return "";
+  if (!row.vendor?._id || !row.vendor.status || !row.vendor.approvalStatus) {
+    return "Vendor account information is unavailable. Review the account and refresh before approving this banner.";
+  }
+  if (row.vendor.status !== "active") {
+    return `The vendor account is ${row.vendor.status}. It must be active before this banner can go live.`;
+  }
+  if (row.vendor.approvalStatus !== "approved") {
+    return `Vendor account approval is ${row.vendor.approvalStatus}. Review and approve the account before approving this banner.`;
+  }
+  if (!isVenueRow(row) && row.vendor.isOpen === false) {
+    return "The shop is closed. It must be open before this banner can go live.";
+  }
+  return "";
+}
+
+function accountReviewPath(row) {
+  const owner = row?.vendor?._id || (isVenueRow(row) ? row?.venueVendorId : row?.vendorId);
+  const id = owner && typeof owner === "object" ? owner._id : owner;
+  return id ? `/admin/${isVenueRow(row) ? "venue-vendors" : "vendors"}/${encodeURIComponent(String(id))}` : null;
+}
+
+function campaignStatusMeta(row) {
+  const meta = statusMeta(row.status);
+  if (row.planType === "banner" && bannerApprovalBlockReason(row)) {
+    if (row.status === "active") return { label: "Active campaign - not live", pill: "pill--vendor-pending" };
+    if (row.status === "scheduled") return { label: "Scheduled - account review required", pill: "pill--vendor-pending" };
+  }
+  return meta;
+}
+
+function accountStatusLabel(value) {
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : "Not available";
 }
 
 export function PromotionRequestsPage() {
@@ -100,6 +136,11 @@ export function PromotionRequestsPage() {
   }, [load]);
 
   const onApprove = async (row) => {
+    const blockReason = bannerApprovalBlockReason(row);
+    if (blockReason) {
+      await Swal.fire({ icon: "warning", title: "Account review required", text: blockReason });
+      return;
+    }
     const { isConfirmed } = await Swal.fire({
       title: "Approve promotion?",
       text: `${row.planName} · ${row.vendor?.name || "Vendor"}`,
@@ -109,8 +150,13 @@ export function PromotionRequestsPage() {
     });
     if (!isConfirmed || !adminToken) return;
     try {
-      await adminApprovePromotionRequest(adminToken, row._id);
-      await Swal.fire({ icon: "success", title: "Approved", timer: 1500 });
+      const approved = await adminApprovePromotionRequest(adminToken, row._id);
+      const resultMessage = approved?.status === "active"
+        ? "The campaign is active."
+        : approved?.status === "scheduled"
+          ? "The campaign is scheduled for its selected start date."
+          : "The campaign was approved. Check its current status in the list.";
+      await Swal.fire({ icon: "success", title: "Promotion approved", text: resultMessage, timer: 2000 });
       setViewRow(null);
       load();
     } catch (err) {
@@ -145,7 +191,7 @@ export function PromotionRequestsPage() {
         <div className="page-card__head promo-requests__head">
           <div>
             <h2 className="page-card__title">Promotion Requests</h2>
-            <p className="page-card__desc">Review paid vendor and service-vendor promotions before they go live.</p>
+            <p className="page-card__desc">Review vendor and service-vendor promotions before they go live. Account approval and campaign approval are separate.</p>
           </div>
           <div className="promo-requests__filters">
             <select
@@ -204,7 +250,7 @@ export function PromotionRequestsPage() {
                 <th>Location</th>
                 <th>Dates</th>
                 <th>Amount</th>
-                <th>Status</th>
+                <th>Campaign status</th>
                 <th className="data-table__actions-col">Actions</th>
               </tr>
             </thead>
@@ -219,8 +265,10 @@ export function PromotionRequestsPage() {
                 </tr>
               ) : (
                 rows.map((row, idx) => {
-                  const meta = statusMeta(row.status);
+                  const meta = campaignStatusMeta(row);
                   const venue = isVenueRow(row);
+                  const blockReason = bannerApprovalBlockReason(row);
+                  const reviewPath = accountReviewPath(row);
                   return (
                     <ClickableTableRow key={row._id} onOpen={() => setViewRow(row)}>
                       <td className="data-table__muted">{(page - 1) * LIST_LIMIT + idx + 1}</td>
@@ -228,6 +276,8 @@ export function PromotionRequestsPage() {
                         <div className="user-cell__name">{row.vendor?.name || "—"}</div>
                         <div className="data-table__muted">{venue ? "Service vendor" : "E-commerce vendor"}</div>
                         {row.vendor?.phone ? <div className="data-table__muted">{row.vendor.phone}</div> : null}
+                        <div className="data-table__muted">Account status: {accountStatusLabel(row.vendor?.status)}</div>
+                        <div className="data-table__muted">Account approval: {accountStatusLabel(row.vendor?.approvalStatus)}</div>
                       </td>
                       <td>
                         <div className="promo-requests__promo">
@@ -257,6 +307,12 @@ export function PromotionRequestsPage() {
                       <td className="data-table__mono">{formatInr(row.amount)}</td>
                       <td>
                         <span className={`pill ${meta.pill}`}>{meta.label}</span>
+                        {blockReason ? (
+                          <div className="data-table__muted" id={`promotion-owner-block-${row._id}`}>
+                            <strong>Account review required. </strong>{blockReason}
+                            {reviewPath ? <> <Link to={reviewPath}>Review vendor account</Link></> : null}
+                          </div>
+                        ) : null}
                       </td>
                       <td>
                         <div className="row-actions">
@@ -270,7 +326,9 @@ export function PromotionRequestsPage() {
                           </button>
                           {row.status === "pending_review" ? (
                             <>
-                              <button type="button" className="btn btn--primary" onClick={() => onApprove(row)}>
+                              <button type="button" className="btn btn--primary" onClick={() => onApprove(row)}
+                                disabled={Boolean(blockReason)} title={blockReason || "Approve campaign"}
+                                aria-describedby={blockReason ? `promotion-owner-block-${row._id}` : undefined}>
                                 Approve
                               </button>
                               <button type="button" className="btn btn--ghost" onClick={() => onReject(row)}>
@@ -339,8 +397,16 @@ export function PromotionRequestsPage() {
                 </span>
               </div>
               <div>
-                <strong>Status</strong>
-                <span className={`pill ${statusMeta(viewRow.status).pill}`}>{statusMeta(viewRow.status).label}</span>
+                <strong>Campaign status</strong>
+                <span className={`pill ${campaignStatusMeta(viewRow).pill}`}>{campaignStatusMeta(viewRow).label}</span>
+              </div>
+              <div>
+                <strong>Vendor account status</strong>
+                <span>{accountStatusLabel(viewRow.vendor?.status)}</span>
+              </div>
+              <div>
+                <strong>Vendor account approval</strong>
+                <span>{accountStatusLabel(viewRow.vendor?.approvalStatus)}</span>
               </div>
               <div>
                 <strong>Payment status</strong>
@@ -355,12 +421,21 @@ export function PromotionRequestsPage() {
                 </div>
               ) : null}
             </div>
+            {bannerApprovalBlockReason(viewRow) ? (
+              <p role="status" id="promotion-view-owner-block">
+                <strong>Account review required. </strong>{bannerApprovalBlockReason(viewRow)}
+                {accountReviewPath(viewRow) ? <> <Link to={accountReviewPath(viewRow)} onClick={() => setViewRow(null)}>Review vendor account</Link></> : null}
+              </p>
+            ) : null}
             {viewRow.status === "pending_review" ? (
               <div className="user-form__actions">
                 <button type="button" className="btn btn--ghost" onClick={() => onReject(viewRow)}>
                   Reject
                 </button>
-                <button type="button" className="btn btn--primary" onClick={() => onApprove(viewRow)}>
+                <button type="button" className="btn btn--primary" onClick={() => onApprove(viewRow)}
+                  disabled={Boolean(bannerApprovalBlockReason(viewRow))}
+                  title={bannerApprovalBlockReason(viewRow) || "Approve campaign"}
+                  aria-describedby={bannerApprovalBlockReason(viewRow) ? "promotion-view-owner-block" : undefined}>
                   Approve
                 </button>
               </div>

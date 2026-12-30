@@ -9,7 +9,7 @@ const Venue = require("../models/other/venue");
 const AppError = require("./AppError");
 const { assertObjectId } = require("./assertObjectId");
 const { toAbsoluteUploadUrl } = require("./mediaUrl");
-const { createRazorpayOrder, verifyRazorpayCheckoutPayment } = require("./razorpay");
+const { createRazorpayOrder, verifyRazorpayCheckoutPayment, verifyCapturedEcomPayment } = require("./razorpay");
 const { activePublicVendorFilter } = require("./publicVendorVisibility");
 const {
   activePublicProductBaseFilter,
@@ -285,6 +285,31 @@ async function assertOwnedVenue(venueVendorId, venueId) {
   return venue;
 }
 
+async function assertBannerOwnerEligible({ ownerType, vendor, venueVendor }, { forReview = false } = {}) {
+  const service = ownerType === "venue" || ownerType === "service" || !!venueVendor;
+  const filter = { _id: service ? venueVendor : vendor, status: "active",
+    approvalStatus: forReview ? "approved" : { $in: ["pending", "approved"] } };
+  if (forReview && !service) filter.isOpen = { $ne: false };
+  const owner = await (service ? VenueVendor : Vendor).findOne(filter)
+    .select("_id").lean();
+  if (!owner) {
+    if (forReview) throw new AppError(service
+      ? "Approve the active service account before approving its banner."
+      : "Approve the active shop account and ensure the shop is open before approving its banner.",
+    409, "BANNER_OWNER_APPROVAL_REQUIRED");
+    throw new AppError("Only active accounts with pending or approved account review may submit banners.",
+      403, "BANNER_OWNER_NOT_ELIGIBLE");
+  }
+}
+
+function bannerRuntimeStatus(startDate, expiryDate) {
+  if (!startDate || !expiryDate || !Number.isFinite(new Date(startDate).getTime()) ||
+      !Number.isFinite(new Date(expiryDate).getTime()) || new Date(expiryDate) <= new Date(startDate)) {
+    throw new AppError("Banner schedule is invalid", 400, "BANNER_SCHEDULE_INVALID");
+  }
+  return computeApprovedRuntimeStatus(startDate, expiryDate);
+}
+
 async function createPromotionCheckout({
   vendorId = null,
   venueVendorId = null,
@@ -329,6 +354,17 @@ async function createPromotionCheckout({
   const duration = resolveDurationOption(plan, durationType);
   const start = parseStartDate(startDate);
   const expiry = addDaysUtc(start, duration.durationDays);
+  if (plan.planType === "banner") {
+    await assertBannerOwnerEligible({ ownerType: resolvedOwnerType, vendor: vendorId, venueVendor: venueVendorId });
+    if (bannerRuntimeStatus(start, expiry) === "expired") {
+      throw new AppError("Banner schedule has already expired. Choose a new start date.", 400, "BANNER_SCHEDULE_EXPIRED");
+    }
+    const configuredPrice = (plan.durationOptions || []).find(row => row.type === duration.type)?.price;
+    if (configuredPrice === null || configuredPrice === undefined || String(configuredPrice).trim() === "" ||
+        !Number.isFinite(Number(configuredPrice)) || Number(configuredPrice) < 0) {
+      throw new AppError("Banner plan price is invalid", 400);
+    }
+  }
   const location = await assertCityAndSubDistrict(cityId, subDistrictId);
 
   let resolvedProductId = null;
@@ -461,20 +497,15 @@ async function confirmPromotionPayment({
     throw new AppError("razorpay_order_id, razorpay_payment_id and razorpay_signature are required", 400);
   }
 
-  await verifyRazorpayCheckoutPayment({
-    razorpayOrderId: orderId,
-    razorpayPaymentId: paymentId,
-    razorpaySignature: signature,
-  });
-
   const filter = {
-    status: "pending_payment",
     razorpayOrderId: orderId,
   };
   if (venueVendorId) {
     filter.venueVendor = venueVendorId;
-  } else {
+  } else if (vendorId) {
     filter.vendor = vendorId;
+  } else {
+    throw new AppError("Promotion owner is required", 400);
   }
   if (subscriptionId) {
     assertObjectId(subscriptionId, "Invalid subscription id");
@@ -483,17 +514,54 @@ async function confirmPromotionPayment({
 
   const pending = await PromotionSubscription.findOne(filter);
   if (!pending) throw new AppError("Pending promotion payment not found", 404);
+  if (["rejected", "cancelled"].includes(pending.status) || pending.approvalStatus === "rejected") {
+    throw new AppError("This promotion payment session cannot be confirmed", 409);
+  }
+  const alreadyPaid = pending.paymentStatus === "paid" &&
+    ["pending_review", "active", "scheduled", "expired"].includes(pending.status);
+  if ((!alreadyPaid && (pending.status !== "pending_payment" || pending.paymentStatus !== "pending" ||
+      pending.approvalStatus !== "pending")) ||
+      (pending.razorpayPaymentId && pending.razorpayPaymentId !== paymentId)) {
+    throw new AppError("This promotion payment session cannot be confirmed", 409);
+  }
 
-  pending.status = "pending_review";
-  pending.approvalStatus = "pending";
-  pending.paymentStatus = "paid";
-  pending.razorpayPaymentId = paymentId;
-  pending.razorpaySignature = signature;
-  pending.paymentId = paymentId;
-  pending.purchaseDate = new Date();
-  await pending.save();
+  const banner = pending.planType === "banner";
+  if (banner) {
+    await assertBannerOwnerEligible(pending);
+    await verifyCapturedEcomPayment({ razorpayOrderId: pending.razorpayOrderId,
+      razorpayPaymentId: paymentId, razorpaySignature: signature, amountRupees: pending.amount });
+    // Account eligibility may have changed while awaiting the provider.
+    await assertBannerOwnerEligible(pending);
+  } else {
+    await verifyRazorpayCheckoutPayment({ razorpayOrderId: pending.razorpayOrderId,
+      razorpayPaymentId: paymentId, razorpaySignature: signature });
+  }
+  // Retries must not turn historical paid/pending-review campaigns into approved ones.
+  if (alreadyPaid) {
+    const latest = await PromotionSubscription.findOne({ ...filter, _id: pending._id });
+    if (latest?.paymentStatus === "paid" && latest.razorpayPaymentId === paymentId &&
+        latest.approvalStatus !== "rejected" && ["pending_review", "active", "scheduled", "expired"].includes(latest.status)) {
+      return toPublicPromotionSubscription(latest.toObject(), baseUrl);
+    }
+    throw new AppError("Promotion state changed. Refresh your promotions before retrying.", 409);
+  }
 
-  return toPublicPromotionSubscription(pending.toObject(), baseUrl);
+  if (banner) bannerRuntimeStatus(pending.startDate, pending.expiryDate);
+  const approval = { status: "pending_review", approvalStatus: "pending" };
+  const updated = await PromotionSubscription.findOneAndUpdate({
+    ...filter, _id: pending._id, status: "pending_payment", approvalStatus: "pending", paymentStatus: "pending",
+    planType: pending.planType, amount: pending.amount, startDate: pending.startDate, expiryDate: pending.expiryDate,
+    razorpayPaymentId: { $in: [null, "", paymentId] },
+  }, { $set: { ...approval, paymentStatus: "paid", razorpayPaymentId: paymentId,
+    razorpaySignature: signature, paymentId, purchaseDate: new Date() } }, { new: true, runValidators: true });
+  if (updated) return toPublicPromotionSubscription(updated.toObject(), baseUrl);
+
+  const latest = await PromotionSubscription.findOne({ ...filter, _id: pending._id });
+  if (latest?.paymentStatus === "paid" && latest.razorpayPaymentId === paymentId &&
+      latest.approvalStatus !== "rejected" && ["pending_review", "active", "scheduled", "expired"].includes(latest.status)) {
+    return toPublicPromotionSubscription(latest.toObject(), baseUrl);
+  }
+  throw new AppError("Promotion state changed. Refresh your promotions before retrying.", 409);
 }
 
 function computeApprovedRuntimeStatus(startDate, expiryDate, now = new Date()) {
@@ -509,6 +577,12 @@ async function approvePromotionRequest(requestId, adminId) {
   if (sub.status === "pending_payment") {
     throw new AppError("Payment is not completed yet", 400);
   }
+  if (sub.status === "cancelled") throw new AppError("Cancelled promotions cannot be approved", 409);
+  if (sub.planType === "banner") {
+    if (!["paid", "free"].includes(sub.paymentStatus)) throw new AppError("Payment is not completed yet", 400);
+    await assertBannerOwnerEligible(sub, { forReview: true });
+    bannerRuntimeStatus(sub.startDate, sub.expiryDate);
+  }
   if (sub.approvalStatus === "approved") {
     throw new AppError("Already approved", 400);
   }
@@ -517,6 +591,9 @@ async function approvePromotionRequest(requestId, adminId) {
   }
 
   const nextStatus = computeApprovedRuntimeStatus(sub.startDate, sub.expiryDate);
+  if (sub.ownerType === "venue" || sub.venueVendor) {
+    await require("./linkedVendorApproval").assertServicePromotionOwnerApproved(sub.venueVendor);
+  }
   sub.approvalStatus = "approved";
   sub.status = nextStatus;
   sub.rejectionReason = null;

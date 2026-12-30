@@ -4,6 +4,8 @@ const Product = require("../models/other/product");
 const Cart = require("../models/other/cart");
 const Transaction = require("../models/other/transaction");
 const PaymentClaim = require("../models/other/ecomPaymentClaim");
+const WalletPaymentClaim = require("../models/other/walletPaymentClaim");
+const WalletTransaction = require("../models/other/walletTransaction");
 const Vendor = require("../models/entity/vendor");
 const AppError = require("./AppError");
 const { getUserShippingAddress, toShippingAddressItem } = require("./shippingAddress");
@@ -661,17 +663,27 @@ async function confirmEcomOrderPayment(userId, orderId, body = {}, options = {})
   const proof = await verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, razorpaySignature, amountRupees: order.grandTotal });
   const reused = await Transaction.findOne({ gatewayPaymentId: razorpayPaymentId, type: "payment", order: { $ne: order._id } }).lean();
   if (reused) throw new AppError("This payment belongs to another order", 409);
+  // Preserve the fence for wallet rows created before claims shared a namespace.
+  const [walletClaim, walletSession] = await Promise.all([
+    WalletPaymentClaim.findById(razorpayPaymentId).select("_id").lean(),
+    WalletTransaction.findOne({ type: "topup", $or: [
+      { gatewayPaymentId: razorpayPaymentId }, { transactionId: razorpayPaymentId },
+      { gatewayOrderId: razorpayOrderId }, { transactionId: razorpayOrderId },
+    ] }).select("_id").lean(),
+  ]);
+  if (walletClaim || walletSession) throw new AppError("This payment belongs to a wallet top-up", 409);
   let claim;
   try {
     claim = await PaymentClaim.findOneAndUpdate({ _id: razorpayPaymentId }, { $setOnInsert: {
-      order: order._id, user: userId, gatewayOrderId: razorpayOrderId,
+      purpose: "ecom", order: order._id, user: userId, gatewayOrderId: razorpayOrderId,
       amountPaise: proof.amountPaise, currency: proof.currency, verifiedAt: proof.verifiedAt,
     } }, { upsert: true, new: true }).lean();
   } catch (error) {
     if (error.code !== 11000) throw error;
     claim = await PaymentClaim.findById(razorpayPaymentId).lean();
   }
-  if (!claim || String(claim.order) !== String(order._id) || String(claim.user) !== String(userId) ||
+  if (!claim || (claim.purpose && claim.purpose !== "ecom") || claim.walletTransaction ||
+      String(claim.order) !== String(order._id) || String(claim.user) !== String(userId) ||
       claim.gatewayOrderId !== razorpayOrderId || claim.amountPaise !== proof.amountPaise || claim.currency !== "INR") {
     throw new AppError("This payment has already been claimed by another order", 409);
   }

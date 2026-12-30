@@ -109,3 +109,124 @@ test("normal ecommerce checkout starts online orders pending without delivery OT
   assert.equal(deleted.mock.callCount(), 0);
   assert.equal(Product.updateOne.mock.callCount(), stockWritesBefore + 1, "reservation remains; stock is not restored for an active payment session");
 });
+
+function setupConfirmation(context) {
+  setup(context);
+  const mongoose = require("mongoose");
+  const Order = require("../models/other/order");
+  const Transaction = require("../models/other/transaction");
+  const Claim = require("../models/other/ecomPaymentClaim");
+  const WalletClaim = require("../models/other/walletPaymentClaim");
+  const WalletTransaction = require("../models/other/walletTransaction");
+  const User = require("../models/entity/user");
+  const userId = new mongoose.Types.ObjectId();
+  const order = new Order({ _id: new mongoose.Types.ObjectId(), user: userId,
+    orderNumber: "ORD-OFFLINE", items: [], paymentMethod: "online",
+    orderStatus: "pending", paymentStatus: "pending", grandTotal: 123.45 });
+  const transaction = { _id: new mongoose.Types.ObjectId(), order: order._id, user: userId,
+    type: "payment", paymentMethod: "online", currency: "INR", amount: 123.45,
+    gatewayOrderId: "order_synthetic", gatewayPaymentId: "", status: "initiated" };
+  const state = { claim: null, legacyWalletClaim: null, walletSession: null, credits: 0,
+    ecomAdoptions: 0, notifications: 0, balance: 0 };
+  context.mock.method(Order, "findOne", async () => order);
+  context.mock.method(Order, "findOneAndUpdate", async () => {
+    order.paymentStatus = "paid";
+    return order;
+  });
+  context.mock.method(Transaction, "findOne", (query) => {
+    const value = query.order && !query.order.$ne ? { ...transaction } : null;
+    return { lean: async () => value, select: () => ({ lean: async () => null }) };
+  });
+  context.mock.method(Transaction, "findOneAndUpdate", (query, update) => ({ lean: async () => {
+    state.ecomAdoptions += 1;
+    Object.assign(transaction, update.$set);
+    return { ...transaction };
+  } }));
+  context.mock.method(WalletClaim, "findById", () => ({
+    lean: async () => state.legacyWalletClaim,
+    select: () => ({ lean: async () => state.legacyWalletClaim }),
+  }));
+  context.mock.method(WalletTransaction, "findOne", (query) => ({
+    lean: async () => {
+      const row = state.walletSession;
+      return row && query.$or.some((part) => Object.entries(part).some(([key, value]) => row[key] === value))
+        ? { ...row } : null;
+    },
+    // Model independent stale prechecks; the shared atomic fence must still win.
+    select: () => ({ lean: async () => null }),
+  }));
+  context.mock.method(WalletTransaction, "findOneAndUpdate", (query, update) => ({ lean: async () => {
+    if (!query.status.$in.includes(state.walletSession.status)) return null;
+    Object.assign(state.walletSession, update.$set);
+    return { ...state.walletSession };
+  } }));
+  context.mock.method(User, "findOneAndUpdate", () => ({ select: async () => {
+    state.credits += 1;
+    state.balance += 123.45;
+    return { walletBalance: state.balance };
+  } }));
+  context.mock.method(Claim, "findOneAndUpdate", (query, update) => ({ lean: async () => {
+    // A synchronous map-style insert models the intrinsic Mongo _id unique index.
+    state.claim ||= { _id: query._id, ...update.$setOnInsert };
+    return { ...state.claim };
+  } }));
+  context.mock.method(Claim, "findById", () => ({ lean: async () => state.claim }));
+  context.mock.method(Claim, "updateOne", async () => ({ modifiedCount: 0 }));
+  context.mock.method(require("../utils/deliveryOrderOtp"), "createDeliveryOtpForOrder", async () => null);
+  context.mock.method(require("../utils/ecomOrderNotifications"), "queueOrderPlacedNotification", () => { state.notifications += 1; });
+  delete require.cache[require.resolve("../utils/ecomCheckout")];
+  return { state, userId, order, transaction, checkout: require("../utils/ecomCheckout"), Claim };
+}
+
+test("checkout rejects wallet-first claims in the shared atomic payment namespace", async (context) => {
+  const { state, userId, order, checkout } = setupConfirmation(context);
+  state.claim = { _id: "pay_synthetic", purpose: "wallet_topup", user: userId,
+    walletTransaction: new (require("mongoose").Types.ObjectId)(),
+    gatewayOrderId: "order_synthetic", amountPaise: 12345, currency: "INR" };
+  await assert.rejects(checkout.confirmEcomOrderPayment(userId, order._id, request), /already been claimed/);
+  assert.equal(state.ecomAdoptions, 0);
+  assert.equal(order.paymentStatus, "pending");
+});
+
+test("checkout rejects legacy wallet claims without creating a checkout claim", async (context) => {
+  const { state, userId, order, checkout } = setupConfirmation(context);
+  state.legacyWalletClaim = { _id: "pay_synthetic" };
+  await assert.rejects(checkout.confirmEcomOrderPayment(userId, order._id, request), /belongs to a wallet top-up/);
+  assert.equal(state.claim, null);
+  assert.equal(state.ecomAdoptions, 0);
+});
+
+test("legacy checkout claims lacking purpose remain valid for their original owner and session", async (context) => {
+  const { state, userId, order, checkout } = setupConfirmation(context);
+  state.claim = { _id: "pay_synthetic", order: order._id, user: userId,
+    gatewayOrderId: "order_synthetic", amountPaise: 12345, currency: "INR" };
+  const result = await checkout.confirmEcomOrderPayment(userId, order._id, request);
+  assert.equal(result.paymentStatus, "paid");
+  assert.equal(state.ecomAdoptions, 1);
+});
+
+test("shared claim allows exactly one winner for concurrent wallet and checkout confirmation", async (context) => {
+  const { state, userId, order, checkout } = setupConfirmation(context);
+  state.walletSession = { _id: new (require("mongoose").Types.ObjectId)(), user: userId,
+    type: "topup", transactionId: "order_synthetic", gatewayOrderId: "order_synthetic",
+    amount: 123.45, currency: "INR", status: "initiated" };
+  const results = await Promise.allSettled([
+    require("../utils/userWallet").addWalletTopUp(userId, "pay_synthetic", 123.45),
+    checkout.confirmEcomOrderPayment(userId, order._id, request),
+  ]);
+  assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(state.credits + state.ecomAdoptions, 1);
+  const rejection = results.find((result) => result.status === "rejected");
+  assert.match(rejection.reason.message, /already been claimed/);
+});
+
+test("shared claim model accepts wallet claims and old checkout claims without a migration", () => {
+  const mongoose = require("mongoose");
+  const Claim = require("../models/other/ecomPaymentClaim");
+  const base = { _id: "pay_synthetic", user: new mongoose.Types.ObjectId(),
+    gatewayOrderId: "order_synthetic", amountPaise: 12345, currency: "INR", verifiedAt: new Date() };
+  assert.equal(new Claim({ ...base, order: new mongoose.Types.ObjectId() }).validateSync(), undefined);
+  assert.equal(new Claim({ ...base, purpose: "wallet_topup", walletTransaction: new mongoose.Types.ObjectId() }).validateSync(), undefined);
+  assert.ok(new Claim({ ...base, purpose: "wallet_topup" }).validateSync().errors.walletTransaction);
+  assert.ok(new Claim({ ...base, purpose: "ecom" }).validateSync().errors.order);
+});

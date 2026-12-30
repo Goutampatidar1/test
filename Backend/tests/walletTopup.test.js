@@ -79,7 +79,7 @@ test("wallet top-up rejects fake or unverified transaction IDs", async (context)
   );
 });
 
-test("wallet top-up rejects payments already claimed by e-commerce orders", async (context) => {
+test("wallet top-up rejects captured payments without a stored top-up session", async (context) => {
   const userId = new mongoose.Types.ObjectId();
   mockRazorpayGateway(context);
   context.mock.method(WalletTransaction, "findOne", () => ({ lean: async () => null }));
@@ -92,7 +92,7 @@ test("wallet top-up rejects payments already claimed by e-commerce orders", asyn
 
   await assert.rejects(
     userWallet.addWalletTopUp(userId, { transactionId: "pay_wallet123", amount: 500 }),
-    /already been used for an order/
+    /Create a wallet top-up order/
   );
 });
 
@@ -142,13 +142,16 @@ test("wallet top-up verifies Razorpay order, signature, capture, and credits bal
   context.mock.method(EcomPaymentClaim, "findById", () => ({
     select: () => ({ lean: async () => null }),
   }));
+  context.mock.method(WalletPaymentClaim, "findById", () => ({ lean: async () => null }));
   context.mock.method(Transaction, "findOne", () => ({
     select: () => ({ lean: async () => null }),
   }));
-  context.mock.method(WalletPaymentClaim, "findOneAndUpdate", () => ({
+  context.mock.method(EcomPaymentClaim, "findOneAndUpdate", () => ({
     lean: async () => ({
       _id: "pay_wallet123",
+      purpose: "wallet_topup",
       user: userId,
+      walletTransaction: initiatedRow._id,
       gatewayOrderId: "order_wallet123",
       amountPaise: 50000,
       currency: "INR",
@@ -206,4 +209,91 @@ test("wallet transaction history excludes abandoned initiated topups by default"
 
   await listUserWalletTransactions(userId, { page: 1, limit: 20 });
   assert.deepEqual(capturedFilter.status, { $ne: "initiated" });
+});
+
+function setupTopUpSession(context, { claim = null, ecomSession = null } = {}) {
+  const userId = new mongoose.Types.ObjectId();
+  const session = { _id: new mongoose.Types.ObjectId(), user: userId, type: "topup",
+    transactionId: "order_wallet123", gatewayOrderId: "order_wallet123",
+    amount: 500, currency: "INR", status: "initiated" };
+  const state = { claim, credits: 0, balance: 100 };
+  mockRazorpayGateway(context, { notes: { purpose: "wallet_topup", userId: String(userId) } });
+  context.mock.method(WalletTransaction, "findOne", (query) => ({ lean: async () => {
+    const match = query.$or.some((part) => Object.entries(part).some(([key, value]) => session[key] === value));
+    return match ? { ...session } : null;
+  } }));
+  context.mock.method(WalletTransaction, "findOneAndUpdate", (query, update) => ({ lean: async () => {
+    if (!query.status.$in.includes(session.status)) return null;
+    Object.assign(session, update.$set);
+    return { ...session };
+  } }));
+  context.mock.method(WalletTransaction, "findById", () => ({ lean: async () => ({ ...session }) }));
+  context.mock.method(WalletPaymentClaim, "findById", () => ({ lean: async () => null }));
+  context.mock.method(Transaction, "findOne", (query) => ({ select: () => ({ lean: async () => {
+    assert.ok(query.$or.some((part) => part.gatewayOrderId === "order_wallet123"));
+    return ecomSession;
+  } }) }));
+  context.mock.method(EcomPaymentClaim, "findOneAndUpdate", (query, update) => ({ lean: async () => {
+    state.claim ||= { _id: query._id, ...update.$setOnInsert };
+    return { ...state.claim };
+  } }));
+  context.mock.method(User, "findById", () => ({ select: () => ({ lean: async () => ({ walletBalance: state.balance }) }) }));
+  context.mock.method(User, "findOneAndUpdate", () => ({ select: async () => {
+    state.credits += 1;
+    state.balance += 500;
+    return { walletBalance: state.balance };
+  } }));
+  return { userId, session, state };
+}
+
+test("mobile payment-ID-only confirmation resolves its stored top-up and retries credit only once", async (context) => {
+  const { userId, state } = setupTopUpSession(context);
+  const first = await userWallet.addWalletTopUp(userId, "pay_wallet123", 500);
+  const retry = await userWallet.addWalletTopUp(userId, "pay_wallet123", 500);
+  assert.equal(first.walletBalance, 600);
+  assert.equal(retry.alreadyCredited, true);
+  assert.equal(state.credits, 1);
+  assert.equal(state.claim.purpose, "wallet_topup");
+  await assert.rejects(userWallet.addWalletTopUp(userId, {
+    transactionId: "pay_wallet123", amount: 500, razorpayOrderId: "order_other",
+  }), /Payment order does not match/);
+});
+
+test("wallet rejects an initiated checkout session even before its payment ID is saved", async (context) => {
+  const { userId, state } = setupTopUpSession(context, { ecomSession: {
+    status: "initiated", gatewayOrderId: "order_wallet123", gatewayPaymentId: "",
+  } });
+  await assert.rejects(userWallet.addWalletTopUp(userId, "pay_wallet123", 500), /already been used for an order/);
+  assert.equal(state.credits, 0);
+  assert.equal(state.claim, null);
+});
+
+test("legacy e-commerce claims without a purpose cannot be adopted by wallet", async (context) => {
+  const { userId, state } = setupTopUpSession(context, { claim: {
+    _id: "pay_wallet123", order: new mongoose.Types.ObjectId(),
+  } });
+  await assert.rejects(userWallet.addWalletTopUp(userId, "pay_wallet123", 500), /already been claimed/);
+  assert.equal(state.credits, 0);
+});
+
+test("wallet rejects a shared claim bound to another user or top-up session", async (context) => {
+  const { userId, session, state } = setupTopUpSession(context);
+  const valid = { purpose: "wallet_topup", user: userId, walletTransaction: session._id,
+    gatewayOrderId: "order_wallet123", amountPaise: 50000, currency: "INR" };
+  for (const change of [{ user: new mongoose.Types.ObjectId() },
+    { walletTransaction: new mongoose.Types.ObjectId() }, { gatewayOrderId: "order_other" }]) {
+    state.claim = { ...valid, ...change };
+    await assert.rejects(userWallet.addWalletTopUp(userId, "pay_wallet123", 500), /already been claimed/);
+  }
+  assert.equal(state.credits, 0);
+});
+
+test("concurrent confirmations for one wallet session increment balance once", async (context) => {
+  const { userId, state } = setupTopUpSession(context);
+  const results = await Promise.all([
+    userWallet.addWalletTopUp(userId, "pay_wallet123", 500),
+    userWallet.addWalletTopUp(userId, "pay_wallet123", 500),
+  ]);
+  assert.equal(state.credits, 1);
+  assert.equal(results.filter((result) => !result.alreadyCredited).length, 1);
 });

@@ -35,8 +35,8 @@ exports.listRequests = asyncHandler(async (req, res) => {
 
   const [rows, total] = await Promise.all([
     PromotionSubscription.find(filter)
-      .populate("vendor", "name businessName phone shopLogo")
-      .populate("venueVendor", "name businessName phone profileImage")
+      .populate("vendor", "name businessName phone shopLogo status approvalStatus isOpen")
+      .populate("venueVendor", "name businessName phone profileImage status approvalStatus isOpen")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -56,6 +56,9 @@ exports.listRequests = asyncHandler(async (req, res) => {
             phone: row.venueVendor.phone || "",
             shopLogo: row.venueVendor.profileImage || "",
             kind: "venue",
+            status: row.venueVendor.status || null,
+            approvalStatus: row.venueVendor.approvalStatus || null,
+            isOpen: row.venueVendor.isOpen !== false,
           }
         : row.vendor
           ? {
@@ -64,6 +67,9 @@ exports.listRequests = asyncHandler(async (req, res) => {
               phone: row.vendor.phone || "",
               shopLogo: row.vendor.shopLogo || "",
               kind: "ecom",
+              status: row.vendor.status || null,
+              approvalStatus: row.vendor.approvalStatus || null,
+              isOpen: row.vendor.isOpen !== false,
             }
           : null,
     })),
@@ -74,15 +80,17 @@ exports.listRequests = asyncHandler(async (req, res) => {
 exports.getRequestById = asyncHandler(async (req, res) => {
   assertObjectId(req.params.id);
   const row = await PromotionSubscription.findById(req.params.id)
-    .populate("vendor", "name businessName phone shopLogo email")
-    .populate("venueVendor", "name businessName phone profileImage email")
+    .populate("vendor", "name businessName phone shopLogo email status approvalStatus isOpen")
+    .populate("venueVendor", "name businessName phone profileImage email status approvalStatus isOpen")
     .lean();
   if (!row) throw new AppError("Promotion request not found", 404);
   const baseUrl = getPublicBaseUrl(req);
   res.json({
     request: {
       ...toPublicPromotionSubscription(row, baseUrl),
-      vendor: row.vendor || null,
+      vendor: row.venueVendor
+        ? { ...row.venueVendor, kind: "venue", shopLogo: row.venueVendor.profileImage || "" }
+        : row.vendor ? { ...row.vendor, kind: "ecom" } : null,
     },
   });
 });

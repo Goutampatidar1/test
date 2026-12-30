@@ -33,7 +33,47 @@ function formatDate(value) {
 }
 
 function todayInputValue() {
-  return new Date().toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type) => parts.find((entry) => entry.type === type)?.value || "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function promotionOutcomeMessage(subscription, fallbackPlanType) {
+  const isBanner = (subscription?.planType || fallbackPlanType) === "banner";
+  const label = isBanner ? "Banner promotion" : "Promotion";
+  const status = String(subscription?.status || "").toLowerCase();
+  if (status === "active" && subscription?.approvalStatus === "approved") {
+    return `${label} is active.`;
+  }
+  if (status === "scheduled" && subscription?.approvalStatus === "approved") {
+    return `${label} is scheduled for its selected start date.`;
+  }
+  if (status === "pending_review") return "Promotion submitted. Awaiting admin approval before it can go live.";
+  if (status === "pending_payment") {
+    return "Promotion is awaiting payment verification. Check its status before paying again.";
+  }
+  if (status === "expired") return `${label} has expired. Choose a new valid start date.`;
+  if (status === "rejected") return `${label} was rejected. Check your promotions for details.`;
+  if (status === "cancelled") return `${label} was cancelled.`;
+  return `${label} saved. Check its current status in Your promotions.`;
+}
+
+function promotionStatusLabel(row) {
+  const labels = {
+    active: "Active",
+    scheduled: "Scheduled",
+    pending_payment: "Awaiting payment",
+    pending_review: "Awaiting admin review",
+    expired: "Expired",
+    rejected: "Rejected",
+    cancelled: "Cancelled",
+  };
+  return row.statusLabel || labels[row.status] || row.status || row.approvalStatus;
 }
 
 function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
@@ -51,6 +91,7 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
   const [subDistricts, setSubDistricts] = useState([]);
   const [targets, setTargets] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [form, setForm] = useState({
     planId: "",
@@ -71,6 +112,11 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
   const isBannerPlan = !isEcom || selectedPlanType === "banner";
   const isProductPresencePlan = selectedPlanType === "product_presence_first";
   const isGetVerifiedPlan = selectedPlanType === "get_verified";
+  const selectedDuration = selectedPlan?.durationOptions?.find((option) => option.type === form.durationType);
+  const selectedDurationIsFree = selectedDuration && Number(selectedDuration.price) <= 0;
+  const submitLabel = !selectedPlan || !selectedDuration
+    ? "Continue"
+    : selectedDurationIsFree ? "Submit for admin review" : "Pay & submit for admin review";
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -148,9 +194,35 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
     return () => URL.revokeObjectURL(url);
   }, [form.bannerFile]);
 
+  const finishSubmission = async (subscription, planType) => {
+    setPendingConfirmation(null);
+    setMessage(promotionOutcomeMessage(subscription, planType));
+    setForm((prev) => ({ ...prev, bannerFile: null, durationType: "", targetId: "" }));
+    await load();
+  };
+
+  const confirmPayment = (confirmation) => confirmation.isEcom
+    ? vendorEcomConfirmPromotionPayment(confirmation.payload)
+    : venueVendorConfirmPromotionPayment(confirmation.payload);
+
+  const retryVerification = async () => {
+    if (saving || !pendingConfirmation) return;
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const subscription = await confirmPayment(pendingConfirmation);
+      await finishSubmission(subscription, pendingConfirmation.planType);
+    } catch (err) {
+      setError(err?.message || "Payment verification could not finish. Retry verification before paying again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const onSubmit = async (event) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || pendingConfirmation) return;
     setError("");
     setMessage("");
 
@@ -200,6 +272,8 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
         ? await vendorEcomSubscribePromotion(subscribePayload)
         : await venueVendorSubscribePromotion(subscribePayload);
 
+      const purchasedPlanType = checkout?.subscription?.planType || selectedPlanType || (isEcom ? null : "banner");
+      let subscription = checkout?.subscription || null;
       if (checkout?.requiresPayment) {
         const payment = await openRazorpayCheckout({
           keyId: checkout.keyId,
@@ -220,20 +294,12 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
           razorpay_payment_id: payment.razorpay_payment_id,
           razorpay_signature: payment.razorpay_signature,
         };
-        if (isEcom) {
-          await vendorEcomConfirmPromotionPayment(confirmPayload);
-        } else {
-          await venueVendorConfirmPromotionPayment(confirmPayload);
-        }
+        const confirmation = { payload: confirmPayload, isEcom, planType: purchasedPlanType };
+        setPendingConfirmation(confirmation);
+        subscription = await confirmPayment(confirmation);
       }
 
-      setMessage(
-        checkout?.requiresPayment
-          ? "Payment received. Promotion is pending admin review."
-          : "Promotion submitted for admin review.",
-      );
-      setForm((prev) => ({ ...prev, bannerFile: null, durationType: "", targetId: "" }));
-      await load();
+      await finishSubmission(subscription, purchasedPlanType);
     } catch (err) {
       if (String(err?.message || "").toLowerCase().includes("cancelled")) {
         setError("Payment cancelled. Try again when you are ready.");
@@ -257,8 +323,8 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
             <h1 className="vendor-dashboard__title">{isEcom ? "Promotions" : "Banner Promotions"}</h1>
             <p className="vendor-dashboard__subtitle">
               {isEcom
-                ? "Buy banner ads, get verified, or boost product visibility in the user app. All plans require admin approval."
-                : "Promote your services in the user app. Choose a city, upload a banner, and submit for admin approval."}
+                ? "Buy banner ads, get verified, or boost product visibility in the user app. Submit your promotion for admin approval before it goes live."
+                : "Promote your services in the user app. Submit your banner for admin review; approved campaigns go live on their selected dates."}
             </p>
           </div>
         </header>
@@ -275,6 +341,22 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
         </p>
       ) : null}
 
+      {pendingConfirmation ? (
+        <section className="vendor-plans__alert" aria-label="Payment verification" aria-busy={saving}>
+          <p role="status">
+            Payment confirmation is not complete. Retry verification for this payment before starting another purchase.
+          </p>
+          <button
+            type="button"
+            className="vendor-btn vendor-btn--primary"
+            onClick={retryVerification}
+            disabled={saving}
+          >
+            {saving ? "Verifying payment..." : "Retry verification"}
+          </button>
+        </section>
+      ) : null}
+
       {loading ? (
         <p className="vendor-dashboard__subtitle">Loading plans…</p>
       ) : (
@@ -286,7 +368,7 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
             {plans.length === 0 ? (
               <p className="vendor-dashboard__subtitle">{emptyPlanMessage}</p>
             ) : (
-              <form className="vendor-promo-form" onSubmit={onSubmit}>
+              <form className="vendor-promo-form" onSubmit={onSubmit} aria-busy={saving}>
                 <label className="vendor-plans__label">
                   Plan
                   <select
@@ -428,7 +510,9 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
                       </div>
                     ) : null}
                     <p className="vendor-plans__hint">
-                      {VENDOR_BANNER_HINT} Use the free daily banner plan for testing without payment.
+                      {VENDOR_BANNER_HINT} Submit your banner for admin review after payment, or directly with a free
+                      plan. A pending account approval does not prevent submission. Admin reviews the account and
+                      campaign before the banner can go live.
                     </p>
                   </div>
                 ) : null}
@@ -448,8 +532,8 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
                 ) : null}
 
                 <div className="vendor-plans__actions vendor-promo-form__full">
-                  <button type="submit" className="vendor-btn vendor-btn--primary" disabled={saving}>
-                    {saving ? "Submitting…" : "Pay & submit for approval"}
+                  <button type="submit" className="vendor-btn vendor-btn--primary" disabled={saving || Boolean(pendingConfirmation)}>
+                    {saving ? "Submitting…" : submitLabel}
                   </button>
                 </div>
               </form>
@@ -457,9 +541,9 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
           </section>
 
           <section className="vendor-dash-panel vendor-plans__panel">
-            <h2 className="vendor-dash-panel__title">Your requests</h2>
+            <h2 className="vendor-dash-panel__title">Your promotions</h2>
             {myPromos.length === 0 ? (
-              <p className="vendor-dashboard__subtitle">No promotion requests yet.</p>
+              <p className="vendor-dashboard__subtitle">No promotions yet.</p>
             ) : (
               <ul className="vendor-plans__list vendor-promo-requests">
                 {myPromos.map((row) => (
@@ -477,7 +561,7 @@ function PromotionPlansPanel({ forcedMode = null, embedded = false }) {
                         {formatDate(row.expiryDate)} · {formatInr(row.amount)}
                       </span>
                     </div>
-                    <span className="vendor-dash-badge">{row.statusLabel || row.status || row.approvalStatus}</span>
+                    <span className="vendor-dash-badge">{promotionStatusLabel(row)}</span>
                   </li>
                 ))}
               </ul>

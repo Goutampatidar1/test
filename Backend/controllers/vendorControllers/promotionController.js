@@ -8,6 +8,7 @@ const { getPublicBaseUrl } = require("../../utils/mediaUrl");
 const { publicUploadPathFromFile, getMulterUploadFile } = require("../../utils/publicUploadPath");
 const { deleteUploadFileByPublicUrl } = require("../../utils/deleteUploadFile");
 const { assertBannerUploadDimensions } = require("../../utils/bannerSpecs");
+const { promotionCheckoutMessage, promotionConfirmationMessage } = require("../../utils/promotionMessages");
 const {
   listActivePromotionPlans,
   createPromotionCheckout,
@@ -92,9 +93,7 @@ exports.subscribe = asyncHandler(async (req, res) => {
 
     sendSuccess(
       res,
-      checkout.requiresPayment
-        ? "Complete Razorpay payment to submit promotion for review"
-        : "Promotion submitted for admin review",
+      promotionCheckoutMessage(checkout),
       checkout,
       checkout.requiresPayment ? 200 : 201
     );
@@ -111,7 +110,7 @@ exports.confirmPayment = asyncHandler(async (req, res) => {
     ...payload,
     baseUrl: getPublicBaseUrl(req),
   });
-  sendSuccess(res, "Payment confirmed. Promotion is pending admin review.", sub);
+  sendSuccess(res, promotionConfirmationMessage(sub), sub);
 });
 
 exports.listMyPromotions = asyncHandler(async (req, res) => {

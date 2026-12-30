@@ -7,14 +7,16 @@ const notify = require("../utils/appNotify");
 const { approvePromotionRequest, rejectPromotionRequest } = require("../utils/promotionEngine");
 
 test("promotion review notifies the correct shop/service owner only after saving", async context => {
+  context.mock.method(require("../utils/linkedVendorApproval"), "assertServicePromotionOwnerApproved", async () => {});
   const sent = [];
   let saved = false;
   context.mock.method(notify, "queueAppNotification", payload => { assert.equal(saved, true); sent.push(payload); });
   let row;
   context.mock.method(Subscription, "findById", async () => row);
+  for (const name of ["vendor", "venueVendor"]) context.mock.method(require("../models/entity/" + name), "findOne", () => ({ select: () => ({ lean: async () => ({ _id: row.vendor || row.venueVendor }) }) }));
   for (const ownerType of ["ecom", "venue"]) {
     row = { _id: new mongoose.Types.ObjectId(), ownerType, vendor: ownerType === "ecom" ? new mongoose.Types.ObjectId() : null, venueVendor: ownerType === "venue" ? new mongoose.Types.ObjectId() : null,
-      planType: "banner", planName: "QA banner", approvalStatus: "pending", status: "pending_review", startDate: new Date(), expiryDate: new Date(Date.now() + 86400000), save: async () => { saved = true; } };
+      planType: "banner", paymentStatus: "paid", planName: "QA banner", approvalStatus: "pending", status: "pending_review", startDate: new Date(), expiryDate: new Date(Date.now() + 86400000), save: async () => { saved = true; } };
     saved = false;
     await approvePromotionRequest(String(row._id));
     assert.equal(sent.at(-1).recipientType, ownerType === "venue" ? "venueVendor" : "vendor");
