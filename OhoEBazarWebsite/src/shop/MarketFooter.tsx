@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUp, Gift, Smartphone } from "lucide-react";
+import { ArrowRight, ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useStoreI18n } from "../i18n/LanguageProvider";
 import type { Option } from "./api";
@@ -31,26 +31,6 @@ export default function MarketFooter({
   return (
     <>
     <footer className="marketFooter modernFooter">
-      <div className="footerApp">
-        <div>
-          <p className="footerAppKicker">{translate("OHO E-BAZAR APP", "ओहो ई-बाज़ार ऐप")}</p>
-          <p className="footerAppTitle">
-            {translate("Take your bazaar with you.", "आपका बाज़ार, अब आपकी जेब में।")}
-          </p>
-          <p>{translate("Order from local shops, pay your way and track every delivery.", "स्थानीय दुकानों से ऑर्डर करें, अपने तरीके से भुगतान करें और हर डिलीवरी ट्रैक करें।")}</p>
-        </div>
-        <div className="footerAppActions">
-          <a href="/#download-app" className="footerAppPrimary">
-            <Smartphone size={18} aria-hidden="true" />
-            {translate("Get the Android app", "Android ऐप डाउनलोड करें")}
-          </a>
-          <a href="/refer-and-earn" className="footerAppSecondary">
-            <Gift size={18} aria-hidden="true" />
-            {translate("Refer & Earn", "रेफ़र करें और कमाएँ")}
-            <ArrowRight size={16} aria-hidden="true" />
-          </a>
-        </div>
-      </div>
       <div className="footerMain">
         <div className="footerIdentity">
           <a href="/" aria-label="OHO E-Bazar homepage">

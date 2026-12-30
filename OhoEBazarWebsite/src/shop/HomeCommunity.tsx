@@ -2,13 +2,10 @@ import { useEffect, useRef } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
-  Gift,
   Heart,
-  Link2,
+  UserRound,
   ShoppingBag,
   Smartphone,
-  UserRound,
-  Wallet,
 } from "lucide-react";
 import { Cutout } from "../components/media/Photo";
 import { useStoreI18n } from "../i18n/LanguageProvider";
@@ -66,78 +63,7 @@ export default function HomeCommunity() {
 
   return (
     <div className="homeCommunity" ref={root} lang={lang}>
-      <section
-        className="hcReferral"
-        id="refer-with-oho"
-        data-community-panel
-        aria-labelledby="hc-referral-title"
-      >
-        <div className="hcInner">
-          <div className="hcCopy">
-            <span className="hcEyebrow">
-              <Heart size={16} aria-hidden="true" />
-              {translate("Better together", "अपनों के साथ, ओहो के साथ")}
-            </span>
-            <h2 id="hc-referral-title">
-              {translate("Good finds deserve", "अच्छी पसंद,")}
-              <br />
-              <em>{translate("good company.", "अपनों के संग।")}</em>
-            </h2>
-            <p>
-              {translate(
-                "Invite your people to OHO. Keep your referral links, their progress and your wallet rewards together in one place.",
-                "अपनों को ओहो पर आमंत्रित करें। अपने रेफ़रल लिंक, उनकी प्रगति और वॉलेट रिवॉर्ड की जानकारी एक ही जगह पाएँ।",
-              )}
-            </p>
-            <a className="hcPrimary" href="/refer-and-earn">
-              {translate("Refer & Earn", "रेफ़र करें और कमाएँ")}
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            <p className="hcTerms">
-              {translate(
-                "Explore the current programme rules and eligibility.",
-                "कार्यक्रम की मौजूदा शर्तें और पात्रता देखें।",
-              )}
-            </p>
-          </div>
-          <div className="hcInvitation" aria-hidden="true">
-            <div className="hcOrbit" />
-            <div className="hcInviteCard">
-              <div className="hcInviteTop">
-                <Gift size={29} />
-                <img
-                  src="/oho-logo.png"
-                  alt=""
-                  width="98"
-                  height="46"
-                  loading="lazy"
-                />
-              </div>
-              <span>
-                {translate("Your personal invitation", "आपका निजी निमंत्रण")}
-              </span>
-              <strong>
-                {translate("Pass a good thing on.", "खुशियाँ आगे बढ़ाएँ।")}
-              </strong>
-              <div className="hcInviteLink">
-                <Link2 size={17} />
-                <span>{translate("Your referral link", "आपका रेफ़रल लिंक")}</span>
-                <ArrowRight size={16} />
-              </div>
-            </div>
-            <div className="hcFriend">
-              <UserRound size={20} />
-              <span>{translate("A friend joins", "एक दोस्त जुड़ता है")}</span>
-            </div>
-            <div className="hcWallet">
-              <Wallet size={23} />
-              <span>
-                {translate("Follow your rewards", "रिवॉर्ड पर नज़र रखें")}
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+
 
       <section
         className="hcApp"
