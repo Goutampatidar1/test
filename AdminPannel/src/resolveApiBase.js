@@ -24,7 +24,8 @@ function isPrivateLanHost(hostname) {
  * - public HTTPS domain: same host on port 443 (Apache proxies /api — mobile-safe)
  */
 function normalizeProductionApiBase(url) {
-  let base = String(url || "").trim().replace(/\/$/, "");
+  // Consumers append /api themselves; accept either an origin or an API URL.
+  let base = String(url || "").trim().replace(/\/+$/, "").replace(/(?:\/api)+$/i, "");
   // Node on :5017 speaks HTTP only — browsers fail TLS on https://host:5017.
   // Prefer Apache :443 proxy for public HTTPS hosts.
   try {

@@ -1,0 +1,12 @@
+﻿.basicBannerCrop { width:min(720px,calc(100% - 28px)); max-height:calc(100dvh - 28px); overflow-y:auto; margin:auto; padding:24px; border:0; border-radius:16px; background:#fff; color:#222; box-shadow:0 20px 70px #0004; }
+.basicBannerCrop::backdrop { background:#0008; }
+.basicBannerCrop h2 { margin:0 0 8px; font-size:21px; }.basicBannerCrop header p { margin:0 0 20px; color:#68717b; font-size:14px; line-height:1.5; }
+.basicBannerCropStage { position:relative; margin:0 auto; overflow:hidden; background:#252525; touch-action:none; }
+.basicBannerCropStage>img { display:block; width:100%; height:100%; object-fit:contain; user-select:none; pointer-events:none; }
+.basicBannerCropSelection { position:absolute; border:2px solid #fff; box-shadow:0 0 0 2000px #0008; cursor:move; touch-action:none; }
+.basicBannerCropSelection:focus-visible { outline:3px solid #ffb000; outline-offset:3px; }
+.basicBannerCropGrid { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to right,transparent 33%,#ffffff65 33%,#ffffff65 calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,#ffffff65 66%,#ffffff65 calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(to bottom,transparent 33%,#ffffff65 33%,#ffffff65 calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,#ffffff65 66%,#ffffff65 calc(66% + 1px),transparent calc(66% + 1px)); }
+.basicBannerCrop .basicBannerCropHandle { position:absolute; width:18px; height:18px; padding:0; min-height:0; border:2px solid #fff; border-radius:3px; background:#ff9800; touch-action:none; }
+.basicBannerCropHandle.nw { top:0; left:0; cursor:nwse-resize; }.basicBannerCropHandle.ne { top:0; right:0; cursor:nesw-resize; }.basicBannerCropHandle.sw { bottom:0; left:0; cursor:nesw-resize; }.basicBannerCropHandle.se { bottom:0; right:0; cursor:nwse-resize; }
+.basicBannerCrop footer { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:22px; }.basicBannerCrop footer button:first-child { margin-right:auto; }
+@media(max-width:500px) { .basicBannerCrop { padding:16px; }.basicBannerCrop footer .btn { padding:9px 12px; font-size:13px; } }
