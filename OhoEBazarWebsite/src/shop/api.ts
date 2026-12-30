@@ -8,6 +8,7 @@ export type Variant = {
   color?: string;
   price: number;
   stock: number;
+  mrp?: number;
   images?: string[];
 };
 export type Product = PublicProduct & {
@@ -78,9 +79,9 @@ export async function request<T>(
     headers: {
       Accept: "application/json",
       ...(token ? { Authorization: "Bearer " + token } : {}),
-      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(body && !(body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
       signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
   });
   const result = await res.json().catch(() => null);

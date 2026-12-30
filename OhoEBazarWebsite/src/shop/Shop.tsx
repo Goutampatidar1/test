@@ -33,7 +33,7 @@ import OrderConfirmation from "./OrderConfirmation";
 import OrderHistory, { type HistoryRow } from "./OrderHistory";
 import ShopNavigation from "./ShopNavigation";
 import ShopBanners from "./ShopBanners";
-import { NearbyShops, CategoryCollections } from "./HomeCollections";
+import { NearbyShops, CategoryCollections, HomeProductCard, RecentlyViewed } from "./HomeCollections";
 import MarketFooter from "./MarketFooter";
 import AccountProfile from "./AccountProfile";
 import WalletPanel from "./WalletPanel";
@@ -333,7 +333,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   useEffect(() => {
     if (!token) return;
     const ac = new AbortController();
-    request<{ user: DeliveryArea }>("/user/auth/me", token, undefined, ac.signal)
+    const load = () => request<{ user: DeliveryArea }>("/user/auth/me", token, undefined, ac.signal)
       .then(r => {
         if (!ac.signal.aborted) {
           setDeliveryArea(r.data[0]?.user ?? null);
@@ -341,7 +341,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
         }
       })
       .catch(() => {});
-    return () => ac.abort();
+    void load();
+    window.addEventListener("shop-profile-updated", load);
+    return () => { ac.abort(); window.removeEventListener("shop-profile-updated", load); };
   }, [token]);
   const [panel, setPanel] = useState<Panel>(
       initialProductId
@@ -528,7 +530,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
     setAfterSignIn(destination);
     open(token ? destination : "account");
   }
+  function renderHomeProduct(p: Product) {
+    return <HomeProductCard key={p._id} product={p} saved={favorites.some(row => row._id === p._id)} onSave={toggleSaved} onProduct={inspect} onAdd={quickAdd} quantity={lines.filter(line => line.productId === p._id).reduce((sum, line) => sum + line.quantity, 0)} disabled={busy || (!!token && !cartReady)} />;
+  }
   function browse() {
+    if (location.pathname === "/") { location.href = "/shop#catalog"; return; }
     setCatalogRequested(true);
     requestAnimationFrame(() => document.querySelector("#catalog")?.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches
@@ -889,6 +895,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   }
   const variant = product?.combinations?.find((v) => v.sku === sku);
   const stock = variant?.stock ?? product?.stock;
+  const detailUnitPrice = variant?.price ?? product?.price;
+  const detailMrp = variant ? variant.mrp : product?.mrp;
+  const detailSaving = detailUnitPrice != null && detailMrp != null && detailMrp > detailUnitPrice
+    ? Math.round((detailMrp - detailUnitPrice) * 100) / 100 : 0;
+  const detailDiscount = detailSaving > 0 && detailMrp ? Math.round(detailSaving / detailMrp * 100) : 0;
   const available =
     detailState === "ready" &&
     product?.inStock !== false &&
@@ -1020,8 +1031,13 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             </section>
           )}
           <NearbyShops areaParams={catalogArea} />
-          {!category && !query && !seller && !onlySaved && <CategoryCollections categories={cats} areaParams={catalogArea} onProduct={inspect} />}
-          <section className="catalog" id="catalog" hidden={!catalogRequested && !category && !query && !seller && !onlySaved}>
+          {location.pathname === "/" && !category && !query && !seller && !onlySaved && <div className="homeCollectionFeedback">
+            {cardNotice && <p role="status">{cardNotice}</p>}
+            {cardError && <p role="alert">{cardError}</p>}
+            {wishlistError && <p role="alert">{wishlistError} <button type="button" onClick={retryWishlist}>Reload saved products</button></p>}
+          </div>}
+          {!category && !query && !seller && !onlySaved && <CategoryCollections categories={cats} areaParams={catalogArea} renderProduct={renderHomeProduct} />}
+          <section className="catalog" id="catalog" hidden={(location.pathname === "/" || !catalogRequested) && !category && !query && !seller && !onlySaved}>
             {token && (
               <p className="catalogArea">
                 {area ? `${translate("Shopping in", "खरीदारी का क्षेत्र")} ${[area.subDistrict, area.city].filter(Boolean).join(", ") || translate("your delivery area", "आपका डिलीवरी क्षेत्र")}` : translate("Choose a delivery area to see local products.", "स्थानीय उत्पाद देखने के लिए डिलीवरी क्षेत्र चुनें।")}
@@ -1323,25 +1339,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             </div>
             {studio.length > 6 && <button className="textBtn" aria-expanded={showAllStudio} aria-controls="studio-preview-products" onClick={() => setShowAllStudio(value => !value)}>{showAllStudio ? "Show fewer previews" : "Explore all " + studio.length + " previews"} <ChevronRight size={16} aria-hidden="true" /></button>}
           </section>}
-          {!!viewed.length && (
-            <section className="recentShelf" aria-label="Recently viewed">
-              <h2>{translate("Recently viewed", "हाल ही में देखे गए")}</h2>
-              <div className="recentShelfGrid">
-                {viewed.map((item) => (
-                  <a
-                    key={item._id}
-                    title={item.name}
-                    href={productPath(item)}
-                    onClick={(e) => inspectLink(e, item)}
-                  >
-                    <Pic src={item.thumbnail} alt="" />
-                    <span>{item.name}</span>
-                    <ArrowUpRight className="recentShelfArrow" size={18} aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
-            </section>
-          )}
+          <RecentlyViewed products={viewed} renderProduct={renderHomeProduct} />
           <ShopBanners token={token} areaParams={catalogArea} city={area?.city} section="sponsored" />
           <ul className="trustStrip" aria-label="Why shop with OHO E-Bazar">
             <li><Banknote aria-hidden="true" /><span><b>{translate("Cash on delivery", "कैश ऑन डिलीवरी")}</b>{translate("Pay when it arrives", "डिलीवरी पर भुगतान करें")}</span></li>
@@ -1430,13 +1428,12 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                   ) : (
                     <>
                       <p className="detailPrice">
-                        <strong>{currency(variant?.price ?? product.price)}</strong>
-                        {!variant && product.price != null && product.mrp != null && product.mrp > product.price && <del>{currency(product.mrp)}</del>}
+                        <strong>{currency(detailUnitPrice)}</strong>
+                        {detailSaving > 0 && <><del aria-label="Original price">{currency(detailMrp)}</del><span className="detailDiscount">{detailDiscount}% OFF</span></>}
                         {detailState === "ready" && stock != null && stock > 0 && <span className="productStock"><span aria-hidden="true" />{translate("In stock", "स्टॉक में उपलब्ध")}</span>}
                       </p>
-                      {product.vendor?.name && (
-                        <p>{translate("Sold by ", "विक्रेता ")}{product.vendor.name}</p>
-                      )}
+                      {detailSaving > 0 && <p className="detailSavings" role="status">Save {currency(detailSaving)} <span>per item</span></p>}
+                      {product.vendor?.name && <a className="detailVendor" href={"/shop?vendor=" + product.vendor._id + "#catalog"}><Store size={21} aria-hidden="true" /><span><small>Sold by</small><strong>{product.vendor.name}</strong></span><ArrowUpRight size={18} aria-hidden="true" /></a>}
                       {product.variantType === "multi" && (
                         <label>{translate("Variant", "विकल्प")}<select
                             value={sku}
@@ -1528,9 +1525,10 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       <button onClick={retryWishlist}>{translate("Retry", "फिर कोशिश करें")}</button>
                     </p>
                   )}
-                  {fullProductPage && detailState !== "preview" && <button
+                  {detailState !== "preview" && <button
                     disabled={wishlistLoading}
-                    className="textBtn"
+                    className="textBtn detailSave"
+                    aria-pressed={favorites.some((p) => p._id === pid)}
                     onClick={() => toggleSaved(product)}
                   >
                     <Heart size={16} />
@@ -1538,7 +1536,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       ? translate("Remove from saved", "सहेजे उत्पादों से हटाएँ")
                       : translate("Save for later", "बाद के लिए सहेजें")}
                   </button>}
-                  {fullProductPage && detailState === "ready" && (
+                  {detailState === "ready" && (
                     <div className="productFacts">
                       <details open className="productSpecs">
                         <summary>{translate("Product details", "उत्पाद की जानकारी")}</summary>
@@ -1656,27 +1654,15 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                           <p>{translate("No reviews yet.", "अभी कोई समीक्षा नहीं है।")}</p>
                         )}
                       </details>
-                      {!!product.similarProducts?.length && (
-                        <details>
-                          <summary>{translate("You may also like", "आपको ये भी पसंद आ सकते हैं")}</summary>
-                          <div className="relatedList">
-                            {product.similarProducts.slice(0, 5).map((item) => (
-                              <a
-                                key={item._id}
-                                href={productPath(item)}
-                                onClick={(e) => inspectLink(e, item)}
-                              >
-                                <Pic src={item.thumbnail} alt="" />
-                                <span>{item.name}</span>
-                                <b>{currency(item.price)}</b>
-                              </a>
-                            ))}
-                          </div>
-                        </details>
-                      )}
+
                     </div>
                   )}
                 </div>
+                {detailState === "ready" && !!product.similarProducts?.filter(item => item._id !== product._id).length && <section className="productSimilar homeCollection" aria-label="Similar products">
+                  <header><div><h2>You may also like</h2><p className="homeCollectionLead">Discover more products like this</p></div>{product.category?._id && <a href={"/shop?category=" + product.category._id + "#catalog"}>View all <ArrowUpRight size={17} /></a>}</header>
+                  {cardNotice && <p role="status">{cardNotice}</p>}{cardError && <p role="alert">{cardError}</p>}
+                  <div className="homeCategoryProducts">{product.similarProducts.filter(item => item._id !== product._id).slice(0, 8).map(renderHomeProduct)}</div>
+                </section>}
               </div>
             )}
             {panel === "bag" && (

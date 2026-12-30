@@ -3,11 +3,12 @@ import { Mail, MapPin, UserRound, Check, ChevronDown, Plus, Pencil, Wallet, Arro
 import AddressEditor, { type ShippingAddress } from "./AddressEditor";
 import "./account-profile.css";
 import AccountFeedback from "./AccountFeedback";
-import { currency, request } from "./api";
+import { currency, request, photo } from "./api";
+import ProfileLocation from "./ProfileLocation";
 import { useStoreI18n } from "../i18n/LanguageProvider";
 import { validateEmail, validateFullName } from "./validation";
 
-type Profile = { name: string; email?: string; phone?: string; dob?: string | null; gender?: string | null };
+type Profile = { name: string; email?: string; phone?: string; dob?: string | null; gender?: string | null; profileImage?: string; city?: string; cityId?: string; subDistrictId?: string };
 type Address = ShippingAddress;
 
 /** Account header (avatar, name, email), the caller's shortcut tiles, then profile and address cards. */
@@ -57,10 +58,12 @@ export default function AccountProfile({
     const email = String(fields.get("email") || "").trim();
     const dob = String(fields.get("dob") || "");
     const gender = String(fields.get("gender") || "");
+    const cityId = String(fields.get("cityId") || "");
+    const subDistrictId = String(fields.get("subDistrictId") || "");
     if (!profile || busy) return;
     const validationError =
       validateFullName(name, translate) ||
-      validateEmail(email, translate, { required: false });
+      validateEmail(email, translate, { required: false }) || (!cityId || !subDistrictId ? "Please select your city and tehsil." : "");
     if (validationError) {
       setFeedback({
         success: false,
@@ -71,9 +74,17 @@ export default function AccountProfile({
     }
     setBusy(true);
     try {
-      const response = await request<{ user: Profile }>("/user/auth/me", token, { name, email, dob, gender }, undefined, "PATCH");
+      const body = new FormData();
+      for (const [key, value] of Object.entries({ name, email, dob, gender, cityId, subDistrictId, city: String(fields.get("city") || "") })) body.set(key, value);
+      const image = fields.get("profileImage");
+      if (image instanceof File && image.size) {
+        if (!/^image\/(jpeg|png|webp)$/.test(image.type) || image.size > 5 * 1024 * 1024) throw Error("Choose a JPG, PNG or WebP photo up to 5 MB.");
+        body.set("profileImage", image);
+      }
+      const response = await request<{ user: Profile }>("/user/auth/me", token, body, undefined, "PATCH");
       if (!response.data[0]?.user) throw new Error("The server did not return the saved profile. Please reload your account.");
       setProfile(response.data[0].user);
+      window.dispatchEvent(new Event("shop-profile-updated"));
       setFeedback({
         success: true,
         title: translate("Profile saved", "प्रोफ़ाइल सहेज दी गई"),
@@ -90,7 +101,7 @@ export default function AccountProfile({
       {profile ? (
         <>
           <div className="accountHead">
-            <span className="accountAvatar" aria-hidden="true">{(profile.name || "?").trim().charAt(0).toUpperCase()}</span>
+            <span className="accountAvatar" aria-hidden="true">{profile.profileImage ? <img src={photo(profile.profileImage)} alt="" width="72" height="72" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} /> : (profile.name || "?").trim().charAt(0).toUpperCase()}</span>
             <div>
               <p className="accountEyebrow">{translate("MY OHO ACCOUNT", "मेरा ओहो खाता")}</p>
               <b>{profile.name}</b>
@@ -136,9 +147,15 @@ export default function AccountProfile({
                   autoComplete="name"
                 />
               </label>
+              <label>{translate("Mobile number", "मोबाइल नंबर")}
+                <input type="tel" value={profile.phone || ""} readOnly aria-readonly="true" autoComplete="tel"
+                  placeholder={translate("Not available", "उपलब्ध नहीं है")} />
+                <small>{translate("Your registered mobile number cannot be edited here.", "आपका पंजीकृत मोबाइल नंबर यहाँ बदला नहीं जा सकता।")}</small>
+              </label></div>
               <label>{translate("Email address", "ईमेल पता")}
                 <input type="email" name="email" maxLength={254} defaultValue={profile.email || ""} autoComplete="email" placeholder="you@example.com" />
               </label>
+              <ProfileLocation key={[profile.cityId, profile.subDistrictId].join("-")} initialCity={profile.cityId} initialCityName={profile.city} initialTehsil={profile.subDistrictId} disabled={busy} />
               <label>{translate("Date of birth", "जन्म तिथि")}
                 <input type="date" name="dob" autoComplete="bday" defaultValue={profile.dob?.slice(0, 10) || ""} max={new Date().toLocaleDateString("en-CA")} />
               </label>
@@ -150,11 +167,7 @@ export default function AccountProfile({
                   <option value="other">{translate("Other", "अन्य")}</option>
                 </select>
               </label>
-              <label>{translate("Mobile number", "मोबाइल नंबर")}
-                <input type="tel" value={profile.phone || ""} readOnly aria-readonly="true" autoComplete="tel"
-                  placeholder={translate("Not available", "उपलब्ध नहीं है")} />
-                <small>{translate("Your registered mobile number cannot be edited here.", "आपका पंजीकृत मोबाइल नंबर यहाँ बदला नहीं जा सकता।")}</small>
-              </label></div>
+              <label>Profile photo<input type="file" name="profileImage" accept="image/jpeg,image/png,image/webp" disabled={busy} /><small>JPG, PNG or WebP, up to 5 MB.</small></label>
               <button ref={saveButton} className="primary accountSave" disabled={busy}>
                 <Check size={17} aria-hidden="true" /> {busy ? translate("Saving…", "सहेज रहे हैं…") : translate("Save changes", "बदलाव सहेजें")}
               </button>

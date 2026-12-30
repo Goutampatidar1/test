@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./signIn.css";
+import ProfileLocation from "./ProfileLocation";
 import { Banknote, ShieldCheck, Truck } from "lucide-react";
 import { Cutout } from "../components/media/Photo";
 
@@ -193,6 +194,7 @@ export default function SignIn({
                 const profileError =
                   validateFullName(name, translate) ||
                   validateEmail(email, translate, { required: false }) ||
+                  (!fields.cityId || !fields.subDistrictId ? "Please select your city and tehsil." : "") ||
                   (password && password.length < 6
                     ? translate("Password must be at least 6 characters.", "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।")
                     : "") ||
@@ -232,6 +234,7 @@ export default function SignIn({
                         name: String(fields.name || "").trim().replace(/\s+/g, " "),
                         email: String(fields.email || "").trim(),
                         password: String(fields.password || ""),
+                        cityId: fields.cityId, city: fields.city, subDistrictId: fields.subDistrictId, dob: fields.dob, gender: fields.gender,
                         registrationToken,
                         ...(referralCode ? { referralCode } : {}),
                       }
@@ -279,24 +282,8 @@ export default function SignIn({
               {translate("Full name", "पूरा नाम")}
               <input name="name" autoComplete="name" required />
             </label>
-            <label>
-              {translate("Referral code (optional)", "रेफ़रल कोड (वैकल्पिक)")}
-              <input
-                name="referralCode"
-                value={referralCode}
-                autoCapitalize="characters"
-                autoComplete="off"
-                maxLength={10}
-                pattern="[A-Z0-9]{10}"
-                onChange={event => {
-                  const value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
-                  setReferralCode(value);
-                  if (value) savePendingReferral(value);
-                  else clearPendingReferral();
-                }}
-              />
-              <small>{translate("For new accounts. Rewards follow the Refer & Earn rules.", "नए खातों के लिए। इनाम रेफ़र करें और कमाएँ के नियमों के अनुसार मिलेंगे।")}</small>
-            </label>
+            <label>Mobile number<input type="tel" value={sentTo} readOnly aria-readonly="true" /></label>
+
           </>
         )}
         {usingOtp && !sentTo && (
@@ -332,6 +319,29 @@ export default function SignIn({
               {translate("Email", "ईमेल")}
               <input name="email" type="email" autoComplete="email" required={!collectingProfile} />
             </label>
+            {collectingProfile && <>
+              <ProfileLocation disabled={busy} />
+              <label>Date of birth<input type="date" name="dob" max={new Date().toLocaleDateString("en-CA")} /></label>
+              <label>Gender<select name="gender" defaultValue=""><option value="">Prefer not to say</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
+            <label>
+              {translate("Referral code (optional)", "रेफ़रल कोड (वैकल्पिक)")}
+              <input
+                name="referralCode"
+                value={referralCode}
+                autoCapitalize="characters"
+                autoComplete="off"
+                maxLength={10}
+                pattern="[A-Z0-9]{10}"
+                onChange={event => {
+                  const value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+                  setReferralCode(value);
+                  if (value) savePendingReferral(value);
+                  else clearPendingReferral();
+                }}
+              />
+              <small>{translate("For new accounts. Rewards follow the Refer & Earn rules.", "नए खातों के लिए। इनाम रेफ़र करें और कमाएँ के नियमों के अनुसार मिलेंगे।")}</small>
+            </label>
+            </>}
             <label>
               {translate("Password", "पासवर्ड")}
               <input
