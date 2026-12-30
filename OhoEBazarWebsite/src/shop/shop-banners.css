@@ -19,3 +19,9 @@
 @media (max-width: 600px) { .shopBanners { padding-block: 20px; } .shopBanners h2 { font-size: 22px; } .shopBanners > header { gap: 8px; } .shopBannersControls { gap: 4px; } .shopBannersControls button { width: 40px; height: 44px; } .shopBannerCaption { padding: 14px; } .shopBannerCaption h3 { font-size: 17px; } .shopBannerCta { font-size: 12px; } }
 
 @media (max-width: 600px) { .shopBannerMedia { aspect-ratio: 8 / 5; } }
+
+.shopBannerDots { display:flex; justify-content:center; align-items:center; gap:2px; margin-top:8px; }
+.shopBanners .shopBannerDots button { display:grid; place-items:center; width:44px; height:44px; min-height:44px; padding:0; border:0; border-radius:50%; background:transparent; cursor:pointer; }
+.shopBannerDots button span { width:9px; height:9px; border-radius:999px; background:#b8aa99; transition:width 160ms ease,background-color 160ms ease; }
+.shopBannerDots button[aria-pressed=true] span { width:24px; background:#c35413; }
+@media(prefers-reduced-motion:reduce) { .shopBannerDots button span { transition:none; } }

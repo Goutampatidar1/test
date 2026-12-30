@@ -28,7 +28,6 @@ function BannerRail({ title, banners }: { title: string; banners: Banner[] }) {
   const current = useRef(0);
   const [active, setActive] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [interacting, setInteracting] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -53,7 +52,7 @@ function BannerRail({ title, banners }: { title: string; banners: Banner[] }) {
     return () => { observer.disconnect(); visibility.disconnect(); element.removeEventListener("scroll", update); };
   }, [banners]);
   useEffect(() => {
-    if (reducedMotion || interacting || focused || !visible || banners.length < 2) return;
+    if (reducedMotion || focused || !visible || banners.length < 2) return;
     const timer = window.setInterval(() => {
       const element = rail.current;
       if (!element || document.hidden) return;
@@ -61,17 +60,22 @@ function BannerRail({ title, banners }: { title: string; banners: Banner[] }) {
       element.scrollTo({ left: next * element.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }, 3000);
     return () => clearInterval(timer);
-  }, [reducedMotion, interacting, focused, visible, banners.length]);
+  }, [reducedMotion, focused, visible, banners.length]);
   if (!banners.length) return null;
   return <section className="shopBanners" aria-label={title} aria-roledescription="carousel"
-    onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}
     onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
     <div ref={rail} className="shopBannerRail">
       {banners.map((banner, index) => <a key={banner._id} className="shopBanner" href={destination(banner)} tabIndex={active === index ? 0 : -1} aria-hidden={active !== index}>
         <BannerImage banner={banner} />
       </a>)}
     </div>
-    {banners.length > 1 && <p className="shopBannerPosition" aria-live="off">{active + 1} / {banners.length}</p>}
+    {banners.length > 1 && <div className="shopBannerDots" role="group" aria-label="Choose banner">
+      {banners.map((banner, index) => <button key={banner._id} type="button"
+        aria-label={`Show banner ${index + 1} of ${banners.length}`} aria-pressed={active === index}
+        onClick={() => rail.current?.scrollTo({ left: index * rail.current.clientWidth, behavior: reducedMotion ? "instant" : "smooth" })}>
+        <span aria-hidden="true" />
+      </button>)}
+    </div>}
   </section>;
 }
 export default function ShopBanners({ token, areaParams, city = "", section = "all" }: { token: string; areaParams: string; city?: string; section?: "regular" | "sponsored" | "all" }) {

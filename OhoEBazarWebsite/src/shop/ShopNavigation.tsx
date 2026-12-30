@@ -228,11 +228,17 @@ export default function ShopNavigation(p: Props) {
             <Search />
           </button>
           <button
-            className="navLanguageButton"
-            aria-label={lang === "en" ? "हिंदी — Switch to Hindi" : "EN — Switch to English"}
+            type="button"
+            className="navLanguageToggle"
+            role="switch"
+            aria-label="Language: English / Hindi"
+            aria-checked={lang === "hi"}
+            data-language={lang}
             onClick={() => setLang(lang === "en" ? "hi" : "en")}
           >
-            <span lang={lang === "en" ? "hi" : "en"}>{lang === "en" ? "हिंदी" : "EN"}</span>
+            <span className="navLanguageToggleThumb" aria-hidden="true" />
+            <span lang="en" aria-hidden="true">EN</span>
+            <span lang="hi" aria-hidden="true">हिंदी</span>
           </button>
           <button
             className="navSavedTrigger"
