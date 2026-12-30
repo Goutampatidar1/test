@@ -203,7 +203,6 @@ export default function ShopNavigation(p: Props) {
           </button>
           <button onClick={p.onOrders}>{translate("My orders", "मेरे ऑर्डर")}</button>
           {reelsAvailable && <a href="/reels" aria-current={location.pathname === "/reels" ? "page" : undefined}>{translate("Reels", "रील्स")}</a>}
-          <a href="/all-india">{translate("All India", "पूरे भारत में")}</a>
           <a href="/refer-and-earn">{translate("Refer & Earn", "रेफ़र करें और कमाएँ")}</a>
           <a className="navDownloadLink" href="/#download-app"><Smartphone size={16} aria-hidden="true" />{translate("Get the app", "ऐप डाउनलोड करें")}</a>
         </nav>
@@ -450,7 +449,6 @@ export default function ShopNavigation(p: Props) {
                     }}
                   >{translate("OHO Wallet", "ओहो वॉलेट")}</button>
                 ) : null}
-                <a href="/all-india">{translate("All India Products", "पूरे भारत के उत्पाद")}</a>
                 <a href="/refer-and-earn">{translate("Refer & Earn", "रेफ़र करें और कमाएँ")}</a>
                 <a className="navDownloadLink" href="/#download-app" onClick={() => setMode("")}><Smartphone size={18} aria-hidden="true" />{translate("Get the app", "ऐप डाउनलोड करें")}</a>
               </nav>
