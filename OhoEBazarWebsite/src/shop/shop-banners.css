@@ -8,7 +8,8 @@
 .shopBannerRail::-webkit-scrollbar { display: none; }
 .shopBanner { flex: 0 0 100%; min-width: 0; overflow: hidden; border: 1px solid #e3d6c6; border-radius: 20px; background: #fffdf9; color: #2c241c; text-decoration: none; scroll-snap-align: start; }
 .shopBannerPosition { text-align: center; margin: 12px 0 0; font-size: 13px; color: #736353; }
-.shopBanner img { display: block; width: 100%; height: auto; aspect-ratio: 12/5; object-fit: cover; background: #efe6d9; }
+.shopBannerMedia { width: 100%; height: clamp(180px, 25vw, 360px); overflow: hidden; background: linear-gradient(110deg, #f8f0e5, #efe5d6); }
+.shopBanner .shopBannerMedia img { display: block; width: 100%; height: 100%; max-width: 100%; aspect-ratio: auto; object-fit: scale-down; object-position: center; }
 .shopBannerCaption { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; }
 .shopBannerCaption h3 { margin: 0; font-size: 20px; line-height: 1.3; }
 .shopBannerCaption p { margin: 6px 0 0; color: #736353; }

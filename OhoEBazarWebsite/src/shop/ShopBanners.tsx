@@ -65,7 +65,7 @@ function BannerRail({ title, banners, sponsored = false }: { title: string; bann
     <header><h2>{title}</h2></header>
     <div ref={rail} className="shopBannerRail">
       {banners.map((banner, index) => <a key={banner._id} className="shopBanner" href={destination(banner)} tabIndex={active === index ? 0 : -1} aria-hidden={active !== index}>
-        <img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"} loading="lazy" width="960" height="400" />
+        <div className="shopBannerMedia"><img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"} loading="lazy" /></div>
         <div className="shopBannerCaption"><div>{sponsored && <span>Sponsored</span>}<h3>{banner.title || "Discover local offers"}</h3>{banner.subtitle && <p>{banner.subtitle}</p>}</div><span className="shopBannerCta">{banner.ctaText || "Explore"}<ArrowUpRight size={18} /></span></div>
       </a>)}
     </div>
