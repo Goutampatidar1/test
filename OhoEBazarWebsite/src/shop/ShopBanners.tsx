@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { photo, request } from "./api";
 import { productPath } from "../lib/store-routes";
 import "./shop-banners.css";
@@ -24,7 +23,7 @@ function BannerImage({ banner }: { banner: Banner }) {
     <img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"} loading="lazy" decoding="async" />
   </div>;
 }
-function BannerRail({ title, banners, sponsored = false }: { title: string; banners: Banner[]; sponsored?: boolean }) {
+function BannerRail({ title, banners }: { title: string; banners: Banner[] }) {
   const rail = useRef<HTMLDivElement>(null);
   const current = useRef(0);
   const [active, setActive] = useState(0);
@@ -67,11 +66,9 @@ function BannerRail({ title, banners, sponsored = false }: { title: string; bann
   return <section className="shopBanners" aria-label={title} aria-roledescription="carousel"
     onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}
     onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-    <header><h2>{title}</h2></header>
     <div ref={rail} className="shopBannerRail">
       {banners.map((banner, index) => <a key={banner._id} className="shopBanner" href={destination(banner)} tabIndex={active === index ? 0 : -1} aria-hidden={active !== index}>
         <BannerImage banner={banner} />
-        <div className="shopBannerCaption"><div>{sponsored && <span>Sponsored</span>}<h3>{banner.title || "Discover local offers"}</h3>{banner.subtitle && <p>{banner.subtitle}</p>}</div><span className="shopBannerCta">{banner.ctaText || "Explore"}<ArrowUpRight size={18} /></span></div>
       </a>)}
     </div>
     {banners.length > 1 && <p className="shopBannerPosition" aria-live="off">{active + 1} / {banners.length}</p>}
@@ -91,5 +88,5 @@ export default function ShopBanners({ token, areaParams, city = "", section = "a
       .catch(() => {});
     return () => controller.abort();
   }, [token, areaParams, city, section]);
-  return <><BannerRail title="Offers for you" banners={regular} /><BannerRail title="Sponsored shops" banners={sponsored} sponsored /></>;
+  return <><BannerRail title="Offers for you" banners={regular} /><BannerRail title="Sponsored shops" banners={sponsored} /></>;
 }
