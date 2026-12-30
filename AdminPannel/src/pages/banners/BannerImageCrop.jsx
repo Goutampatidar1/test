@@ -4,7 +4,7 @@ export function BannerImageCrop({ file, spec, onCancel, onApply }) {
   const dialogRef = useRef(null);
   const canvasRef = useRef(null);
   const [image, setImage] = useState(null);
-  const [mode, setMode] = useState("fit");
+  const [mode, setMode] = useState("crop");
   const drag = useRef(null);
   const [zoom, setZoom] = useState(1);
   const [horizontal, setHorizontal] = useState(50);
@@ -84,10 +84,10 @@ export function BannerImageCrop({ file, spec, onCancel, onApply }) {
       <h2 className="page-card__title">Crop banner image</h2>
       <p>Output: {width} x {height} pixels. The preview below is exactly what will be saved.</p>
       <div role="group" aria-label="Image fit" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-        <button type="button" className={"btn " + (mode === "fit" ? "btn--primary" : "btn--ghost")} aria-pressed={mode === "fit"} disabled={applying} onClick={() => reset("fit")}>Fit whole image</button>
+        <button type="button" className={"btn " + (mode === "fit" ? "btn--primary" : "btn--ghost")} aria-pressed={mode === "fit"} disabled={applying} onClick={() => reset("fit")}>Fit whole image (adds padding)</button>
         <button type="button" className={"btn " + (mode === "crop" ? "btn--primary" : "btn--ghost")} aria-pressed={mode === "crop"} disabled={applying} onClick={() => reset("crop")}>Fill and crop</button>
       </div>
-      <p style={{ fontSize: 13 }}>{mode === "fit" ? "Keeps all your artwork visible. White space fills any difference in shape." : "Fills the frame. Drag the image or adjust the sliders to choose which area is kept."}</p>
+      <p style={{ fontSize: 13 }}>{mode === "fit" ? "This option adds white padding to the saved image when its shape differs from 1200 x 840. Choose Fill and crop for an edge-to-edge banner." : "No added white space. Drag the image or use the sliders to position the crop. For all artwork to remain visible without padding, upload an original designed at 1200 x 840."}</p>
       {image && (image.naturalWidth < width || image.naturalHeight < height) && <p role="status" style={{ color: "#875b21", fontSize: 13 }}>Source: {image.naturalWidth} x {image.naturalHeight} px. A larger original is recommended; exporting at a larger size cannot add detail.</p>}
       <canvas
         ref={canvasRef}
