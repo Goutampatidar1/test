@@ -704,7 +704,6 @@ function IndiaCheckout() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [method, setMethod] = useState("");
-  const [consent, setConsent] = useState(false);
   const pendingStorageKey = "oho.india.pending-order." + token.slice(-24);
   const checkoutStorageKey = "oho.india.checkout-key." + token.slice(-24);
   const [pendingOrder, setPendingOrder] = useState<IndiaOrder | null>(() => {
@@ -717,10 +716,8 @@ function IndiaCheckout() {
   const checkoutKey = useRef(
     sessionStorage.getItem(checkoutStorageKey) || crypto.randomUUID(),
   );
-  const methods =
-    summary.paymentMethods ||
-    (summary.isTestOrder ? ["test"] : ["cod", "online"]);
-  const selectedMethod = methods.includes(method) ? method : methods[0] || "";
+  const methods = (summary.paymentMethods || []).filter(value => value === "cod" || value === "online");
+  const selectedMethod = methods.some(value => value === method) ? method : methods[0] || "";
   async function finish(order: IndiaOrder) {
     const id = order.orderId || order._id;
     if (order.requiresPayment) await payForIndiaOrder(order, token);
@@ -859,30 +856,16 @@ function IndiaCheckout() {
                   disabled={busy || !!pendingOrder}
                   onChange={() => setMethod(value)}
                 />
-                {value === "test"
-                  ? translate("Test order", "परीक्षण ऑर्डर")
-                  : value === "cod"
+                {value === "cod"
                     ? translate("Cash on delivery", "डिलीवरी पर नकद भुगतान")
                     : translate("Pay online · UPI, cards and net banking", "ऑनलाइन भुगतान · UPI, कार्ड और नेट बैंकिंग")}
               </label>
             ))}
           </fieldset>
-          {summary.isTestOrder && (
-            <div className="indiaTestNotice">
-              <strong>{translate("Test checkout", "परीक्षण चेकआउट")}</strong>
-              <p>
-                {translate("This cart contains testing products. A test order records the complete flow with no payment collected or delivery scheduled.", "इस कार्ट में परीक्षण उत्पाद हैं। परीक्षण ऑर्डर से पूरी प्रक्रिया दर्ज होती है। कोई भुगतान नहीं लिया जाता और डिलीवरी तय नहीं होती।")}
-              </p>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(event) => setConsent(event.target.checked)}
-                  required
-                />{" "}
-                {translate("I understand this is a test order.", "मैं समझता/समझती हूँ कि यह एक परीक्षण ऑर्डर है।")}
-              </label>
-            </div>
+          {!methods.length && !pendingOrder && (
+            <p className="indiaActionError" role="alert">
+              {translate("No payment methods are available right now. Please try again later.", "अभी कोई भुगतान विधि उपलब्ध नहीं है। कृपया बाद में प्रयास करें।")}
+            </p>
           )}
           {error && (
             <p className="indiaActionError" role="alert">
@@ -894,16 +877,14 @@ function IndiaCheckout() {
             disabled={
               busy ||
               (!pendingOrder &&
-                (!selectedMethod || (summary.isTestOrder && !consent)))
+                !selectedMethod)
             }
           >
             {busy
               ? translate("Processing…", "प्रक्रिया जारी है…")
               : pendingOrder
                 ? translate("Continue payment", "भुगतान जारी रखें")
-                : selectedMethod === "test"
-                  ? translate("Place test order", "परीक्षण ऑर्डर करें")
-                  : selectedMethod === "online"
+                : selectedMethod === "online"
                     ? translate("Continue to payment", "भुगतान के लिए आगे बढ़ें")
                     : translate("Place order", "ऑर्डर करें")}
             <ArrowRight size={18} />

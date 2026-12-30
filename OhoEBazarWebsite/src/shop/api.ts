@@ -69,7 +69,7 @@ export async function request<T>(
   signal?: AbortSignal,
   method = body ? "POST" : "GET",
 ): Promise<Envelope<T>> {
-  const publicDirectory=method==="GET" && !token && /^\/public\/(?:categories|sub-categories|cities)(?:[/?]|$)/.test(path);
+  const publicDirectory=method==="GET" && !token && /^\/public\/(?:sub-categories|cities)(?:[/?]|$)/.test(path);
   const cached=publicDirectory && directories.get(path);
   if(cached && cached.expires>Date.now() && !signal?.aborted)return cached.value as Envelope<T>;
     const timeoutMs = path === "/user/auth/otp/send" ? 65000 : 15000;

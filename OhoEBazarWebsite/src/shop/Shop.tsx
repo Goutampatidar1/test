@@ -33,6 +33,7 @@ import OrderConfirmation from "./OrderConfirmation";
 import OrderHistory, { type HistoryRow } from "./OrderHistory";
 import ShopNavigation from "./ShopNavigation";
 import { CommerceIntro } from "./CommerceIntro";
+import ShopBanners from "./ShopBanners";
 import MarketFooter from "./MarketFooter";
 import AccountProfile from "./AccountProfile";
 import WalletPanel from "./WalletPanel";
@@ -110,6 +111,12 @@ function departmentIcon(name: string) {
   const Icon =
     groups.find(([pattern]) => pattern.test(name))?.[1] ?? ShoppingBag;
   return <Icon aria-hidden="true" strokeWidth={1.4} />;
+}
+function DepartmentArt({ name, image }: { name: string; image?: string }) {
+  const [failed, setFailed] = useState(false);
+  return <span className="departmentArt">
+    {image && !failed ? <img src={photo(image)} alt="" width="56" height="56" loading="lazy" onError={() => setFailed(true)} /> : departmentIcon(name)}
+  </span>;
 }
 function CatalogFilters({ children }: { children: ReactNode }) {
   const { translate } = useStoreI18n();
@@ -563,16 +570,22 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   }
   useEffect(() => {
     const ac = new AbortController();
-    request<Option & { image?: string }>(
-      "/public/categories?mode=ecom&limit=100",
+    const load = () => request<Option & { image?: string }>(
+      "/public/categories?mode=ecom&limit=100&includeEmpty=false&" + catalogArea,
       "",
       undefined,
       ac.signal,
     )
-      .then((r) => setCats(r.data))
+      .then((r) => {
+        if (ac.signal.aborted) return;
+        setCats(r.data);
+        setCategoryId(value => r.data.some(item => item._id === value) ? value : "");
+      })
       .catch(() => {});
-    return () => ac.abort();
-  }, [again]);
+    void load();
+    window.addEventListener("focus", load);
+    return () => { ac.abort(); window.removeEventListener("focus", load); };
+  }, [again, catalogArea]);
   useEffect(() => {
     const ac = new AbortController();
     let active = true;
@@ -999,6 +1012,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
         {location.pathname === "/reels" ? <ShopReels /> : !pageLabel && <main id="shopping-main">
           {!intro && <CommerceIntro onBrowse={browse} onSearch={(value) => { setQuery(value); setPage(1); browse(); }} />}
           {intro}
+          <ShopBanners token={token} areaParams={catalogArea} city={area?.city} />
           {intro && <Hero
             deferPhotos
             products={featured}
@@ -1036,9 +1050,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       browse();
                     }}
                   >
-                    <span className="departmentArt">
-                      {departmentIcon(c.name)}
-                    </span>
+                    <DepartmentArt key={c.image || c._id} name={c.name} image={c.image} />
                     <span>{categoryName(c.name)}</span>
                   </button>
                 ))}

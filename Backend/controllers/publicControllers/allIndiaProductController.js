@@ -8,7 +8,7 @@ const { getPagination, searchFilter } = require("../../utils/listQuery");
 const { getPublicBaseUrl, toAbsoluteUploadUrl } = require("../../utils/mediaUrl");
 
 const PUBLIC_FIELDS = "name slug sku description shortDescription category subCategory childCategory price stock moq discountType discountValue taxType taxValue variantType thumbnail images videos model3d combinations attributeTitles isDemo createdAt";
-const ACTIVE = { status: "active", adminApproved: true };
+const ACTIVE = { status: "active", adminApproved: true, isDemo: { $ne: true } };
 const SORTS = {
   newest: { createdAt: -1, _id: -1 },
   price_asc: { price: 1, _id: 1 },

@@ -62,8 +62,7 @@ async function resolveAddress(userId, body) {
   });
 }
 
-async function availableMethods(isTestOrder) {
-  if (isTestOrder) return ["test"];
+async function availableMethods() {
   const methods = await settings.getPaymentMethodsConfig();
   return ["cod", "online"].filter((method) => settings.isPaymentMethodEnabled(methods, method));
 }
@@ -74,7 +73,7 @@ async function getCart(userId, baseUrl) {
     .populate("combinations.attributes.attributeTitle", "title")
     .populate("combinations.attributes.attributeValue", "value colorCode").lean();
   const map = new Map(products.map((product) => [String(product._id), product]));
-  const lines = entries.map((entry) => {
+  const lines = entries.filter(entry => !map.get(String(entry.product))?.isDemo).map((entry) => {
     const product = map.get(String(entry.product));
     let variant;
     try { if (product) variant = resolveCartVariant(product, { variantSku: entry.variantSku }); } catch { /* Unavailable line remains removable. */ }
@@ -94,18 +93,17 @@ async function getCart(userId, baseUrl) {
   const subTotal = money(lines.reduce((total, item) => total + item.quantity * item.unitPrice, 0));
   const taxTotal = money(lines.reduce((total, item) => total + item.quantity * item.taxValue, 0));
   const shippingCharge = lines.length ? money(await settings.getConfiguredShippingCharge()) : 0;
-  const isTestOrder = lines.some((item) => item.isDemo);
   return {
     lines,
     summary: { subTotal, taxTotal, shippingCharge, grandTotal: money(subTotal + taxTotal + shippingCharge),
-      isTestOrder, isTest: isTestOrder, paymentMethods: await availableMethods(isTestOrder) },
+      isTestOrder: false, isTest: false, paymentMethods: await availableMethods() },
   };
 }
 
 async function setCartLine(userId, productId, body) {
   assertObjectId(productId, "Invalid product id");
   const qty = quantity(body.quantity ?? 1);
-  const product = await Product.findOne({ _id: productId, status: "active", adminApproved: true }).lean();
+  const product = await Product.findOne({ _id: productId, status: "active", adminApproved: true, isDemo: { $ne: true } }).lean();
   if (!product) throw new AppError("Product is unavailable", 404);
   const variant = resolveCartVariant(product, { variantSku: body.variantSku });
   if (qty < Number(product.moq || 1)) throw new AppError(`Minimum order quantity is ${product.moq}`, 400);
@@ -138,7 +136,7 @@ async function reserveLine(order, line, index) {
     leaseUntil: { $gt: new Date() } });
   if (!ownsLease) throw new AppError("Checkout reservation lease is no longer active", 409);
   const key = marker(order, index);
-  const filter = { _id: line.productId, status: "active", adminApproved: true,
+  const filter = { _id: line.productId, status: "active", adminApproved: true, isDemo: { $ne: true },
     "inventoryReservations.key": { $ne: key } };
   if (line.variantSku) filter.combinations = { $elemMatch: { sku: line.variantSku, stock: { $gte: line.quantity }, status: { $ne: "inactive" } } };
   else filter.stock = { $gte: line.quantity };
@@ -214,7 +212,7 @@ async function checkout(user, body, baseUrl) {
   const checkoutKey = String(body.checkoutKey || "");
   if (!/^[a-zA-Z0-9_-]{12,100}$/.test(checkoutKey)) throw new AppError("A unique checkoutKey of 12–100 characters is required", 400);
   const paymentMethod = String(body.paymentMethod || "");
-  if (!["test", "cod", "online"].includes(paymentMethod)) throw new AppError("Choose test, cod or online payment", 400);
+  if (!["cod", "online"].includes(paymentMethod)) throw new AppError("Choose cash on delivery or online payment", 400);
   const shippingAddress = await resolveAddress(user._id, body);
   const requestHash = crypto.createHash("sha256").update(JSON.stringify({ paymentMethod, shippingAddress })).digest("hex");
   let order = await Order.findOne({ user: user._id, checkoutKey });
@@ -222,11 +220,8 @@ async function checkout(user, body, baseUrl) {
     const cart = await getCart(user._id, baseUrl);
     if (!cart.lines.length) throw new AppError("Your All India cart is empty", 400);
     if (cart.lines.some((line) => !line.available)) throw new AppError("Update unavailable items in your cart before checkout", 409);
-    if (cart.summary.isTestOrder && cart.lines.some((line) => !line.isDemo)) {
-      throw new AppError("Place demonstration products in a separate test order", 400);
-    }
     if (!cart.summary.paymentMethods.includes(paymentMethod)) {
-      throw new AppError(cart.summary.isTestOrder ? "Demonstration products require test payment. No money will be charged." : "This payment method is unavailable", 400);
+      throw new AppError("This payment method is unavailable", 400);
     }
     const id = new Product.base.Types.ObjectId();
     try {
@@ -234,8 +229,8 @@ async function checkout(user, body, baseUrl) {
         _id: id, user: user._id, checkoutKey, requestHash,
         orderNumber: `AI-${id.toString().toUpperCase()}`,
         customer: { name: user.name, phone: user.phone }, shippingAddress,
-        items: cart.lines, summary: cart.summary, isTestOrder: cart.summary.isTestOrder,
-        paymentMethod, paymentStatus: paymentMethod === "test" ? "test" : "unpaid",
+        items: cart.lines, summary: cart.summary, isTestOrder: false,
+        paymentMethod, paymentStatus: "unpaid",
       });
     } catch (error) {
       if (error.code !== 11000) throw error;

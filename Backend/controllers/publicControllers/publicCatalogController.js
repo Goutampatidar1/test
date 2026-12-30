@@ -357,14 +357,11 @@ exports.listCategories = asyncHandler(async (req, res) => {
   const includeEmpty = readIncludeEmpty(req.query);
 
   if (filter.mode === "ecom") {
-    const area = await resolveShoppingArea(req);
-    const vendorIds = await getAreaVendorIds(area);
+    const localCatalog = req.query.catalogScope === "local";
+    const area = await resolveShoppingArea(req, { ignoreAllLocations: localCatalog });
+    const vendorIds = await getAreaVendorIds(area, { requireDeliveryMatch: localCatalog });
 
     if (vendorIds !== null) {
-      if (!Array.isArray(vendorIds) || vendorIds.length === 0) {
-        sendSuccess(res, "Categories fetched", []);
-        return;
-      }
       const prodFilter = applyAreaToProductFilter(activePublicProductBaseFilter(), vendorIds);
       const categoryIds = await Product.distinct("category", prodFilter);
       if (!categoryIds.length) {

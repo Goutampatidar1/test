@@ -6,6 +6,46 @@ const Product = require("../models/other/product");
 const Cart = require("../models/other/allIndiaCart");
 const Order = require("../models/other/allIndiaOrder");
 
+test("normal carts respect configured payments and demo products are excluded", async context => {
+  const IndiaProduct = require("../models/other/allIndiaProduct");
+  const settings = require("../utils/appCommerceSettings");
+  const mongoose = require("mongoose");
+  const id = new mongoose.Types.ObjectId();
+  context.mock.method(Cart, "find", () => ({ sort: () => ({ lean: async () => [{ product: id, quantity: 2, variantSku: "", _id: id }] }) }));
+  const product = { _id: id, name: "QA product", price: 100, stock: 10, variantType: "single", isDemo: false, status: "active", adminApproved: true };
+  const query = { populate: () => query, lean: async () => [product] };
+  context.mock.method(IndiaProduct, "find", () => query);
+  context.mock.method(settings, "getConfiguredShippingCharge", async () => 40);
+  let enabled = [{ type: "cod", isActive: true }, { type: "online", isActive: true }];
+  context.mock.method(settings, "getPaymentMethodsConfig", async () => enabled);
+  const cart = await commerce.getCart(id, "http://127.0.0.1:5001");
+  assert.equal(cart.lines[0].available, true);
+  assert.equal(cart.summary.isTestOrder, false);
+  assert.deepEqual(cart.summary.paymentMethods, ["cod", "online"]);
+  assert.equal(cart.summary.grandTotal, 240);
+  enabled = [{ type: "cod", isActive: false }, { type: "online", isActive: false }];
+  assert.deepEqual((await commerce.getCart(id, "")).summary.paymentMethods, []);
+  product.isDemo = true;
+  const hidden = await commerce.getCart(id, "");
+  assert.deepEqual(hidden.lines, []);
+  assert.equal(hidden.summary.grandTotal, 0);
+});
+
+test("add-to-cart excludes demo products even when their ID is supplied directly", async context => {
+  const id = new (require("mongoose").Types.ObjectId)();
+  context.mock.method(require("../models/other/allIndiaProduct"), "findOne", filter => {
+    assert.deepEqual(filter.isDemo, { $ne: true });
+    return { lean: async () => null };
+  });
+  await assert.rejects(() => commerce.setCartLine(id, String(id), { quantity: 1 }), /Product is unavailable/);
+});
+
+test("test payment requests are rejected before any order or payment side effects", async context => {
+  const orders = context.mock.method(Order, "findOne", () => assert.fail("must not access orders"));
+  await assert.rejects(() => commerce.checkout({ _id: "fixture" }, { checkoutKey: "synthetic-checkout-key", paymentMethod: "test" }), /Choose cash on delivery or online payment/);
+  assert.equal(orders.mock.callCount(), 0);
+});
+
 test("All India quantity and nationwide address are validated", () => {
   assert.equal(commerce.quantity("2"), 2);
   assert.equal(commerce.quantity(100), 100);

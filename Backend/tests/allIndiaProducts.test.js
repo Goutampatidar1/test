@@ -33,6 +33,7 @@ test("public filter ignores city and escapes search input", () => {
   assert.equal(filter.category, id);
   assert.equal(filter.status, "active");
   assert.equal(filter.adminApproved, true);
+  assert.deepEqual(filter.isDemo, { $ne: true });
   assert.equal(filter.$or[0].name.source, "\\.\\*");
   assert.throws(() => publicController.buildFilter({ category: { $ne: null } }), /Invalid category/);
   assert.equal(getPagination({ limit: 9999 }).limit, 100);

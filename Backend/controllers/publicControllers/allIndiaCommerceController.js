@@ -27,8 +27,7 @@ exports.removeCart = asyncHandler(async (req, res) => {
 });
 exports.checkout = asyncHandler(async (req, res) => {
   const order = await commerce.checkout(req.user, req.body || {}, getPublicBaseUrl(req));
-  res.status(order.requiresPayment ? 200 : 201).json({ message: order.isTestOrder
-    ? "Test order placed. No money has been charged." : "Order created", data: [order] });
+  res.status(order.requiresPayment ? 200 : 201).json({ message: "Order created", data: [order] });
 });
 exports.confirmPayment = asyncHandler(async (req, res) => {
   const order = await commerce.confirmPayment(req.user._id, req.params.orderId, req.body || {}, getPublicBaseUrl(req));

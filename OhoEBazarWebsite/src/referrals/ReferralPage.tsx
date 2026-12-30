@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import SiteHeader from "../shop/SiteHeader";
 import {
   ArrowRight,
@@ -13,7 +13,6 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import SignIn from "../shop/SignIn";
 import { currency } from "../shop/api";
 import {
   referralApi,
@@ -125,10 +124,8 @@ export default function ReferralPage() {
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
   const [retry, setRetry] = useState(0);
   const [applyCode, setApplyCode] = useState(incomingCode);
-  const authDialog = useRef<HTMLDialogElement>(null);
   const shareUrl =
     dashboard?.shareUrl ||
     (dashboard?.code
@@ -189,19 +186,6 @@ export default function ReferralPage() {
     window.addEventListener("shop-session-expired", expired);
     return () => window.removeEventListener("shop-session-expired", expired);
   }, []);
-  useEffect(() => {
-    if (!showLogin || !authDialog.current) return;
-    const element = authDialog.current;
-    const previous = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    element.showModal();
-    return () => {
-      element.close();
-      document.body.style.overflow = overflow;
-      previous?.focus({ preventScroll: true });
-    };
-  }, [showLogin]);
 
   async function run(operation: () => Promise<void>) {
     setBusy(true);
@@ -235,7 +219,7 @@ export default function ReferralPage() {
       <SiteHeader
         onAccount={token ? undefined : () => {
           setActionError("");
-          setShowLogin(true);
+          window.location.assign("/account");
         }}
       />
       <main id="ref-main">
@@ -282,7 +266,7 @@ export default function ReferralPage() {
                 className="refPrimary"
                 onClick={() => {
                   setActionError("");
-                  setShowLogin(true);
+                  window.location.assign("/account");
                 }}
               >
                 Login or create account <ArrowRight size={18} />
@@ -661,7 +645,7 @@ export default function ReferralPage() {
           </section>
         )}
         {settings && <ProgramRules settings={settings} />}
-        {actionError && !showLogin && (
+        {actionError && (
           <p className="refToast refToastError" role="alert">
             {actionError}
             <button
@@ -697,39 +681,7 @@ export default function ReferralPage() {
         </nav>
         <span>© {new Date().getFullYear()} OHO E-Bazar</span>
       </footer>
-      <dialog
-        ref={authDialog}
-        className="refAuthDialog"
-        aria-label="Sign in to your OHO account"
-        onCancel={() => setShowLogin(false)}
-      >
-        <button
-          className="refDialogClose"
-          aria-label="Close sign in"
-          onClick={() => setShowLogin(false)}
-        >
-          <X size={20} />
-        </button>
-        <p className="refEyebrow">Your OHO account</p>
-        {showLogin && (
-          <SignIn
-            busy={busy}
-            run={run}
-            onToken={async (session) => {
-              sessionStorage.setItem(SESSION_KEY, session);
-              setToken(session);
-              setPage(1);
-              setShowLogin(false);
-              setNotice("You are signed in.");
-            }}
-          />
-        )}
-        {actionError && (
-          <p className="refError" role="alert">
-            {actionError}
-          </p>
-        )}
-      </dialog>
+
     </div>
   );
 }
