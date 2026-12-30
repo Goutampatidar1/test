@@ -6,6 +6,8 @@ const router = express.Router();
 
 router.use(protectUser);
 
+router.post("/booking-rating/:bookingId", venueRatingController.createBookingRating);
+
 router.get("/venue-review/:bookingId", venueRatingController.getMyVenueReview);
 router.post("/venue-review/:bookingId", venueRatingController.createVenueReview);
 router.put("/venue-review/:bookingId", venueRatingController.updateVenueReview);

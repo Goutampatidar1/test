@@ -56,6 +56,7 @@ const {
 const { sendInvoiceResponse } = require("../../utils/ecomInvoiceResponse");
 const {
   canRateBooking,
+  getUserBookingRatings,
   getUserVenueRatingForBooking,
   getRatingStatsForVenues,
   getPrimaryVenueIdFromOrder,
@@ -586,6 +587,13 @@ exports.getBookingHistory = asyncHandler(async (req, res) => {
     status: statusFilter,
   });
   const { bookings, total, pages } = paginateBookings(allBookings, page, limit);
+  const ratings = await getUserBookingRatings(req.user._id, bookings.map(booking => booking.orderId));
+  for (const booking of bookings) {
+    const saved = ratings.get(String(booking.orderId));
+    booking.myRating = saved?.rating ?? null;
+    booking.myReview = saved?.review ?? "";
+  }
+
 
   return res.status(200).json({
     status: bookings.length > 0,
@@ -692,8 +700,10 @@ exports.getMyBookingById = asyncHandler(async (req, res) => {
   const payload = {
     ...toBookingDetailPayload(order, baseUrl, toAbsoluteUploadUrl),
     ...attachVenueBookingInvoice(order, baseUrl),
-    canRate: canRateBooking(order),
-    myReview: savedReview
+    canRate: canRateBooking(order) && !savedReview,
+    myRating: savedReview?.rating ?? null,
+    myReview: savedReview?.review ?? "",
+    myVenueReview: savedReview
       ? toUserVenueRatingPayload(bookingId, venueId, savedReview, {
           averageRating:
             venueStats?.rating ??

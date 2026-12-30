@@ -177,6 +177,37 @@ async function saveVenueRatingReview(userId, bookingId, { rating, review }, { pa
   };
 }
 
+/** Create-only mobile booking rating. The unique user/booking index arbitrates races. */
+async function createBookingRating(userId, bookingId, { rating, review } = {}) {
+  const { order, venue, venueId } = await assertRateableBooking(userId, bookingId);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw new AppError("Rating must be an integer between 1 and 5", 400);
+  }
+  if (review != null && typeof review !== "string") {
+    throw new AppError("Review must be a string", 400);
+  }
+  const text = (review ?? "").trim();
+  if (text && text.split(/\s+/u).length > 50) {
+    throw new AppError("Review cannot exceed 50 words", 400);
+  }
+  let saved;
+  try {
+    saved = await VenueRating.create({ user: userId, booking: bookingId, venue: venueId, rating, review: text });
+  } catch (error) {
+    if (error.code === 11000) throw new AppError("You have already rated this booking", 409, "BOOKING_ALREADY_RATED");
+    throw error;
+  }
+  const stats = await syncVenueRatingStats(venueId);
+  return { rating: saved, venue, order, stats, isCreated: true, isUpdated: false };
+}
+
+async function getUserBookingRatings(userId, bookingIds) {
+  if (!bookingIds.length) return new Map();
+  const rows = await VenueRating.find({ user: toObjectId(userId), booking: { $in: toObjectIdList(bookingIds) } })
+    .select("booking rating review").lean();
+  return new Map(rows.map(row => [String(row.booking), row]));
+}
+
 async function deleteVenueRating(userId, bookingId) {
   const order = await VenueOrder.findOne({ _id: bookingId, user: userId }).lean();
   if (!order) {
@@ -252,6 +283,8 @@ function toPublicVenueRatingItem(doc, user, baseUrl) {
 
 module.exports = {
   assertRateableBooking,
+  createBookingRating,
+  getUserBookingRatings,
   saveVenueRatingReview,
   deleteVenueRating,
   getUserVenueRatingForBooking,

@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import Checkout, { readPendingPayment } from "./Checkout";
+import CheckoutNoticeButton from "./CheckoutNoticeButton";
 import OrderConfirmation from "./OrderConfirmation";
 import OrderHistory, { type HistoryRow } from "./OrderHistory";
 import ShopNavigation from "./ShopNavigation";
@@ -1752,12 +1753,11 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                         </div>
                       ))}
                     </div>
-                    <button
-                      className="primary wide"
+                    <CheckoutNoticeButton
                       disabled={busy}
-                      onClick={() => open("checkout")}
+                      onProceed={() => open("checkout")}
                     >{translate("Checkout", "चेकआउट")}<ChevronRight size={18} />
-                    </button>
+                    </CheckoutNoticeButton>
                     </aside>
                     </div>
                   </>

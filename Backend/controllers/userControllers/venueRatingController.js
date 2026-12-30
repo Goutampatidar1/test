@@ -2,6 +2,7 @@ const { asyncHandler } = require("../../utils/asyncHandler");
 const { assertObjectId } = require("../../utils/assertObjectId");
 const {
   saveVenueRatingReview,
+  createBookingRating,
   deleteVenueRating,
   getUserVenueRatingForBooking,
   getRatingStatsForVenues,
@@ -20,6 +21,15 @@ function buildVenueRatingPayload(bookingId, venueId, saved, stats, meta = {}) {
     data: [toUserVenueRatingPayload(bookingId, venueId, saved, stats, meta)],
   };
 }
+
+exports.createBookingRating = asyncHandler(async (req, res) => {
+  const bookingId = resolveBookingIdParam(req);
+  assertObjectId(bookingId, "Invalid booking id");
+  const result = await createBookingRating(req.user._id, bookingId, req.body ?? {});
+  return res.status(200).json(buildVenueRatingPayload(bookingId, result.venue._id, result.rating, result.stats, {
+    isCreated: true, isUpdated: false, message: "Booking rating submitted",
+  }));
+});
 
 /** Submit or replace venue rating + review for a completed booking */
 exports.createVenueReview = asyncHandler(async (req, res) => {

@@ -1,0 +1,10 @@
+.checkoutNotice { box-sizing:border-box; width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; padding:28px; overflow-y:auto; border:1px solid #eadacb; border-radius:26px; background:#fff; color:#2c241c; box-shadow:0 24px 80px #0003; }
+.checkoutNotice::backdrop { background:#0008; }
+.checkoutNoticeIcon { display:grid; place-items:center; width:76px; height:76px; margin:0 auto 18px; border:2px solid #f8d9bb; border-radius:50%; background:#fff5e3; color:#ff7c19; }
+.checkoutNotice h2 { margin:0 0 22px; text-align:center; font:700 25px/1.4 var(--font-body, sans-serif); }
+.checkoutNoticeContent { padding:20px; border:1px solid #eddbc8; border-radius:18px; background:#fff8f0; color:#605950; font-size:17px; line-height:1.75; }
+.checkoutNoticeContent p { margin:0; }.checkoutNoticeContent p + p { margin-top:24px; }
+.checkoutNoticeActions { display:grid; gap:10px; margin-top:22px; }
+.checkoutNotice .checkoutNoticeCancel { min-height:44px; border:0; border-radius:10px; background:transparent; color:#605950; font-size:16px; cursor:pointer; }
+.checkoutNotice button:focus-visible { outline:3px solid #a6430a; outline-offset:3px; }
+@media(max-width:600px) { .checkoutNotice { padding:22px 18px 14px; }.checkoutNoticeContent { padding:16px; font-size:16px; }.checkoutNotice h2 { font-size:23px; } }

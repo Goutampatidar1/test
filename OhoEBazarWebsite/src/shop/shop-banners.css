@@ -8,8 +8,8 @@
 .shopBannerRail::-webkit-scrollbar { display: none; }
 .shopBanner { flex: 0 0 100%; min-width: 0; overflow: hidden; border: 1px solid #e3d6c6; border-radius: 20px; background: #fffdf9; color: #2c241c; text-decoration: none; scroll-snap-align: start; }
 .shopBannerPosition { text-align: center; margin: 12px 0 0; font-size: 13px; color: #736353; }
-.shopBannerMedia { position:relative; width:100%; margin-inline:auto; height:auto; aspect-ratio:10 / 7; overflow: hidden; background: #f5eadd; }
-.shopBanner .shopBannerMedia img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:100%; aspect-ratio:auto; object-fit:contain; object-position: center; }
+.shopBannerMedia { position:relative; width:100%; margin-inline:auto; height:auto; aspect-ratio:2 / 1; overflow: hidden; background: #f5eadd; }
+.shopBanner .shopBannerMedia img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:100%; aspect-ratio:auto; object-fit:fill; object-position: center; }
 .shopBannerCaption { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; }
 .shopBannerCaption h3 { margin: 0; font-size: 20px; line-height: 1.3; }
 .shopBannerCaption p { margin: 6px 0 0; color: #736353; }
@@ -17,3 +17,5 @@
 .shopBannerCta { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 14px; color: #a44209; }
 .shopBanners a:focus-visible, .shopBanners button:focus-visible { outline: 2px solid #bb4a08; outline-offset: 3px; }
 @media (max-width: 600px) { .shopBanners { padding-block: 20px; } .shopBanners h2 { font-size: 22px; } .shopBanners > header { gap: 8px; } .shopBannersControls { gap: 4px; } .shopBannersControls button { width: 40px; height: 44px; } .shopBannerCaption { padding: 14px; } .shopBannerCaption h3 { font-size: 17px; } .shopBannerCta { font-size: 12px; } }
+
+@media (max-width: 600px) { .shopBannerMedia { aspect-ratio: 8 / 5; } }

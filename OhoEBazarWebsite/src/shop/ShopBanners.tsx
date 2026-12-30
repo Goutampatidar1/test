@@ -20,12 +20,8 @@ function destination(banner: Banner) {
   return "/shop#catalog";
 }
 function BannerImage({ banner }: { banner: Banner }) {
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
-  return <div className="shopBannerMedia" style={size ? { aspectRatio: `${size.width} / ${size.height}`, maxWidth: size.width } : undefined}>
-    <img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"} loading="lazy" decoding="async" onLoad={event => {
-      const image = event.currentTarget;
-      if (image.naturalWidth && image.naturalHeight) setSize({ width: image.naturalWidth, height: image.naturalHeight });
-    }} />
+  return <div className="shopBannerMedia">
+    <img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"} loading="lazy" decoding="async" />
   </div>;
 }
 function BannerRail({ title, banners, sponsored = false }: { title: string; banners: Banner[]; sponsored?: boolean }) {
