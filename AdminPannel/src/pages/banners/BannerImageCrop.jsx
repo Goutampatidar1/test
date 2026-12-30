@@ -4,6 +4,8 @@ export function BannerImageCrop({ file, spec, onCancel, onApply }) {
   const dialogRef = useRef(null);
   const canvasRef = useRef(null);
   const [image, setImage] = useState(null);
+  const [mode, setMode] = useState("fit");
+  const drag = useRef(null);
   const [zoom, setZoom] = useState(1);
   const [horizontal, setHorizontal] = useState(50);
   const [vertical, setVertical] = useState(50);
@@ -32,18 +34,28 @@ export function BannerImageCrop({ file, spec, onCancel, onApply }) {
 
   useEffect(() => {
     if (!image) return;
-    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
-    const cropWidth = Math.min(image.naturalWidth, width / scale);
-    const cropHeight = Math.min(image.naturalHeight, height / scale);
+    const scale = (mode === "fit" ? Math.min(width / image.naturalWidth, height / image.naturalHeight) : Math.max(width / image.naturalWidth, height / image.naturalHeight)) * zoom;
+    const drawnWidth = image.naturalWidth * scale;
+    const drawnHeight = image.naturalHeight * scale;
     const context = canvasRef.current.getContext("2d");
-    context.clearRect(0, 0, width, height);
-    context.drawImage(
-      image,
-      (image.naturalWidth - cropWidth) * horizontal / 100,
-      (image.naturalHeight - cropHeight) * vertical / 100,
-      cropWidth, cropHeight, 0, 0, width, height,
-    );
-  }, [image, width, height, zoom, horizontal, vertical]);
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, width, height);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, (width - drawnWidth) * horizontal / 100, (height - drawnHeight) * vertical / 100, drawnWidth, drawnHeight);
+  }, [image, width, height, zoom, horizontal, vertical, mode]);
+
+  function reset(nextMode = mode) { setMode(nextMode); setZoom(1); setHorizontal(50); setVertical(50); }
+  function move(event) {
+    if (!drag.current || !image) return;
+    const bounds = canvasRef.current.getBoundingClientRect();
+    const scale = (mode === "fit" ? Math.min(width / image.naturalWidth, height / image.naturalHeight) : Math.max(width / image.naturalWidth, height / image.naturalHeight)) * zoom;
+    const dx = width - image.naturalWidth * scale;
+    const dy = height - image.naturalHeight * scale;
+    const clamp = value => Math.max(0, Math.min(100, value));
+    if (Math.abs(dx) > .1) setHorizontal(clamp(drag.current.horizontal + (event.clientX - drag.current.x) * width / bounds.width / dx * 100));
+    if (Math.abs(dy) > .1) setVertical(clamp(drag.current.vertical + (event.clientY - drag.current.y) * height / bounds.height / dy * 100));
+  }
 
   function applyCrop() {
     setApplying(true);
@@ -67,16 +79,30 @@ export function BannerImageCrop({ file, spec, onCancel, onApply }) {
         event.preventDefault();
         if (!applying) onCancel();
       }}
-      style={{ width: "min(520px, calc(100% - 32px))" }}
+      style={{ width: "min(760px, calc(100% - 32px))", maxHeight: "calc(100dvh - 32px)", overflowY: "auto", padding: "clamp(16px, 3vw, 28px)" }}
     >
       <h2 className="page-card__title">Crop banner image</h2>
-      <p>{width} × {height} px</p>
+      <p>Output: {width} x {height} pixels. The preview below is exactly what will be saved.</p>
+      <div role="group" aria-label="Image fit" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        <button type="button" className={"btn " + (mode === "fit" ? "btn--primary" : "btn--ghost")} aria-pressed={mode === "fit"} disabled={applying} onClick={() => reset("fit")}>Fit whole image</button>
+        <button type="button" className={"btn " + (mode === "crop" ? "btn--primary" : "btn--ghost")} aria-pressed={mode === "crop"} disabled={applying} onClick={() => reset("crop")}>Fill and crop</button>
+      </div>
+      <p style={{ fontSize: 13 }}>{mode === "fit" ? "Keeps all your artwork visible. White space fills any difference in shape." : "Fills the frame. Drag the image or adjust the sliders to choose which area is kept."}</p>
+      {image && (image.naturalWidth < width || image.naturalHeight < height) && <p role="status" style={{ color: "#875b21", fontSize: 13 }}>Source: {image.naturalWidth} x {image.naturalHeight} px. A larger original is recommended; exporting at a larger size cannot add detail.</p>}
       <canvas
         ref={canvasRef}
         width={width}
         height={height}
         aria-label="Cropped banner preview"
-        style={{ display: image ? "block" : "none", width: "100%", height: "auto" }}
+        onPointerDown={event => {
+          if (applying) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = { x: event.clientX, y: event.clientY, horizontal, vertical };
+        }}
+        onPointerMove={move}
+        onPointerUp={() => { drag.current = null; }}
+        onPointerCancel={() => { drag.current = null; }}
+        style={{ display: image ? "block" : "none", width: "100%", height: "auto", maxHeight: "45dvh", objectFit: "contain", background: "#eee", cursor: "grab", touchAction: "none", border: "1px solid #d9d9d9", borderRadius: 8 }}
       />
       {error ? <p role="alert">{error}</p> : null}
       {image ? (
@@ -92,7 +118,8 @@ export function BannerImageCrop({ file, spec, onCancel, onApply }) {
           </label>
         </fieldset>
       ) : null}
-      <div className="user-form__actions">
+      <div className="user-form__actions" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 18 }}>
+        <button type="button" className="btn btn--ghost" disabled={applying} onClick={() => reset()}>Reset position</button>
         <button type="button" className="btn btn--ghost" disabled={applying} onClick={onCancel}>Cancel</button>
         <button type="button" className="btn btn--primary" disabled={!image || applying} onClick={applyCrop}>Use cropped image</button>
       </div>
