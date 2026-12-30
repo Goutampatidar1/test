@@ -312,6 +312,7 @@ exports.updateOrder = asyncHandler(async (req, res) => {
   }
 
   await order.save();
+  await require("../../utils/venueVendorWallet").settleVenueBooking(order._id);
   const fresh = await VenueOrder.findById(order._id)
     .populate("user", "name phone email")
     .populate("items.venue", "name address city basePrice thumbnail")

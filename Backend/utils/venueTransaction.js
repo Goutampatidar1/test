@@ -382,6 +382,7 @@ async function markVenueOrderPaymentPaid(orderRef, options = {}) {
     await tx.save();
   }
 
+  await require("./venueVendorWallet").settleVenueBooking(doc._id);
   const fresh = await VenueOrder.findById(doc._id).lean();
   const transaction = tx.toObject ? tx.toObject() : tx;
 
@@ -464,6 +465,7 @@ async function cancelVenueTransactionForOrder(order, reason) {
     await tx.save();
   }
 
+  await require("./venueVendorWallet").settleVenueBooking(order._id);
   const last = txs[txs.length - 1];
   return last.toObject ? last.toObject() : last;
 }

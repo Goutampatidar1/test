@@ -143,6 +143,7 @@ router.use("/venue-vendor/auth", venueVendorAuthRoutes);
 router.use("/venue-vendor/catalog", venueVendorCatalogRoutes);
 router.use("/venue-vendor/venues", venueVendorVenuesRoutes);
 router.use("/venue-vendor/bookings", venueVendorBookingsRoutes);
+router.use("/venue-vendor/wallet", require("./venueVendorRoutes/walletRoutes"));
 router.use("/venue-vendor/enquiries", venueVendorEnquiryRoutes);
 router.use("/venue-vendor", venueVendorPlanRoutes);
 router.use("/venue-vendor", venueVendorPromotionRoutes);

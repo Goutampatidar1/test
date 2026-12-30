@@ -14,9 +14,6 @@ const {
   computeBookingAmounts,
   ensureVenueBookingInvoicePdf,
 } = require("./venueBookingInvoice");
-const {
-  markVenueOrderPaymentPaid,
-} = require("./venueTransaction");
 const { buildBookingPaymentSummary } = require("./venueBooking");
 
 const PAYMENT_METHOD_LABELS = {
@@ -373,28 +370,7 @@ async function listVenueVendorBookings(vendorId, options = {}) {
 
 async function getVenueVendorBookingDetail(vendorId, bookingRef, baseUrl) {
   const { order, vendorVenueIds } = await loadVendorBookingOrder(vendorId, bookingRef);
-  let orderDoc = order;
-
-  const confirmedStatuses = new Set(["confirmed", "processing", "shipped", "delivered"]);
-  const paymentMethod = String(order.paymentMethod || "").toLowerCase();
-  if (
-    confirmedStatuses.has(String(order.orderStatus || "").toLowerCase()) &&
-    String(order.paymentStatus || "").toLowerCase() === "pending" &&
-    (paymentMethod === "online" || paymentMethod === "wallet")
-  ) {
-    await markVenueOrderPaymentPaid(order._id);
-    orderDoc = await VenueOrder.findById(order._id)
-      .populate("user", "name phone email")
-      .populate({
-        path: "items.venue",
-        select: "name address city state pincode category subCategory capacity",
-        populate: [
-          { path: "category", select: "name" },
-          { path: "subCategory", select: "name" },
-        ],
-      })
-      .lean();
-  }
+  const orderDoc = order;
 
   const tx = await VenueTransaction.findOne({ order: orderDoc._id, type: "payment" })
     .sort({ createdAt: -1 })
@@ -427,19 +403,8 @@ async function updateVenueVendorBookingStatus(vendorId, bookingRef, nextStatus) 
     doc.cancelledAt = new Date();
   }
 
-  const confirmedStatuses = new Set(["confirmed", "processing"]);
-  const paymentMethod = String(doc.paymentMethod || "").toLowerCase();
-  if (
-    confirmedStatuses.has(normalized) &&
-    String(doc.paymentStatus || "").toLowerCase() === "pending" &&
-    (paymentMethod === "online" || paymentMethod === "wallet")
-  ) {
-    await doc.save();
-    await markVenueOrderPaymentPaid(doc);
-    return (await VenueOrder.findById(doc._id).lean()) ?? doc.toObject();
-  }
-
   await doc.save();
+  await require("./venueVendorWallet").settleVenueBooking(doc._id);
 
   return doc.toObject();
 }
