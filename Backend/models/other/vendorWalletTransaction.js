@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const DIRECTIONS = ["credit", "debit"];
-const CATEGORIES = ["order_earning", "withdrawal", "withdrawal_refund", "adjustment", "plan_purchase"];
+const CATEGORIES = ["order_earning", "withdrawal", "withdrawal_refund", "adjustment", "plan_purchase", "service_earning", "service_earning_reversal"];
 const STATUSES = ["pending", "success", "failed", "cancelled"];
 
 const vendorWalletTransactionSchema = new mongoose.Schema(
@@ -48,6 +48,7 @@ const vendorWalletTransactionSchema = new mongoose.Schema(
       default: null,
       index: true,
     },
+    venueOrder: { type: mongoose.Schema.Types.ObjectId, ref: "VenueOrder", default: null, index: true },
     withdrawalRequest: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "VendorWithdrawalRequest",

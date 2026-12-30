@@ -22,6 +22,7 @@ test("service earnings use the saved commission, including zero, with currency r
 });
 
 test("concurrent/repeated settlement inserts only one immutable booking credit", async context => {
+  context.mock.method(require("../utils/serviceWalletBridge"), "projectSharedServiceCredit", async () => {});
   let stored;
   context.mock.method(Order, "findById", () => ({ lean: async () => base }));
   context.mock.method(Settlement, "updateOne", async (filter, update, options) => {
@@ -36,6 +37,7 @@ test("concurrent/repeated settlement inserts only one immutable booking credit",
 });
 
 test("cancellation/refund reverses existing service settlement instead of crediting again", async context => {
+  context.mock.method(require("../utils/serviceWalletBridge"), "projectSharedServiceCredit", async () => {});
   context.mock.method(Order, "findById", () => ({ lean: async () => ({ ...base, paymentStatus: "refunded" }) }));
   let reversed = false;
   context.mock.method(Settlement, "updateOne", async (filter, update, options) => {

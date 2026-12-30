@@ -50,12 +50,27 @@ include `orderId`, `bookingId`, `orderNumber`, `transactionId`, `amount`,
 `processedAt`. `pagination` and wallet summary fields are top-level on the
 transactions response. Empty history returns `status: true, data: []`.
 
-Use the service token and these paths in service mode, including both-account
-registrations. Existing shop wallet routes remain scoped to the shop account;
-service earnings are not mixed into or spent by the shop wallet. No service
-withdrawal endpoint or bank payout is introduced by this change. The mobile
-client source is not present here and must connect its service wallet screen to
-these paths.
+For an explicit **both-account** registration, the service account is linked to
+one shop account by an exact canonical phone match. Service earnings are projected
+into that shop's actual wallet balance and normal wallet transaction history.
+The existing `GET /api/vendor/wallet`, `/balance` and `/transactions` therefore
+include completed, fully paid service earnings. These read paths also accept a
+service token as a compatibility alias. The service paths return the same shared
+wallet for linked both accounts. Unrelated or ambiguous phone matches are never
+linked. Service-only accounts continue to use their own service settlement ledger.
+
+Shared history includes `category: "service_earning"` credits and
+`category: "service_earning_reversal"` cancellation debits, with the booking ID
+and booking number in the usual order fields. `category=order_earning` also
+includes service earnings for existing clients. Shared wallet debits and the
+existing shop-authenticated withdrawal flow use the actual credited balance.
+There is no new service-only withdrawal endpoint or bank payout.
+
+A booking's wallet owner is bound when first projected. Atomic replay guards on
+the wallet document ensure both a balance credit and reversal happen once.
+Interrupted transaction-history writes are repaired by retries without crediting
+the balance twice. Reads reconcile prior service-only settlements into the shared
+wallet for linked both accounts and repair missed cancellation reversals.
 
 Settlement runs on vendor completion, admin booking updates, and payment
 completion. Wallet reads also reconcile eligible older bookings safely, without
@@ -67,10 +82,17 @@ Vendor detail reads and status changes no longer infer payment receipt from
 
 ## Local verification
 
-- `npm test`: 234 tests passed.
+- `npm test`: 237 tests passed, including shared-wallet regression tests.
 - Isolated loopback MongoDB fixtures: token withheld; completion with outstanding
   balance withheld; remaining payment after completion releases INR 900; 20
   concurrent retries produce one credit; another vendor sees zero; authenticated
   summary/history work; cancellation/refund removes the credit.
 - Synthetic payment-ledger updates only; no gateway charge, real customer order,
   production database change, withdrawal, or bank payout. Test database removed.
+
+Shared-wallet regression verification uses an isolated loopback MongoDB database:
+existing service settlement -> actual shared balance; 20 concurrent wallet reads
+credit once; shop/service tokens and both URL families agree; history contains
+the booking and commission-adjusted amount; service funds can be debited; token
+payments stay withheld; another vendor stays isolated; repeated cancellation
+reverses once. Fixtures are removed afterwards. Live bookings are not accessed.

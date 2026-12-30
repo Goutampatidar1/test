@@ -4,6 +4,7 @@
 const schema = new mongoose.Schema({
   _id: { type: mongoose.Schema.Types.ObjectId, ref: "VenueOrder" },
   vendor: { type: mongoose.Schema.Types.ObjectId, ref: "VenueVendor", required: true, index: true },
+  walletVendor: { type: mongoose.Schema.Types.ObjectId, ref: "Vendor", default: null, index: true },
   orderNumber: { type: String, required: true },
   grossAmount: { type: Number, required: true, min: 0 },
   adminCommissionPercent: { type: Number, required: true, min: 0, max: 100 },

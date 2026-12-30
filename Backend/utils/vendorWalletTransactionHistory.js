@@ -86,6 +86,7 @@ function buildDateFilter(dateRange) {
 }
 
 async function listVendorWalletTransactions(vendorId, options = {}) {
+  await require("./serviceWalletBridge").reconcileServiceWalletForShop(vendorId);
   const page = Math.max(1, Number(options.page) || 1);
   const limit = Math.min(100, Math.max(1, Number(options.limit) || 20));
   const skip = (page - 1) * limit;
@@ -101,7 +102,8 @@ async function listVendorWalletTransactions(vendorId, options = {}) {
   }
 
   if (options.category) {
-    filter.category = String(options.category).trim().toLowerCase();
+    const category = String(options.category).trim().toLowerCase();
+    filter.category = category === "order_earning" ? { $in: ["order_earning", "service_earning"] } : category;
   }
 
   const searchFilter = buildSearchFilter(options.search);
@@ -125,8 +127,11 @@ async function listVendorWalletTransactions(vendorId, options = {}) {
     : [];
   const orderMap = new Map(orders.map((order) => [String(order._id), order]));
 
+  const venueOrderIds = rows.map(row => row.venueOrder).filter(Boolean);
+  const venueOrders = venueOrderIds.length ? await require("../models/other/venueOrder").find({ _id: { $in: venueOrderIds } }).select("orderNumber").lean() : [];
+  const venueMap = new Map(venueOrders.map(order => [String(order._id), order]));
   const transactions = rows.map((row) => {
-    const order = row.order ? orderMap.get(String(row.order)) : null;
+    const order = row.venueOrder ? venueMap.get(String(row.venueOrder)) : row.order ? orderMap.get(String(row.order)) : null;
     const customerName =
       row.title ||
       order?.addressSnapshot?.fullName ||
@@ -141,7 +146,7 @@ async function listVendorWalletTransactions(vendorId, options = {}) {
       category: row.category,
       amount: row.amount,
       status: row.status,
-      orderId: order?._id ?? row.order ?? null,
+      orderId: order?._id ?? row.venueOrder ?? row.order ?? null,
       orderNumber: order?.orderNumber ?? "",
       remarks: row.remarks,
       displayDate: row.processedAt ?? row.createdAt,

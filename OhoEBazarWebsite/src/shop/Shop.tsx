@@ -1536,8 +1536,10 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       ? translate("Remove from saved", "सहेजे उत्पादों से हटाएँ")
                       : translate("Save for later", "बाद के लिए सहेजें")}
                   </button>}
+
+                </div>
                   {detailState === "ready" && (
-                    <div className="productFacts">
+                    <div className="productFacts productDetailsPanel">
                       <details open className="productSpecs">
                         <summary>{translate("Product details", "उत्पाद की जानकारी")}</summary>
                         {product.description && product.description !== product.shortDescription && (
@@ -1636,28 +1638,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                         }}
                       >{translate("Share product", "उत्पाद शेयर करें")}</button>
                       {shareMessage && <p role="status">{shareMessage}</p>}
-                      <details>
-                        <summary>{translate("Customer reviews", "ग्राहकों की समीक्षाएँ")}{product.reviewTotal
-                            ? " (" + product.reviewTotal + ")"
-                            : ""}
-                        </summary>
-                        {product.reviews?.length ? (
-                          product.reviews.map((r) => (
-                            <div className="reviewRow" key={r._id}>
-                              <b>
-                                {r.rating} / 5 · {r.user?.name || "Customer"}
-                              </b>
-                              <p>{r.review}</p>
-                            </div>
-                          ))
-                        ) : (
-                          <p>{translate("No reviews yet.", "अभी कोई समीक्षा नहीं है।")}</p>
-                        )}
-                      </details>
 
                     </div>
                   )}
-                </div>
                 {detailState === "ready" && !!product.similarProducts?.filter(item => item._id !== product._id).length && <section className="productSimilar homeCollection" aria-label="Similar products">
                   <header><div><h2>You may also like</h2><p className="homeCollectionLead">Discover more products like this</p></div>{product.category?._id && <a href={"/shop?category=" + product.category._id + "#catalog"}>View all <ArrowUpRight size={17} /></a>}</header>
                   {cardNotice && <p role="status">{cardNotice}</p>}{cardError && <p role="alert">{cardError}</p>}

@@ -28,6 +28,7 @@ async function settleVenueBooking(orderRef) {
     ["refunded", "partially_refunded"].includes(order.paymentStatus);
   if (cancelled) {
     await Settlement.updateOne({ _id: order._id, status: "success" }, { $set: { status: "cancelled", reversedAt: new Date() } });
+    await require("./serviceWalletBridge").projectSharedServiceCredit(order._id);
     return null;
   }
   const snapshot = bookingSettlement(order);
@@ -39,6 +40,7 @@ async function settleVenueBooking(orderRef) {
   } catch (error) {
     if (error.code !== 11000) throw error; // A concurrent call inserted the same booking.
   }
+  await require("./serviceWalletBridge").projectSharedServiceCredit(order._id);
   return snapshot;
 }
 

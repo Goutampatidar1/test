@@ -336,3 +336,26 @@
 .retailPage .detail .productSimilar { grid-column:1 / -1; min-width:0; padding:clamp(18px,3vw,30px); border:1px solid #e5d7c7; border-radius:20px; background:#fcf7ef; }
 .productSimilar .homeCategoryProducts { align-items:stretch; }.productSimilar h2 { font-size:clamp(24px,3vw,34px); }
 .productSimilar [role=alert] { color:#a13926; }
+
+/* Keep compact price labels independent of the large selling-price typography. */
+.store .detail .detailPrice { font-size:1rem; line-height:1.5; letter-spacing:normal; gap:10px 16px; }
+.store .detail .detailPrice > * { flex-shrink:0; letter-spacing:normal; }
+.store .detail .detailPrice strong { font:700 clamp(1.8rem,2.4vw,2.3rem)/1.25 var(--font-body); font-variant-numeric:tabular-nums; }
+.store .detail .detailPrice del { font:400 1rem/1.5 var(--font-body); }
+.store .detail .detailDiscount,.store .detail .productStock { font:600 .85rem/1.5 var(--font-body); letter-spacing:normal; white-space:nowrap; }
+.store .detail .detailSavings { line-height:1.6; letter-spacing:normal; }
+.retailPage .detail .productInformation :is(h1,h2) { font-size:clamp(1.8rem,2.7vw,2.8rem); line-height:1.2; letter-spacing:-.025em; }
+.retailPage .detail > .productVisual:first-child { position:static; top:auto; }
+.retailPage .detail .productDetailsPanel { grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; align-items:start; margin:0; padding:clamp(20px,3vw,32px); }
+.retailPage .productDetailsPanel .productSpecs { grid-column:1 / -1; border-top:0; padding-top:0; }
+.retailPage .productDetailsPanel .productSpecs dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; }
+.retailPage .productDetailsPanel .productSpecs dl > div { display:grid; grid-template-columns:minmax(100px,.8fr) minmax(0,1.2fr); gap:12px; }
+.productDetailsPanel dd { min-width:0; overflow-wrap:anywhere; }
+.retailPage .productDetailsPanel > .textBtn { justify-self:start; align-self:start; width:auto; min-height:44px; margin-top:14px; }
+.retailPage .detail .productSimilar h2 { font:500 clamp(1.6rem,2.5vw,2.2rem)/1.25 var(--font-display); letter-spacing:-.02em; margin:0; }
+.retailPage .detail .homeProductName { letter-spacing:normal; line-height:1.5; }
+@media(max-width:700px) {
+  .retailPage .detail .productDetailsPanel,.retailPage .productDetailsPanel .productSpecs dl { grid-template-columns:minmax(0,1fr); }
+  .retailPage .detail .detailPrice { gap:8px 12px; }
+  .retailPage .detail .productInformation :is(h1,h2) { font-size:1.85rem; }
+}

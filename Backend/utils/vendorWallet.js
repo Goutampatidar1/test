@@ -58,6 +58,7 @@ function assertBankDetails(vendor) {
 }
 
 async function getVendorWalletBalance(vendorId) {
+  await require("./serviceWalletBridge").reconcileServiceWalletForShop(vendorId);
   const vendor = await Vendor.findById(vendorId).select("walletBalance").lean();
   if (!vendor) throw new AppError("Account not found", 404);
   return normalizeAmount(vendor.walletBalance);
@@ -239,12 +240,13 @@ async function processVendorWithdrawalRequest(requestId, adminId, payload = {}) 
 }
 
 async function getVendorLifetimeEarnings(vendorId) {
+  await require("./serviceWalletBridge").reconcileServiceWalletForShop(vendorId);
   const result = await VendorWalletTransaction.aggregate([
     {
       $match: {
         vendor: toObjectId(vendorId),
         direction: "credit",
-        category: "order_earning",
+        category: { $in: ["order_earning", "service_earning"] },
         status: "success",
       },
     },

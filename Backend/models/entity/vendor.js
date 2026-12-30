@@ -86,6 +86,9 @@ const vendorSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    // Atomic replay guards for service credits projected into a both-account wallet.
+    serviceWalletCredits: { type: [mongoose.Schema.Types.ObjectId], default: [], select: false },
+    serviceWalletReversals: { type: [mongoose.Schema.Types.ObjectId], default: [], select: false },
     /** Vendor panel registration type — ecom shop, service provider, or both. */
     vendorPanelType: {
       type: String,
