@@ -58,17 +58,24 @@ function validateBannerDimensions(targetType, width, height) {
   return "";
 }
 
+// Admin uploads use the new exact crop. Previously uploaded mobile-sized
+// banners remain valid for existing clients and replacement workflows.
+function validateAdminBannerDimensions(targetType, width, height) {
+  if (width === 1200 && height === 840) return "";
+  return validateBannerDimensions(targetType, width, height);
+}
+
 /**
  * Validate a multer file / disk path against banner pixel rules.
  * Soft-skips when sharp cannot read the file (dev without native binary).
  */
-async function assertBannerUploadDimensions(fileOrPath, targetType = "ecom") {
+async function assertBannerUploadDimensions(fileOrPath, targetType = "ecom", { adminCrop = false } = {}) {
   if (!fileOrPath) return;
   const { inspectImageFile } = require("./imageNormalize");
   const AppError = require("./AppError");
   const meta = await inspectImageFile(fileOrPath);
   if (!meta) return;
-  const message = validateBannerDimensions(targetType, meta.width, meta.height);
+  const message = adminCrop ? validateAdminBannerDimensions(targetType, meta.width, meta.height) : validateBannerDimensions(targetType, meta.width, meta.height);
   if (message) throw new AppError(message, 400);
 }
 
@@ -80,5 +87,6 @@ module.exports = {
   normalizeTargetType,
   normalizeRelatedType,
   validateBannerDimensions,
+  validateAdminBannerDimensions,
   assertBannerUploadDimensions,
 };

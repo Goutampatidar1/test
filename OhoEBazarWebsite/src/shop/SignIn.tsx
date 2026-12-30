@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import "./signIn.css";
 import ProfileLocation from "./ProfileLocation";
-import { Banknote, ShieldCheck, Truck } from "lucide-react";
+import { Banknote, ShieldCheck, Truck, Eye, EyeOff, Mail, Smartphone } from "lucide-react";
 import { Cutout } from "../components/media/Photo";
 
 /** Four one-digit boxes posting one "otp" field: auto-advance, backspace back, paste or SMS autofill fills all. */
-function OtpBoxes({ label, onComplete }: { label: string; onComplete: () => void }) {
+function OtpBoxes({ label, onComplete, error, onEdit }: { label: string; onComplete: () => void; error?: string; onEdit: () => void }) {
   const [digits, setDigits] = useState(["", "", "", ""]);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   useEffect(() => boxes.current[0]?.focus(), []);
+  const complete = useRef(onComplete);
+  complete.current = onComplete;
+  useEffect(() => { if (digits.every(Boolean)) complete.current(); }, [digits]);
   function fill(from: number, text: string) {
     const clean = text.replace(/\D/g, "").slice(0, 4 - from).split("");
     if (!clean.length) return;
@@ -16,10 +19,10 @@ function OtpBoxes({ label, onComplete }: { label: string; onComplete: () => void
     clean.forEach((d, i) => (next[from + i] = d));
     setDigits(next);
     boxes.current[Math.min(from + clean.length, 3)]?.focus();
-    if (next.every(Boolean)) setTimeout(onComplete, 0);
+    onEdit();
   }
   return (
-    <fieldset className="otpBoxes">
+    <fieldset className="otpBoxes" aria-invalid={!!error} aria-describedby={error ? "auth-error-otp" : undefined}>
       <legend>{label}</legend>
       <input type="hidden" name="otp" value={digits.join("")} />
       <div>
@@ -28,13 +31,15 @@ function OtpBoxes({ label, onComplete }: { label: string; onComplete: () => void
             key={i}
             ref={(el) => { boxes.current[i] = el; }}
             value={d}
+            aria-invalid={!!error}
+            aria-describedby={error ? "auth-error-otp" : undefined}
             inputMode="numeric"
             autoComplete={i === 0 ? "one-time-code" : "off"}
             maxLength={i === 0 ? 4 : 1}
             aria-label={"Digit " + (i + 1) + " of 4"}
             required
             onChange={(e) => {
-              if (!e.target.value) { const next = [...digits]; next[i] = ""; setDigits(next); return; }
+              if (!e.target.value) { const next = [...digits]; next[i] = ""; setDigits(next); onEdit(); return; }
               fill(i, e.target.value);
             }}
             onKeyDown={(e) => {
@@ -44,6 +49,7 @@ function OtpBoxes({ label, onComplete }: { label: string; onComplete: () => void
           />
         ))}
       </div>
+      {error && <span className="authFieldError" id="auth-error-otp" role="alert">{error}</span>}
     </fieldset>
   );
 }
@@ -78,6 +84,23 @@ export default function SignIn({
   const [showPassword,setShowPassword]=useState(false);
   const form = useRef<HTMLFormElement>(null);
   const [wait, setWait] = useState(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  useEffect(() => { setErrors({}); }, [mode, sentTo, registrationToken]);
+  const fieldProps = (name: string) => ({ "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? "auth-error-" + name : undefined });
+  const fieldError = (name: string) => errors[name] ? <span className="authFieldError" id={"auth-error-" + name} role="alert">{errors[name]}</span> : null;
+  function showErrors(next: Record<string, string>) {
+    setErrors(next);
+    const name = Object.keys(next)[0];
+    requestAnimationFrame(() => {
+      const selector = name === "otp" ? '.otpBoxes input:not([type="hidden"])' : `[name="${name}"]`;
+      (form.current?.querySelector<HTMLElement>(selector) || document.getElementById("auth-form-error"))?.focus();
+    });
+  }
+  function showRequestError(error: unknown) {
+    const message = (error as Error).message || "Please try again.";
+    const field = /otp|verification code|expired code/i.test(message) ? "otp" : /email/i.test(message) ? "email" : /referral/i.test(message) ? "referralCode" : /password/i.test(message) ? "password" : /tehsil|sub.?district/i.test(message) ? "subDistrictId" : /city/i.test(message) ? "cityId" : /phone|mobile/i.test(message) ? "phone" : "form";
+    showErrors({ [field === "phone" && sentTo ? "form" : field]: message });
+  }
   const [feedback, setFeedback] = useState<{
     title: string;
     message: string;
@@ -89,13 +112,8 @@ export default function SignIn({
     const t = setTimeout(() => setWait((w) => w - 1), 1000);
     return () => clearTimeout(t);
   }, [wait]);
-  // Mobile + OTP flows show progress: login is Mobile → Verify, sign-up adds Your details.
-  const steps = mode === "register"
-    ? [translate("Mobile", "मोबाइल"), translate("Verify", "सत्यापन"), translate("Your details", "आपकी जानकारी")]
-    : [translate("Mobile", "मोबाइल"), translate("Verify", "सत्यापन")];
-  const step = collectingProfile ? 2 : sentTo ? 1 : 0;
   return (
-    <div className="authLayout" lang={lang}>
+    <div className={"authLayout" + (collectingProfile ? " authLayout--profile" : "")} lang={lang}>
       <aside className="authBrand" aria-hidden="true">
         <p className="authBrandKicker">OHO E-BAZAR</p>
         <p className="authBrandTitle">{translate("Your city's bazaar, in your pocket.", "आपके शहर का बाज़ार, आपकी जेब में।")}</p>
@@ -107,41 +125,56 @@ export default function SignIn({
         </ul>
       </aside>
       <div className="authCard">
-      {usingOtp && (
-        <ol className="authSteps" aria-label={translate("Progress", "प्रगति")}>
-          {steps.map((label, i) => (
-            <li key={label} data-state={i < step ? "done" : i === step ? "current" : "next"} aria-current={i === step ? "step" : undefined}>
-              <span>{i < step ? "✓" : i + 1}</span>{label}
-            </li>
-          ))}
-        </ol>
-      )}
+      <nav className="authModeSwitch" aria-label="Account access">
+        <button type="button" disabled={busy} aria-pressed={mode !== "register"} onClick={() => { setMode("phone"); setSentTo(""); setRegistrationToken(""); setWait(0); }}>{translate("Sign in", "\u0938\u093e\u0907\u0928 \u0907\u0928")}</button>
+        <button type="button" disabled={busy} aria-pressed={mode === "register"} onClick={() => { setMode("register"); setSentTo(""); setRegistrationToken(""); setWait(0); }}>{translate("Create account", "\u0916\u093e\u0924\u093e \u092c\u0928\u093e\u090f\u0901")}</button>
+      </nav>
       <h2 lang={lang}>{mode === "register" ? translate("Create account", "खाता बनाएँ") : translate("Welcome back.", "फिर से स्वागत है।")}</h2>
       {usingOtp && !sentTo && (
         <p className="authLead">{translate("We'll text a 4-digit code to your mobile.", "हम आपके मोबाइल पर 4 अंकों का कोड भेजेंगे।")}</p>
       )}
       <form
         ref={form}
-        className="authForm authStep"
+        className={"authForm authStep" + (collectingProfile ? " authForm--profile" : "")}
         lang={lang}
         noValidate
+        onChange={event => {
+          const target: EventTarget = event.target;
+          const name = target instanceof HTMLInputElement || target instanceof HTMLSelectElement ? target.name : "";
+          setErrors(previous => { const next = { ...previous }; delete next[name]; delete next.form; return next; });
+        }}
         key={mode + sentTo + (collectingProfile ? ":profile" : "")}
         onSubmit={(e) => {
           e.preventDefault();
           const fields = Object.fromEntries(new FormData(e.currentTarget));
+          const invalid: Record<string, string> = {};
+          if (usingOtp && !sentTo) {
+            const message = validateIndianMobile(sanitizeIndianMobile(String(fields.phone || "")), translate);
+            if (message) invalid.phone = message;
+          } else if (usingOtp && sentTo && !collectingProfile) {
+            const message = validateOtpCode(String(fields.otp || ""), translate);
+            if (message) invalid.otp = message;
+          } else {
+            if (collectingProfile) {
+              const nameError = validateFullName(String(fields.name || "").trim().replace(/\s+/g, " "), translate);
+              if (nameError) invalid.name = nameError;
+              if (!fields.cityId) invalid.cityId = "Please select your city.";
+              if (!fields.subDistrictId) invalid.subDistrictId = "Please select your tehsil.";
+              if (fields.dob && String(fields.dob) > new Date().toLocaleDateString("en-CA")) invalid.dob = "Date of birth cannot be in the future.";
+              if (fields.referralCode && !/^[A-Z0-9]{10}$/.test(String(fields.referralCode))) invalid.referralCode = "Referral code must be 10 letters or numbers.";
+            }
+            const emailError = validateEmail(String(fields.email || "").trim(), translate, { required: !collectingProfile });
+            if (emailError) invalid.email = emailError;
+            const password = String(fields.password || "");
+            if (!collectingProfile && !password) invalid.password = "Password is required.";
+            if (collectingProfile && password && password.length < 6) invalid.password = "Password must be at least 6 characters.";
+          }
+          if (Object.keys(invalid).length) { showErrors(invalid); return; }
+          setErrors({});
           void run(async () => {
             try {
               if (usingOtp && !sentTo) {
                 const phone = sanitizeIndianMobile(String(fields.phone || ""));
-                const phoneError = validateIndianMobile(phone, translate);
-                if (phoneError) {
-                  setFeedback({
-                    success: false,
-                    title: translate("Invalid mobile number", "अमान्य मोबाइल नंबर"),
-                    message: phoneError,
-                  });
-                  return;
-                }
                 await request("/user/auth/otp/send", "", {
                   phone,
                   purpose,
@@ -157,17 +190,6 @@ export default function SignIn({
                   ),
                 });
                 return;
-              }
-              if (usingOtp && sentTo && !collectingProfile) {
-                const otpError = validateOtpCode(String(fields.otp || ""), translate);
-                if (otpError) {
-                  setFeedback({
-                    success: false,
-                    title: translate("Invalid verification code", "अमान्य सत्यापन कोड"),
-                    message: otpError,
-                  });
-                  return;
-                }
               }
               if (mode === "register" && !collectingProfile) {
                 const verified = await request<{ registrationToken: string }>(
@@ -185,44 +207,6 @@ export default function SignIn({
                   ),
                 });
                 return;
-              }
-              if (collectingProfile) {
-                const name = String(fields.name || "").trim().replace(/\s+/g, " ");
-                const email = String(fields.email || "").trim();
-                const password = String(fields.password || "");
-                const code = String(fields.referralCode || "").trim().toUpperCase();
-                const profileError =
-                  validateFullName(name, translate) ||
-                  validateEmail(email, translate, { required: false }) ||
-                  (!fields.cityId || !fields.subDistrictId ? "Please select your city and tehsil." : "") ||
-                  (password && password.length < 6
-                    ? translate("Password must be at least 6 characters.", "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।")
-                    : "") ||
-                  (code && !/^[A-Z0-9]{10}$/.test(code)
-                    ? translate("Referral code must be 10 letters or numbers.", "रेफ़रल कोड 10 अक्षरों या अंकों का होना चाहिए।")
-                    : "");
-                if (profileError) {
-                  setFeedback({
-                    success: false,
-                    title: translate("Check your details", "अपनी जानकारी जाँचें"),
-                    message: profileError,
-                  });
-                  return;
-                }
-              } else if (mode === "login") {
-                const email = String(fields.email || "").trim();
-                const password = String(fields.password || "");
-                const loginError =
-                  validateEmail(email, translate, { required: true }) ||
-                  (!password ? translate("Password is required.", "पासवर्ड आवश्यक है।") : "");
-                if (loginError) {
-                  setFeedback({
-                    success: false,
-                    title: translate("Check your sign-in details", "लॉगिन जानकारी जाँचें"),
-                    message: loginError,
-                  });
-                  return;
-                }
               }
               const r = await request<{ token: string; referral?: { status: string } }>(
                 mode === "phone" ? "/user/auth/otp/verify"
@@ -264,23 +248,17 @@ export default function SignIn({
                 onOk: () => onToken(token),
               });
             } catch (err) {
-              setFeedback({
-                success: false,
-                title:
-                  mode === "register"
-                    ? translate("Registration could not complete", "पंजीकरण पूरा नहीं हो सका")
-                    : translate("Sign-in failed", "लॉगिन नहीं हो सका"),
-                message: (err as Error).message || translate("Please try again.", "कृपया फिर कोशिश करें।"),
-              });
+              showRequestError(err);
             }
           });
         }}
       >
+        {errors.form && <p className="authFormError" id="auth-form-error" role="alert" tabIndex={-1}>{errors.form}</p>}
         {collectingProfile && (
           <>
             <label>
               {translate("Full name", "पूरा नाम")}
-              <input name="name" autoComplete="name" required />
+              <input name="name" autoComplete="name" required {...fieldProps("name")} />{fieldError("name")}
             </label>
             <label>Mobile number<input type="tel" value={sentTo} readOnly aria-readonly="true" /></label>
 
@@ -292,6 +270,7 @@ export default function SignIn({
             <span className="phoneField">
               <span aria-hidden="true">+91</span>
               <input
+                {...fieldProps("phone")}
                 name="phone"
                 autoComplete="tel-national"
                 inputMode="numeric"
@@ -304,12 +283,15 @@ export default function SignIn({
                 required
               />
             </span>
+            {fieldError("phone")}
           </label>
         )}
         {usingOtp && !collectingProfile ? (
           sentTo && (
             <OtpBoxes
               label={translate("Enter the 4-digit code sent to", "भेजा गया 4 अंकों का कोड डालें") + " +91 " + sentTo}
+              error={errors.otp}
+              onEdit={() => setErrors(previous => { const next = { ...previous }; delete next.otp; delete next.form; return next; })}
               onComplete={() => form.current?.requestSubmit()}
             />
           )
@@ -317,15 +299,16 @@ export default function SignIn({
           <>
             <label>
               {translate("Email", "ईमेल")}
-              <input name="email" type="email" autoComplete="email" required={!collectingProfile} />
+              <input name="email" type="email" autoComplete="email" required={!collectingProfile} {...fieldProps("email")} />{fieldError("email")}
             </label>
             {collectingProfile && <>
-              <ProfileLocation disabled={busy} />
-              <label>Date of birth<input type="date" name="dob" max={new Date().toLocaleDateString("en-CA")} /></label>
+              <ProfileLocation disabled={busy} errors={errors} />
+              <label>Date of birth<input {...fieldProps("dob")} type="date" name="dob" max={new Date().toLocaleDateString("en-CA")} />{fieldError("dob")}</label>
               <label>Gender<select name="gender" defaultValue=""><option value="">Prefer not to say</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
             <label>
               {translate("Referral code (optional)", "रेफ़रल कोड (वैकल्पिक)")}
               <input
+                {...fieldProps("referralCode")}
                 name="referralCode"
                 value={referralCode}
                 autoCapitalize="characters"
@@ -339,12 +322,14 @@ export default function SignIn({
                   else clearPendingReferral();
                 }}
               />
+              {fieldError("referralCode")}
               <small>{translate("For new accounts. Rewards follow the Refer & Earn rules.", "नए खातों के लिए। इनाम रेफ़र करें और कमाएँ के नियमों के अनुसार मिलेंगे।")}</small>
             </label>
             </>}
             <label>
               {translate("Password", "पासवर्ड")}
-              <input
+              <span className="authPasswordField"><input
+                {...fieldProps("password")}
                 name="password"
                 type={showPassword?"text":"password"}
                 minLength={mode === "register" ? 6 : 1}
@@ -352,9 +337,10 @@ export default function SignIn({
                   mode === "register" ? "new-password" : "current-password"
                 }
                 required={!collectingProfile}
-              />
+              /><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button></span>
+              {fieldError("password")}
             </label>
-            <button type="button" className="textBtn" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword ? translate("Hide password", "पासवर्ड छिपाएँ") : translate("Show password", "पासवर्ड दिखाएँ")}</button>
+
           </>
         )}
         <button className="primary" disabled={busy}>
@@ -385,11 +371,7 @@ export default function SignIn({
                   ),
                 });
               } catch (err) {
-                setFeedback({
-                  success: false,
-                  title: translate("Could not resend code", "कोड दोबारा नहीं भेजा जा सका"),
-                  message: (err as Error).message || translate("Please try again.", "कृपया फिर कोशिश करें।"),
-                });
+                showRequestError(err);
               }
             })}
           >
@@ -400,22 +382,24 @@ export default function SignIn({
           </button>
         </div>
       )}
+      <div className="authDivider"><span>{translate("or continue with", "\u092f\u093e \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902")}</span></div>
       <button
         disabled={busy}
-        className="textBtn"
+        className="textBtn authMethod"
         onClick={() => {
           setSentTo("");
           setRegistrationToken("");
           setMode(usingOtp ? "login" : "phone");
         }}
       >
+        {usingOtp ? <Mail size={17} aria-hidden="true" /> : <Smartphone size={17} aria-hidden="true" />}
         {usingOtp
           ? translate("Use email and password", "ईमेल और पासवर्ड से लॉगिन करें")
           : translate("Use a mobile sign-in code", "मोबाइल कोड से लॉगिन करें")}
       </button>
       <button
         disabled={busy}
-        className="textBtn"
+        className="textBtn authAccountLink"
         onClick={() => {
           setSentTo("");
           setRegistrationToken("");

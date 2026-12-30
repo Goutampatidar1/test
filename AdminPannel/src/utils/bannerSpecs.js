@@ -1,33 +1,33 @@
 export const BANNER_SPECS = {
   ecom: {
     label: "E-commerce vendor",
-    recommendedWidth: 339,
-    recommendedHeight: 128,
-    aspectRatio: 2.6,
+    recommendedWidth: 1200,
+    recommendedHeight: 840,
+    aspectRatio: 1200 / 840,
     aspectTolerance: 0.12,
-    minWidth: 280,
-    minHeight: 90,
-    previewStyle: { width: 339, height: 128 },
+    minWidth: 1200,
+    minHeight: 840,
+    previewStyle: { width: 300, height: 210 },
   },
   venue: {
     label: "Service vendor",
-    recommendedWidth: 339,
-    recommendedHeight: 128,
-    aspectRatio: 2.6,
+    recommendedWidth: 1200,
+    recommendedHeight: 840,
+    aspectRatio: 1200 / 840,
     aspectTolerance: 0.12,
-    minWidth: 280,
-    minHeight: 90,
-    previewStyle: { width: 339, height: 128 },
+    minWidth: 1200,
+    minHeight: 840,
+    previewStyle: { width: 300, height: 210 },
   },
   user: {
     label: "User",
-    recommendedWidth: 339,
-    recommendedHeight: 128,
-    aspectRatio: 2.6,
+    recommendedWidth: 1200,
+    recommendedHeight: 840,
+    aspectRatio: 1200 / 840,
     aspectTolerance: 0.12,
-    minWidth: 280,
-    minHeight: 90,
-    previewStyle: { width: 339, height: 128 },
+    minWidth: 1200,
+    minHeight: 840,
+    previewStyle: { width: 300, height: 210 },
   },
 };
 
@@ -85,5 +85,5 @@ export function bannerRelatedLabel(related) {
 
 export function bannerImageHint(targetType) {
   void targetType;
-  return "Use 339×128 px (2.6:1). Minimum 280×90 px.";
+  return "Crop to 1200 x 840 px (10:7).";
 }

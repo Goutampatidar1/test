@@ -309,7 +309,7 @@ exports.createBanner = asyncHandler(async (req, res) => {
     }
 
     const content = readContentFields(req.body);
-    await assertBannerUploadDimensions(getMulterUploadFile(req), targetType);
+    await assertBannerUploadDimensions(getMulterUploadFile(req), targetType, { adminCrop: true });
     const imageMeta = await normalizeBannerUpload(req);
 
     const banner = await Banner.create({
@@ -398,7 +398,7 @@ exports.updateBanner = asyncHandler(async (req, res) => {
 
   if (req.file) {
     const uploadedImage = publicUploadPathFromFile(req, UPLOAD_FOLDER);
-    await assertBannerUploadDimensions(getMulterUploadFile(req), banner.targetType || "ecom");
+    await assertBannerUploadDimensions(getMulterUploadFile(req), banner.targetType || "ecom", { adminCrop: true });
     const imageMeta = await normalizeBannerUpload(req);
     deleteUploadFileByPublicUrl(banner.image);
     banner.image = uploadedImage;

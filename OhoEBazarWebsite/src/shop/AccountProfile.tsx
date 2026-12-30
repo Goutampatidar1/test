@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Mail, MapPin, UserRound, Check, ChevronDown, Plus, Pencil, Wallet, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MapPin, UserRound, Check, Plus, Pencil, Wallet, ArrowRight, Heart, ShoppingBag, Gift, LogOut, Camera } from "lucide-react";
 import AddressEditor, { type ShippingAddress } from "./AddressEditor";
 import "./account-profile.css";
 import AccountFeedback from "./AccountFeedback";
@@ -15,13 +15,16 @@ type Address = ShippingAddress;
 export default function AccountProfile({
   token,
   onOpenWallet,
-  children,
+  onOrders, onSavedItems, onArea, onSignOut,
 }: {
   token: string;
   onOpenWallet?: () => void;
-  children?: ReactNode;
+  onOrders: () => void; onSavedItems: () => void; onArea: () => void; onSignOut: () => void;
 }) {
   const { lang, translate } = useStoreI18n();
+  const [section, setSection] = useState<"details" | "addresses">("details");
+  const [preview, setPreview] = useState("");
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
@@ -99,37 +102,23 @@ export default function AccountProfile({
   return (
     <div className="accountProfile accountRedesign" lang={lang}>
       {profile ? (
-        <>
-          <div className="accountHead">
-            <span className="accountAvatar" aria-hidden="true">{profile.profileImage ? <img src={photo(profile.profileImage)} alt="" width="72" height="72" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} /> : (profile.name || "?").trim().charAt(0).toUpperCase()}</span>
-            <div>
-              <p className="accountEyebrow">{translate("MY OHO ACCOUNT", "मेरा ओहो खाता")}</p>
-              <b>{profile.name}</b>
-              <span><Mail size={14} aria-hidden="true" /> {profile.email || translate("Add your email below", "नीचे अपना ईमेल जोड़ें")}</span>
-              {profile.phone ? <span>{profile.phone}</span> : null}
-            </div>
-          </div>
-          {onOpenWallet ? (
-            <div className="accountWalletCard">
-              <div className="accountWalletCard__info">
-                <span className="accountWalletCard__icon" aria-hidden="true">
-                  <Wallet size={22} />
-                </span>
-                <div>
-                  <span className="accountWalletCard__label">{translate("OHO Wallet balance", "ओहो वॉलेट बैलेंस")}</span>
-                  <strong>{walletBalance === null ? "—" : currency(walletBalance)}</strong>
-                </div>
-              </div>
-              <button type="button" className="accountWalletCard__btn" onClick={onOpenWallet}>
-                {translate("Add money & history", "पैसे जोड़ें और इतिहास")}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            </div>
-          ) : null}
-          {children}
-          <details open className="accountSection">
-            <summary><UserRound size={19} aria-hidden="true" /> {translate("Edit profile", "प्रोफ़ाइल बदलें")}<ChevronDown size={16} aria-hidden="true" /></summary>
-            <p className="accountSectionLead">{translate("Keep your personal details up to date.", "अपनी व्यक्तिगत जानकारी अपडेट रखें।")}</p>
+        <div className="accountWorkspace">
+          <aside className="accountSidebar">
+            <div className="accountIdentity"><span className="accountIdentityPhoto">{profile.profileImage ? <img src={photo(profile.profileImage)} alt="" width="56" height="56" /> : <UserRound size={26} aria-hidden="true" />}</span><div><strong>{profile.name}</strong><span>{profile.phone}</span></div></div>
+            <nav aria-label="Account navigation">
+              <button type="button" onClick={onOrders}><ShoppingBag size={19} />Orders<ArrowRight size={16} /></button>
+              <button type="button" onClick={onSavedItems}><Heart size={19} />Favourites<ArrowRight size={16} /></button>
+              <button type="button" aria-current={section === "addresses" ? "page" : undefined} onClick={() => setSection("addresses")}><MapPin size={19} />Addresses<ArrowRight size={16} /></button>
+              <button type="button" aria-current={section === "details" ? "page" : undefined} onClick={() => setSection("details")}><UserRound size={19} />Your details<ArrowRight size={16} /></button>
+              {onOpenWallet && <button type="button" onClick={onOpenWallet}><Wallet size={19} /><span>Wallet<small>{walletBalance == null ? "" : currency(walletBalance)}</small></span><ArrowRight size={16} /></button>}
+              <a href="/refer-and-earn"><Gift size={19} />Refer &amp; earn<ArrowRight size={16} /></a>
+              <button type="button" onClick={onArea}><MapPin size={19} />Delivery area<ArrowRight size={16} /></button>
+            </nav>
+            <button type="button" className="accountSidebarSignout" onClick={onSignOut}><LogOut size={19} />Sign out</button>
+          </aside>
+          <section className="accountContent" aria-label={section === "details" ? "Your details" : "Saved addresses"}>
+            <h2>{section === "details" ? "Your details" : "Saved addresses"}</h2>
+            {section === "details" ? <>
             <form
               noValidate
               onSubmit={(e) => {
@@ -137,7 +126,13 @@ export default function AccountProfile({
                 void updateName(e.currentTarget);
               }}
             >
-              <div className="accountFormFields"><label>
+              <div className="accountPhotoRow"><span className="accountPhotoPreview">{preview || profile.profileImage ? <img src={preview || photo(profile.profileImage)} alt="Your profile" width="80" height="80" /> : <UserRound size={34} aria-hidden="true" />}</span><div><label className="accountPhotoUpload"><Camera size={17} aria-hidden="true" />Change photo<input type="file" name="profileImage" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={event => {
+                const file = event.target.files?.[0];
+                if (!file) { setPreview(""); return; }
+                if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) { event.target.value = ""; setFeedback({ success: false, message: "Choose a JPG, PNG or WebP photo up to 5 MB." }); return; }
+                setPreview(URL.createObjectURL(file));
+              }} /></label><small>JPG, PNG or WebP, up to 5 MB.</small></div></div>
+              <div className="accountDetailsFields"><div className="accountFormFields"><label>
                 {translate("Full name", "पूरा नाम")}
                 <input
                   required
@@ -167,14 +162,13 @@ export default function AccountProfile({
                   <option value="other">{translate("Other", "अन्य")}</option>
                 </select>
               </label>
-              <label>Profile photo<input type="file" name="profileImage" accept="image/jpeg,image/png,image/webp" disabled={busy} /><small>JPG, PNG or WebP, up to 5 MB.</small></label>
+
+              </div>
               <button ref={saveButton} className="primary accountSave" disabled={busy}>
                 <Check size={17} aria-hidden="true" /> {busy ? translate("Saving…", "सहेज रहे हैं…") : translate("Save changes", "बदलाव सहेजें")}
               </button>
             </form>
-          </details>
-          <details open className="accountSection">
-            <summary><MapPin size={19} aria-hidden="true" />{translate("Saved addresses", "सहेजे गए पते")} ({addresses.length})<ChevronDown size={16} aria-hidden="true" /></summary>
+            </> : <>
             <div className="accountAddressActions"><span>{translate("Manage delivery addresses", "डिलीवरी पते प्रबंधित करें")}</span><button type="button" onClick={() => setAddressEditor("new")}><Plus size={16} aria-hidden="true" />{translate("Add address", "पता जोड़ें")}</button></div>
             {addressEditor ? <AddressEditor key={addressEditor === "new" ? "new" : addressEditor._id} token={token} initial={addressEditor === "new" ? null : addressEditor}
               onCancel={() => setAddressEditor(null)} onSaved={(saved) => {
@@ -200,8 +194,9 @@ export default function AccountProfile({
             ) : (
               <p>{translate("Add a delivery address to make checkout quicker.", "तेज़ चेकआउट के लिए डिलीवरी पता जोड़ें।")}</p>
             )}
-          </details>
-        </>
+            </>}
+          </section>
+        </div>
       ) : (
         !feedback && !loadFailed && <p role="status">{translate("Loading account…", "खाता लोड हो रहा है…")}</p>
       )}

@@ -1767,41 +1767,9 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             {panel === "account" &&
               (token ? (
                 <>
-                  <h2>{translate("Your account", "आपका खाता")}</h2>
-                  <AccountProfile token={token} onOpenWallet={() => openAccount("wallet")}>
-                    <div className="accountTiles">
-                      <button onClick={() => open("history")}>
-                        <Package aria-hidden="true" />
-                        <b>{translate("My orders", "मेरे ऑर्डर")}</b>
-                        <small>{translate("Track, view and reorder", "ट्रैक करें और देखें")}</small>
-                      </button>
-                      <button onClick={() => open("bag")}>
-                        <ShoppingBag aria-hidden="true" />
-                        <b>{translate("My cart", "मेरा कार्ट")}</b>
-                        <small>{translate("Items ready to check out", "चेकआउट के लिए सामान")}</small>
-                      </button>
-                      <button onClick={showSaved}>
-                        <Heart aria-hidden="true" />
-                        <b>{translate("Saved items", "सहेजे गए सामान")}</b>
-                        <small>{translate("Your wishlist", "आपकी विशलिस्ट")}</small>
-                      </button>
-                      <button onClick={() => open("area")}>
-                        <Truck aria-hidden="true" />
-                        <b>{translate("Delivery area", "डिलीवरी क्षेत्र")}</b>
-                        <small>{area ? [area.subDistrict, area.city].filter(Boolean).join(", ") || translate("Change area", "क्षेत्र बदलें") : translate("Not set yet", "अभी तय नहीं")}</small>
-                      </button>
-                    </div>
-                  </AccountProfile>
-                  <button
-                    className="accountSignOut"
-                    onClick={() => {
-                      sessionStorage.removeItem("oho.shop.session");
-                      setToken("");
-                      setDeliveryArea(null);
-                      setPage(1);
-                      open("");
-                    }}
-                  >{translate("Sign out", "लॉगआउट")}</button>
+                  <AccountProfile token={token} onOpenWallet={() => openAccount("wallet")} onOrders={() => open("history")} onSavedItems={showSaved} onArea={() => open("area")} onSignOut={() => {
+                    sessionStorage.removeItem("oho.shop.session"); setToken(""); setDeliveryArea(null); setPage(1); open("");
+                  }} />
                 </>
               ) : (
                 <>

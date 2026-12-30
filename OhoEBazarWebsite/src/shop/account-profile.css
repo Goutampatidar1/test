@@ -40,3 +40,39 @@
   .retailStore .accountRedesign details.accountSection { padding: 20px; }
 }
 .retailStore .accountRedesign .accountFormFields select { width: 100%; min-height: 48px; padding: 12px 14px; margin: 0; border: 1px solid #ddcebd; border-radius: 10px; background: #fff; color: #30281f; font: inherit; }
+
+/* Account workspace: navigation beside the selected account section. */
+.store.retailStore .retailPage:has(.accountWorkspace) { max-width:1280px; margin-inline:auto; }
+.store .accountProfile:has(.accountWorkspace) { display:block; max-width:none; padding:0; margin-top:6px; }
+.accountWorkspace { display:grid; grid-template-columns:260px minmax(0,1fr); align-items:start; gap:24px; }
+.accountSidebar,.accountContent { background:#fff; border:1px solid #e5d8c9; border-radius:20px; min-width:0; }
+.accountSidebar { padding:20px 16px; }
+.accountIdentity { display:flex; align-items:center; gap:12px; padding:4px 8px 22px; border-bottom:1px solid #eadfd3; margin-bottom:16px; }
+.accountIdentityPhoto,.accountPhotoPreview { display:grid; place-items:center; flex-shrink:0; background:#f5eadc; color:#a44e1b; overflow:hidden; border-radius:16px; width:56px; height:56px; }
+.accountIdentityPhoto img,.accountPhotoPreview img { width:100%; height:100%; object-fit:cover; }
+.accountIdentity>div { min-width:0; }.accountIdentity strong { display:block; font-size:.98rem; overflow-wrap:anywhere; }.accountIdentity>div>span { display:block; margin-top:3px; font-size:.85rem; color:#816b57; }
+.accountSidebar nav { display:grid; gap:4px; }
+.store.retailStore .accountSidebar nav :is(button,a) { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:12px; margin:0; border:0; border-radius:11px; background:transparent; color:#392e23; font:600 .9rem/1.5 var(--font-body); text-decoration:none; text-align:left; }
+.accountSidebar nav :is(button,a)>svg { flex-shrink:0; }.accountSidebar nav :is(button,a)>svg:last-child { margin-left:auto; color:#9c9186; width:16px; }
+.store.retailStore .accountSidebar nav [aria-current=page] { background:#fff0df; color:#a44810; }
+.accountSidebar nav small { display:block; color:#89735d; font-size:.73rem; font-weight:400; }
+.store.retailStore .accountSidebarSignout { display:flex; align-items:center; gap:10px; width:auto; padding:12px; margin:16px 0 0; border:0; background:transparent; color:#af4318; min-height:44px; font-size:.86rem; font-weight:600; }
+.store.retailStore .accountContent { padding:28px; }
+.store.retailStore .accountContent>h2 { margin:0 0 24px; font:500 1.8rem/1.3 var(--font-display); letter-spacing:-.02em; }
+.store.retailStore .accountContent form { margin:0; }
+.accountPhotoRow { display:flex; align-items:center; flex-wrap:wrap; gap:18px; margin:0 0 28px; }
+.accountPhotoPreview { width:80px; height:80px; border-radius:18px; }
+.store.retailStore .accountPhotoUpload { position:relative; display:inline-flex; align-items:center; gap:8px; padding:9px 12px; margin:0 0 8px; min-height:42px; border:1px solid #e5d2bd; border-radius:9px; color:#a14b16; background:#fff8ef; font-size:.85rem; cursor:pointer; }
+.accountPhotoUpload input { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
+.accountPhotoUpload:focus-within { outline:2px solid #ac531c; outline-offset:3px; }.accountPhotoRow small { display:block; font-size:.75rem; color:#84705b; }
+.accountDetailsFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
+.store.retailStore .accountDetailsFields .accountFormFields { display:contents; }
+.store.retailStore .accountDetailsFields label { display:grid; align-content:start; min-width:0; gap:7px; margin:0; font:500 .84rem/1.5 var(--font-body); color:#594735; }
+.store.retailStore .accountDetailsFields input,.store.retailStore .accountDetailsFields select { width:100%; min-width:0; min-height:48px; padding:11px 13px; margin:0; border:1px solid #e1d2c1; border-radius:10px; background:#fff; font:400 1rem/1.4 var(--font-body); color:#342a20; }
+.accountDetailsFields small { font-size:.72rem; line-height:1.5; color:#8b7763; }
+.store.retailStore .accountDetailsFields input[readonly] { background:#f7f3ee; color:#85725e; }
+.store.retailStore .accountContent .accountSave { display:inline-flex; width:auto; gap:8px; align-items:center; margin:26px 0 0; min-height:46px; padding:12px 24px; border-radius:12px; font-size:.9rem; }
+.accountContent .accountAddressActions { margin-top:0; }.accountContent .accountAddress { margin-top:16px; }
+.accountSidebar :is(button,a):focus-visible { outline:2px solid #b35b20; outline-offset:2px; }
+@media(max-width:800px) { .accountWorkspace { grid-template-columns:minmax(0,1fr); gap:18px; }.accountSidebar { padding:16px; }.accountIdentity { margin-bottom:10px; padding-bottom:16px; }.accountSidebar nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }.store.retailStore .accountSidebar nav :is(button,a) { font-size:.8rem; min-height:44px; padding:10px; gap:8px; }.store.retailStore .accountSidebarSignout { margin-top:8px; }.store.retailStore .accountContent { padding:22px; } }
+@media(max-width:500px) { .accountDetailsFields { grid-template-columns:minmax(0,1fr); gap:18px; }.accountPhotoRow { gap:12px; }.accountPhotoPreview { width:64px; height:64px; }.accountSidebar nav :is(button,a)>svg:last-child { display:none; }.store.retailStore .accountContent { padding:20px; } }

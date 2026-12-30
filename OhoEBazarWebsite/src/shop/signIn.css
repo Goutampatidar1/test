@@ -168,3 +168,61 @@
   .authBrandTitle { max-width: 62%; }
   .authBrandArt { width: 32%; bottom: auto; top: 14px; }
 }
+/* Account access: compact brand panel and a focused form. */
+.store.retailStore .retailPage:has(.authLayout) { max-width:1120px; margin-inline:auto; }
+.store .authLayout { width:100%; max-width:1040px; margin:8px auto 30px; display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:0; align-items:start; border:1px solid #e4d8c9; border-radius:22px; overflow:hidden; background:#fffdfa; box-shadow:0 14px 45px #38251308; }
+.store .authBrand { min-height:560px; height:100%; padding:32px; gap:14px; border:0; border-radius:0; background:radial-gradient(circle at 50% 45%,#f9e8cb 0,transparent 55%),#f3e5d2; }
+.store .authBrandKicker { font:700 .7rem/1.5 var(--font-body); letter-spacing:.13em; }
+.store .authBrandTitle { max-width:15ch; font:500 2.1rem/1.2 var(--font-display); letter-spacing:-.025em; }
+.store .authBrandArt { position:static; align-self:center; display:block; width:210px; max-width:80%; height:210px; margin:5px 0; object-fit:contain; filter:drop-shadow(0 12px 16px #57331520); }
+.store .authBrand ul { margin:auto 0 0; gap:12px; }
+.store .authBrand li { padding:0; width:auto; border-radius:0; background:transparent; backdrop-filter:none; color:#6f5136; font-size:.8rem; font-weight:500; }
+.store.retailStore .authCard { min-width:0; padding:32px 38px; border:0; border-radius:0; background:#fffdfa; box-shadow:none; }
+.store.retailStore .authCard h2 { margin:22px 0 8px; font:650 clamp(1.65rem,2.4vw,2rem)/1.25 var(--font-body); letter-spacing:-.025em; color:#30271e; }
+.store .authLead { margin:0 0 24px; color:#7d6d5c; font-size:.9rem; line-height:1.6; }
+.store .authModeSwitch { display:flex; gap:4px; padding:4px; margin:0 0 24px; border:1px solid #e6ddd1; border-radius:12px; background:#f5f0e9; }
+.store.retailStore .authModeSwitch button { flex:1; min-height:40px; padding:9px 12px; border:0; border-radius:8px; background:transparent; color:#7e6b58; font:600 .84rem/1.4 var(--font-body); }
+.store.retailStore .authModeSwitch button[aria-pressed=true] { background:#fffdfa; color:#a2470e; box-shadow:0 2px 7px #51351512; }
+.store .authSteps { margin:0 0 18px; gap:12px; }
+.store .authSteps li { font-size:.73rem; gap:6px; border-top-width:2px; padding-top:8px; }
+.store .authSteps li span { flex-shrink:0; width:20px; height:20px; }
+.store.retailStore .authCard .authForm { gap:18px; }
+.store.retailStore .authCard label { min-width:0; display:grid; align-content:start; gap:7px; font:500 .83rem/1.5 var(--font-body); color:#544536; }
+.store.retailStore .authCard input:not([type=hidden]),.store.retailStore .authCard select { min-width:0; min-height:48px; margin:0; padding:11px 13px; border:1px solid #ded2c3; border-radius:10px; background:#fff; color:#33291f; font:400 1rem/1.4 var(--font-body); }
+.store.retailStore .authCard input[readonly] { background:#f5f1eb; color:#7a6957; }
+.store.retailStore .authCard input:focus-visible,.store.retailStore .authCard select:focus-visible { outline:2px solid #bd641f; outline-offset:2px; }
+.store.retailStore .authCard .phoneField { min-height:48px; border:1px solid #ded2c3; border-radius:10px; background:#fff; }
+.store.retailStore .authCard .phoneField > input { width:0; border:0; border-radius:0; }
+.store .authPasswordField { position:relative; display:flex; min-width:0; }
+.store.retailStore .authPasswordField input { width:100%; padding-right:48px; }
+.store.retailStore .authPasswordField button { position:absolute; right:4px; top:4px; display:grid; place-items:center; width:40px; height:40px; padding:0; border:0; border-radius:8px; background:transparent; color:#7e6b58; }
+.store.retailStore .authCard .primary { min-height:48px; width:100%; margin-top:2px; padding:12px 16px; border-radius:10px; font:600 .94rem/1.5 var(--font-body); }
+.store .authDivider { display:flex; align-items:center; gap:12px; margin:22px 0 16px; color:#958474; font-size:.74rem; }
+.store .authDivider:before,.store .authDivider:after { content:""; flex:1; height:1px; background:#e9e0d5; }
+.store.retailStore .authCard > .authMethod { width:100%; justify-content:center; min-height:46px; margin:0; border-color:#ded2c3; font-size:.82rem; background:#fff; }
+.store.retailStore .authCard > .authAccountLink { display:block; width:100%; min-height:42px; padding:10px 0 0; margin:12px 0 0; border:0; background:transparent; color:#a24b18; box-shadow:none; font-size:.8rem; text-align:center; }
+.store.retailStore .authCard .otpBoxes input { width:100%; height:54px; padding:0; text-align:center; font-size:1.4rem; }
+.store .otpBoxes > div { grid-template-columns:repeat(4,minmax(0,54px)); gap:10px; }
+.store .otpBoxes legend { color:#796551; font-size:.83rem; line-height:1.6; margin-bottom:14px; }
+.store .authCard small { font-size:.73rem; font-weight:400; line-height:1.5; color:#85725e; }
+.store .authModeSwitch button:focus-visible,.store .authPasswordField button:focus-visible { outline:2px solid #bd641f; outline-offset:2px; }
+@media(min-width:1000px) {
+ .store.retailStore .authCard .authForm--profile { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+ .store .authForm--profile > .primary,.store .authForm--profile > [role=alert] { grid-column:1/-1; }
+}
+@media(max-width:760px) {
+ .store .authLayout { grid-template-columns:1fr; border-radius:16px; margin-top:0; }
+ .store .authBrand { min-height:0; padding:22px 24px; gap:7px; }
+ .store .authBrandTitle { max-width:none; font-size:1.4rem; line-height:1.35; }
+ .store .authBrandArt,.store .authBrand ul { display:none; }
+ .store.retailStore .authCard { padding:24px; }
+ .store .authSteps li { font-size:.7rem; }
+ .store.retailStore .authCard h2 { margin-top:18px; font-size:1.7rem; }
+ .store .authLead { font-size:.83rem; margin-bottom:22px; }
+}
+@media(prefers-reduced-motion:reduce) { .store .authStep { animation:none; } }
+
+.store .authFieldError { display:block; margin-top:1px; color:#a43624; font:400 .76rem/1.5 var(--font-body); letter-spacing:normal; }
+.store.retailStore .authCard input[aria-invalid=true],.store.retailStore .authCard select[aria-invalid=true],.store.retailStore .authCard .phoneField:has(input[aria-invalid=true]) { border-color:#bd4e3b; background:#fffaf8; }
+.store .otpBoxes > .authFieldError { margin-top:12px; }
+.store .authFormError { grid-column:1/-1; margin:0; padding:12px 14px; border:1px solid #e9bdb3; border-radius:10px; background:#fff3ee; color:#9c3526; font-size:.82rem; line-height:1.6; }

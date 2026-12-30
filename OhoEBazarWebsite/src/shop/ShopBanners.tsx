@@ -19,6 +19,15 @@ function destination(banner: Banner) {
   if (banner.related === "category" && category) return "/shop?category=" + encodeURIComponent(category) + "#catalog";
   return "/shop#catalog";
 }
+function BannerImage({ banner }: { banner: Banner }) {
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  return <div className="shopBannerMedia" style={size ? { aspectRatio: `${size.width} / ${size.height}`, maxWidth: size.width } : undefined}>
+    <img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"} loading="lazy" decoding="async" onLoad={event => {
+      const image = event.currentTarget;
+      if (image.naturalWidth && image.naturalHeight) setSize({ width: image.naturalWidth, height: image.naturalHeight });
+    }} />
+  </div>;
+}
 function BannerRail({ title, banners, sponsored = false }: { title: string; banners: Banner[]; sponsored?: boolean }) {
   const rail = useRef<HTMLDivElement>(null);
   const current = useRef(0);
@@ -65,7 +74,7 @@ function BannerRail({ title, banners, sponsored = false }: { title: string; bann
     <header><h2>{title}</h2></header>
     <div ref={rail} className="shopBannerRail">
       {banners.map((banner, index) => <a key={banner._id} className="shopBanner" href={destination(banner)} tabIndex={active === index ? 0 : -1} aria-hidden={active !== index}>
-        <div className="shopBannerMedia"><img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"} loading="lazy" /></div>
+        <BannerImage banner={banner} />
         <div className="shopBannerCaption"><div>{sponsored && <span>Sponsored</span>}<h3>{banner.title || "Discover local offers"}</h3>{banner.subtitle && <p>{banner.subtitle}</p>}</div><span className="shopBannerCta">{banner.ctaText || "Explore"}<ArrowUpRight size={18} /></span></div>
       </a>)}
     </div>
