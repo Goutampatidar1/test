@@ -388,6 +388,11 @@ exports.updateMe = asyncHandler(async (req, res) => {
   if (bankName !== undefined) {
     vendor.bankName = normalizeOptional(bankName);
   }
+  const accountHolderName = req.body.accountHolderName !== undefined
+    ? req.body.accountHolderName : req.body.account_holder_name;
+  if (accountHolderName !== undefined) {
+    vendor.accountHolderName = normalizeOptional(accountHolderName);
+  }
   if (branchName !== undefined) {
     vendor.branchName = normalizeOptional(branchName);
   }

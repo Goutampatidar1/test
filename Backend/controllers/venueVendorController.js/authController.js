@@ -681,6 +681,11 @@ exports.updateMe = asyncHandler(async (req, res) => {
   }
   if (panNumber !== undefined) venueVendor.panNumber = normalizeOptional(panNumber);
   if (gstNumber !== undefined) venueVendor.gstNumber = normalizeOptional(gstNumber);
+  const accountHolderName = req.body.accountHolderName !== undefined
+    ? req.body.accountHolderName : req.body.account_holder_name;
+  if (accountHolderName !== undefined) {
+    venueVendor.accountHolderName = normalizeOptional(accountHolderName);
+  }
   if (bankName !== undefined) venueVendor.bankName = normalizeOptional(bankName);
   if (branchName !== undefined) venueVendor.branchName = normalizeOptional(branchName);
   if (accountType !== undefined) venueVendor.accountType = accountType;

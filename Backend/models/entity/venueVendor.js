@@ -45,6 +45,7 @@ const venueVendorSchema = new mongoose.Schema(
     gstNumber: { type: String, default: null, trim: true },
 
     // Bank details
+    accountHolderName: { type: String, default: null, trim: true },
     bankName: { type: String, default: null, trim: true },
     branchName: { type: String, default: null, trim: true },
     accountType: { type: String, enum: ACCOUNT_TYPE, default: null },
