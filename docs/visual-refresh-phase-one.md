@@ -52,3 +52,21 @@ User requested more designed fonts. Added self-hosted Berkshire Swash for Englis
 ## Current typography after final user feedback
 
 User requested a simple treatment. Decorative Berkshire Swash/Yatra One overrides were removed from the retail refresh. Headings/product text now use clean Nunito Sans for English and Mukta for Hindi, with restrained weights and clear sizing; Outfit remains for prices. Removed the unused Berkshire package. Colours, layout and flow remain unchanged. Build/lint and desktop/mobile English/Hindi browser checks passed.
+
+## Compact pastel reference treatment
+
+User supplied a category/product grid reference and requested smaller cards in those colours. Category tiles now use the muted beige, peach, blush, sage, yellow and lavender palette, decorative numbering/arrows, existing image/icon data and simple editorial headings. Product image areas are shorter (2:1 desktop, 3:2 mobile), with thin cream borders, quiet concentric-ring decoration and tighter spacing. Existing wishlist buttons, add/view-options actions, quantity controls, prices, seller names, ratings and disabled states remain. Home products stay two columns on mobile and use five at desktop widths from 1280px. Dynamic category/product order and all callbacks remain unchanged; no sample products/images or ratings were created. Existing QR/missing source images remain as stored.
+
+Browser evidence: 320/360/768/1440px, no horizontal page overflow, 44px card actions, existing category filtering and product preview, Hindi toggle, no API writes. Home card heights measured 264/278/297px at 320/360/768px respectively. Screenshots under scratch/visual-refresh/compact-market-*.png. Changes are local pending review.
+
+## Marketplace background
+
+Added a static warm-paper background with soft pastel washes, a fine dot texture and a small arch/ring motif behind the existing category area. CSS only, no additional images, network requests, animation, controls or flow changes. Decoration does not receive pointer events. Desktop/mobile localhost Playwright verified no overflow and unchanged category/product actions; build and lint passed. Previews: market-background-360.png and market-background-1440.png.
+
+## Original illustrated background for sparse desktop rows
+
+The user clarified that the blank right-hand region needs actual visual artwork. Added two original static SVG vignettes (a striped local shopfront and shopping bags/parcels/plant) totalling about 6 KB. CSS places them only beside desktop home product groups with one or two cards; groups with three or more cards and all phone/tablet layouts omit them. Artwork is decorative CSS background content, pointer-transparent, and adds no products, destinations, claims or steps. The fine dot texture was removed from the main backdrop. Build/lint and Playwright checks passed at 360/1440/1920px, including product clicks and omission for populated rows. Preview screenshots: illustrated-bazaar-*.png. These replace the earlier dots-only direction.
+
+## Compact catalogue photo fitting correction
+
+The old square aspect ratio on the inner product-image button exceeded the new short card frame and clipped photos. The button now fills its compact frame with 12px padding and centred object-fit: contain images. Geometry checks confirm the image/button remain within the frame at rest and on hover on 360/1440px, using the actual local Home/Kitchen category. Product click behavior, source images and card dimensions are unchanged. Build and lint passed. Evidence: full-product-images-*.png.

@@ -1016,7 +1016,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                 </a>
               </div>
               <div className="departmentRail categoryGrid">
-                {cats.map((c) => (
+                {cats.map((c, index) => (
                   <button
                     key={c._id}
                     onClick={() => {
@@ -1027,8 +1027,10 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       browse();
                     }}
                   >
+                    <span className="categoryCardNumber" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     <DepartmentArt key={c.image || c._id} name={c.name} image={c.image} />
-                    <span>{categoryName(c.name)}</span>
+                    <span className="categoryCardName">{categoryName(c.name)}</span>
+                    <ArrowUpRight className="categoryCardArrow" size={15} aria-hidden="true" />
                   </button>
                 ))}
               </div>
