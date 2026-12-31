@@ -110,6 +110,8 @@ export async function openAdminEcomOrderInvoicePdf(fetchPdfBlob, orderId) {
  */
 export function openOrderInvoice({ kind, row }) {
   const label = kind === "venue" ? "Booking" : "E-commerce order";
+  const isBooking = kind === "venue";
+  const statusLabel = isBooking && row.orderStatus === "delivered" ? "Completed" : row.orderStatus || "—";
   const items = Array.isArray(row.items) ? row.items : [];
   const user = row.user && typeof row.user === "object" ? row.user : {};
 
@@ -159,20 +161,20 @@ export function openOrderInvoice({ kind, row }) {
     kind === "ecom" ? "Subtotal (after item discounts)" : "Subtotal";
   const venuePayments =
     kind === "venue"
-      ? `${Number(row.tokenAmount) > 0 ? `<div>Booking deposit due (${esc(row.tokenAmountPercentage || 0)}%): <strong>${esc(formatInr(row.tokenAmount))}</strong></div>` : ""}
+      ? `${Number(row.tokenAmount) > 0 ? `<div>Booking deposit${Number(row.tokenAmountPercentage) > 0 ? ` (${esc(row.tokenAmountPercentage)}%)` : ""}: <strong>${esc(formatInr(row.tokenAmount))}</strong></div>` : ""}
          ${Number(row.amountPaid) > 0 ? `<div>Amount paid: <strong>${esc(formatInr(row.amountPaid))}</strong></div>` : ""}
          ${Number(row.remainingAmount) > 0 ? `<div>Remaining: <strong>${esc(formatInr(row.remainingAmount))}</strong></div>` : ""}`
       : "";
 
   const inner = `
-    <h1>Invoice</h1>
+    <h1>${isBooking ? "Booking Invoice" : "Invoice"}</h1>
     <p class="tag">${esc(label)} · ${esc(row.orderNumber || row._id)}</p>
     <dl class="meta">
       <div><dt>Bill to</dt><dd>${esc(user.name || "—")}</dd></div>
       <div><dt>Contact</dt><dd>${esc([user.phone, user.email].filter(Boolean).join(" · ") || "—")}</dd></div>
-      <div><dt>Order status</dt><dd>${esc(row.orderStatus || "—")}</dd></div>
+      <div><dt>${isBooking ? "Booking status" : "Order status"}</dt><dd>${esc(statusLabel)}</dd></div>
       <div><dt>Payment</dt><dd>${esc(row.paymentStatus || "—")} · ${esc(row.paymentMethod || "—")}</dd></div>
-      <div><dt>Date</dt><dd>${esc(formatDate(row.placedAt || row.createdAt))}</dd></div>
+      <div><dt>${isBooking ? "Booked on" : "Date"}</dt><dd>${esc(formatDate(row.placedAt || row.createdAt))}</dd></div>
       <div><dt>Notes</dt><dd>${esc(row.notes || "—")}</dd></div>
     </dl>
     <table><thead>${thead}</thead><tbody>${itemRows}</tbody></table>

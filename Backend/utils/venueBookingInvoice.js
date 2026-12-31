@@ -104,6 +104,7 @@ function buildVenueInvoiceItems(order) {
     return {
       productName: `${item.name || "Venue"}${datePart}${slot}`,
       sku: item.bookingType || "venue",
+      bookingTypeLabel: item.bookingType === "full_day" ? "Full day" : item.bookingType === "hourly" ? "Hourly" : "Venue",
       quantity: item.quantity ?? 1,
       unitPrice: item.unitPrice ?? 0,
       unitPriceLabel: formatInrAmount(item.unitPrice),
@@ -121,6 +122,8 @@ function buildVenueInvoicePayload(order, user, venue, baseUrl) {
   const dateLabel = formatBookingRangeLabel(bookingDates);
   const amounts = computeBookingAmounts(order);
   const items = buildVenueInvoiceItems(order);
+  const bookingStatusLabel = order.orderStatus === "delivered" ? "Completed" : String(order.orderStatus || "").replace(/_/g, " ");
+  const depositLabel = `Booking deposit${amounts.tokenAmountPercentage > 0 ? ` (${amounts.tokenAmountPercentage}%)` : ""}`;
   const paymentMethodLabel =
     PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod ?? "—";
 
@@ -128,7 +131,7 @@ function buildVenueInvoicePayload(order, user, venue, baseUrl) {
     .map(
       (item) => `<tr>
         <td>${escapeHtml(item.productName)}</td>
-        <td>${escapeHtml(item.sku || "—")}</td>
+        <td>${escapeHtml(item.bookingTypeLabel)}</td>
         <td style="text-align:right">${escapeHtml(item.quantity)}</td>
         <td style="text-align:right">${escapeHtml(item.unitPriceLabel)}</td>
         <td style="text-align:right">${escapeHtml(item.totalPriceLabel)}</td>
@@ -140,7 +143,7 @@ function buildVenueInvoicePayload(order, user, venue, baseUrl) {
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Invoice ${escapeHtml(order.orderNumber)}</title>
+  <title>Booking Invoice ${escapeHtml(order.orderNumber)}</title>
   <style>
     body { font-family: system-ui, sans-serif; padding: 24px; color: #111827; max-width: 800px; margin: 0 auto; }
     h1 { font-size: 1.35rem; margin: 0 0 4px; }
@@ -163,12 +166,12 @@ function buildVenueInvoicePayload(order, user, venue, baseUrl) {
     <div><strong>Location</strong><br/>${escapeHtml(formatVenueLocation(venue) || "—")}</div>
     <div><strong>Booking dates</strong><br/>${escapeHtml(dateLabel || "—")}</div>
     <div><strong>Payment</strong><br/>${escapeHtml(order.paymentStatus)} · ${escapeHtml(paymentMethodLabel)}</div>
-    <div><strong>Booking status</strong><br/>${escapeHtml(order.orderStatus)}</div>
-    <div><strong>Date</strong><br/>${escapeHtml(formatOrderPlacedLabel(order.placedAt ?? order.createdAt))}</div>
+    <div><strong>Booking status</strong><br/>${escapeHtml(bookingStatusLabel)}</div>
+    <div><strong>Booked on</strong><br/>${escapeHtml(formatOrderPlacedLabel(order.placedAt ?? order.createdAt))}</div>
   </div>
   <table>
     <thead>
-      <tr><th>Item</th><th>Type</th><th>Qty</th><th>Unit</th><th>Total</th></tr>
+      <tr><th>Service / booking date</th><th>Booking type</th><th>Qty</th><th>Unit</th><th>Total</th></tr>
     </thead>
     <tbody>${itemRows}</tbody>
   </table>
@@ -176,7 +179,7 @@ function buildVenueInvoicePayload(order, user, venue, baseUrl) {
     <div>Venue fee: <strong>${escapeHtml(amounts.venueFeeLabel)}</strong></div>
     ${amounts.discountTotal > 0 ? `<div>Discount: <strong>−${escapeHtml(formatInrAmount(amounts.discountTotal))}</strong></div>` : ""}
     ${amounts.taxTotal > 0 ? `<div>Tax: <strong>${escapeHtml(formatInrAmount(amounts.taxTotal))}</strong></div>` : ""}
-    ${amounts.tokenAmount > 0 ? `<div>Booking deposit due (${escapeHtml(amounts.tokenAmountPercentage)}%): <strong>${escapeHtml(amounts.tokenAmountLabel)}</strong></div>` : ""}
+    ${amounts.tokenAmount > 0 ? `<div>${escapeHtml(depositLabel)}: <strong>${escapeHtml(amounts.tokenAmountLabel)}</strong></div>` : ""}
     ${amounts.amountPaid > 0 ? `<div>Amount paid: <strong>${escapeHtml(amounts.amountPaidLabel)}</strong></div>` : ""}
     ${amounts.remainingAmount > 0 ? `<div>Remaining: <strong>${escapeHtml(amounts.remainingAmountLabel)}</strong></div>` : ""}
     <div class="grand">Total: ${escapeHtml(amounts.grandTotalLabel)}</div>
@@ -187,6 +190,9 @@ function buildVenueInvoicePayload(order, user, venue, baseUrl) {
   const invoiceUrls = resolveVenueInvoiceUrls(order, baseUrl);
 
   return {
+    invoiceType: "venue",
+    invoiceTitle: "Booking Invoice",
+    bookingStatusLabel,
     invoiceNumber: order.orderNumber,
     bookingId: order._id,
     orderId: order._id,

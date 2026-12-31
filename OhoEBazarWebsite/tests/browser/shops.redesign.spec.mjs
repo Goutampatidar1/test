@@ -27,7 +27,7 @@ async function fixture(page, { signedIn = false, empty = false } = {}) {
     } else if (url.pathname.endsWith("/nearby-vendors")) data = [{ _id: vendor, name: "Fixture Bazaar Shop", productCount: 1, coverImage: "/media/qa-shop.svg", city: "Fixture City" }];
     else if (url.pathname.endsWith("/user/auth/me")) data = [{ user: { name: "Fixture customer", city: "Fixture City", subDistrict: "Fixture Tehsil" } }];
     else if (url.pathname.endsWith("/products")) { data = empty ? [] : [product]; total = data.length; }
-    else if (url.pathname.includes("/product-detail/")) data = [{ ...product, description: "Fixture product details" }];
+    else if (url.pathname.includes("/product-detail/")) data = [{ ...product, description: "Fixture product details", similarProducts: Array.from({ length: 8 }, (_, i) => ({ ...product, _id: `ccccccccccccccccccccccc${i}`, name: `Fixture recommendation ${i + 1}` })) }];
     await route.fulfill({ json: { status: true, message: "Fixture", data, pagination: { page: 1, pages: 1, total },
       summary: { subTotal: 0, taxTotal: 0, shippingCharge: 0, grandTotal: 0 } } });
   });
@@ -72,6 +72,19 @@ for (const width of [360, 768, 1440]) {
     await expect(link).toHaveAttribute("href", `/products/${productId}-fixture-cotton-bag`);
     await link.click();
     await expect(page.getByRole("dialog").getByRole("heading", { name: "Fixture Cotton Bag", exact: true })).toBeVisible();
+    const similar = page.getByRole("dialog").getByRole("region", { name: "Similar products" });
+    await expect(similar.getByRole("heading", { name: "You may also like" })).toBeVisible();
+    await similar.scrollIntoViewIfNeeded();
+    const section = await similar.boundingBox();
+    const detail = await page.getByRole("dialog").locator(".detail").boundingBox();
+    const information = await page.getByRole("dialog").locator(".productInformation").boundingBox();
+    expect(section.width).toBeGreaterThan(detail.width * .9);
+    expect(section.y).toBeGreaterThanOrEqual(information.y + information.height - 1);
+    const cards = similar.locator(".homeProductCard");
+    await expect(cards).toHaveCount(8);
+    expect((await cards.first().boundingBox()).width).toBeGreaterThan(width === 360 ? 95 : 180);
+    expect(await similar.evaluate(el => el.scrollWidth > el.clientWidth + 1)).toBe(false);
+    await similar.screenshot({ path: test.info().outputPath(`modal-recommendations-${width}.png`) });
   });
 }
 

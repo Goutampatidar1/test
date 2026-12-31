@@ -82,7 +82,27 @@ test("service invoice separates discount, tax, deposit due, and payments receive
   assert.equal(invoice.summary.totalAmount, 918);
   assert.match(invoice.invoiceHtml, /Discount:/);
   assert.match(invoice.invoiceHtml, /Tax:/);
-  assert.match(invoice.invoiceHtml, /Booking deposit due \(20%\)/);
+  assert.match(invoice.invoiceHtml, /Booking deposit \(20%\)/);
   assert.match(invoice.invoiceHtml, /Remaining:/);
   assert.doesNotMatch(invoice.invoiceHtml, /Token paid/);
+});
+
+test("completed service invoices use booking headers without an invented zero-percent deposit", () => {
+  const invoice = buildVenueInvoicePayload({
+    _id: "venue-completed", orderNumber: "BOOK-FIXTURE", orderStatus: "delivered",
+    paymentStatus: "paid", paymentMethod: "online", createdAt: new Date("2026-12-30T10:00:00Z"),
+    items: [{ name: "Fixture service", bookingDate: "2026-12-30", bookingType: "full_day", quantity: 1, unitPrice: 1200, totalPrice: 1200 }],
+    tokenAmount: 500, tokenAmountPercentage: 0, amountPaid: 1200, remainingAmount: 0,
+    subTotal: 1200, grandTotal: 1200,
+  }, { name: "Fixture Customer" }, { name: "Fixture Venue", city: "Fixture City" }, "");
+  assert.equal(invoice.invoiceType, "venue");
+  assert.equal(invoice.bookingStatusLabel, "Completed");
+  assert.equal(invoice.orderStatus, "delivered", "stored/API status remains compatible");
+  assert.equal(invoice.summary.amountPaid, 1200);
+  assert.equal(invoice.summary.tokenAmount, 500);
+  assert.match(invoice.invoiceHtml, /Booking Invoice/);
+  assert.match(invoice.invoiceHtml, /Booking status<\/strong><br\/>Completed/);
+  assert.match(invoice.invoiceHtml, /Booking type/);
+  assert.match(invoice.invoiceHtml, /Full day/);
+  assert.doesNotMatch(invoice.invoiceHtml, /Order status|SKU|\(0%\)/);
 });

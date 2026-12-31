@@ -53,8 +53,9 @@ function writeInvoicePdfFile(invoiceData, relativePath) {
     const billTo = invoiceData.billTo || {};
     const payment = invoiceData.paymentDetail || {};
     const summary = invoiceData.summary || {};
+    const isBooking = invoiceData.invoiceType === "venue" || !!invoiceData.bookingId;
 
-    doc.fontSize(20).font("Helvetica-Bold").text("Invoice", { align: "left" });
+    doc.fontSize(20).font("Helvetica-Bold").text(isBooking ? "Booking Invoice" : "Invoice", { align: "left" });
     doc.moveDown(0.2);
     doc
       .fontSize(10)
@@ -72,10 +73,16 @@ function writeInvoicePdfFile(invoiceData, relativePath) {
     if (billTo.address) doc.text(billTo.address);
 
     doc.moveDown(0.8);
-    doc.font("Helvetica-Bold").text("Order details");
+    doc.font("Helvetica-Bold").text(isBooking ? "Booking details" : "Order details");
     doc.font("Helvetica");
-    doc.text(`Order: ${invoiceData.orderNumber || "—"}`);
-    doc.text(`Date: ${invoiceData.placedAtLabel || "—"}`);
+    doc.text(`${isBooking ? "Booking" : "Order"}: ${invoiceData.orderNumber || "—"}`);
+    doc.text(`${isBooking ? "Booked on" : "Date"}: ${invoiceData.placedAtLabel || "—"}`);
+    if (isBooking) {
+      doc.text(`Booking status: ${invoiceData.bookingStatusLabel || invoiceData.bookingStatus || "—"}`);
+      if (invoiceData.venue?.name) doc.text(`Venue: ${invoiceData.venue.name}`);
+      if (invoiceData.venue?.location) doc.text(`Location: ${invoiceData.venue.location}`);
+      if (invoiceData.bookingSummary?.dateLabel) doc.text(`Booking dates: ${invoiceData.bookingSummary.dateLabel}`);
+    }
     doc.text(
       `Payment: ${payment.paymentStatus || "—"} · ${payment.paymentMethodLabel || payment.paymentMethod || "—"}`
     );
@@ -83,7 +90,7 @@ function writeInvoicePdfFile(invoiceData, relativePath) {
     doc.moveDown(1);
     const tableTop = doc.y;
     const colX = [48, 220, 280, 340, 410, 490];
-    const headers = ["Item", "SKU", "Qty", "Unit", "Line total"];
+    const headers = isBooking ? ["Service / booking date", "Type", "Qty", "Unit", "Line total"] : ["Item", "SKU", "Qty", "Unit", "Line total"];
 
     doc.font("Helvetica-Bold").fontSize(9);
     headers.forEach((header, index) => {
@@ -94,13 +101,16 @@ function writeInvoicePdfFile(invoiceData, relativePath) {
     doc.font("Helvetica").fontSize(9);
 
     for (const item of invoiceData.items || []) {
-      if (rowY > 700) {
+      const typeLabel = isBooking ? item.bookingTypeLabel || item.sku : item.sku;
+      const rowHeight = Math.max(18, doc.heightOfString(String(item.productName || "—"), { width: 165 }) + 8,
+        doc.heightOfString(String(typeLabel || "—"), { width: 55 }) + 8);
+      if (rowY + rowHeight > 700) {
         doc.addPage();
         rowY = 48;
       }
 
       doc.text(String(item.productName || "—"), colX[0], rowY, { width: 165 });
-      doc.text(String(item.sku || "—"), colX[1], rowY, { width: 55 });
+      doc.text(String(typeLabel || "—"), colX[1], rowY, { width: 55 });
       doc.text(String(item.quantity ?? "—"), colX[2], rowY, { width: 50, align: "right" });
       doc.text(formatPdfInrLabel(item.unitPriceLabel, item.unitPrice), colX[3], rowY, {
         width: 60,
@@ -110,11 +120,12 @@ function writeInvoicePdfFile(invoiceData, relativePath) {
         width: 70,
         align: "right",
       });
-      rowY += 18;
+      rowY += rowHeight;
     }
 
     doc.moveDown(2);
-    const totalsY = Math.max(rowY + 12, doc.y);
+    if (rowY + 200 > 790) { doc.addPage(); rowY = 48; }
+    const totalsY = rowY + 12;
     doc.font("Helvetica").fontSize(10);
     let totalLineY = totalsY;
     const subtotalLabel = summary.discountAlreadyIncluded
@@ -157,10 +168,10 @@ function writeInvoicePdfFile(invoiceData, relativePath) {
     }
     if (Number(summary.tokenAmount) > 0) {
       doc.text(
-        `Booking deposit due (${Number(summary.tokenAmountPercentage) || 0}%): ${formatPdfInrAmount(summary.tokenAmount)}`,
-        360,
+        `Booking deposit${Number(summary.tokenAmountPercentage) > 0 ? ` (${Number(summary.tokenAmountPercentage)}%)` : ""}: ${formatPdfInrAmount(summary.tokenAmount)}`,
+        300,
         totalLineY,
-        { align: "right", width: 180 }
+        { align: "right", width: 240 }
       );
       totalLineY += 16;
     }
