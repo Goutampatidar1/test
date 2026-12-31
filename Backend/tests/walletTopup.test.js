@@ -17,6 +17,10 @@ const { listUserWalletTransactions } = require("../utils/walletTransactionHistor
 const credentials = { key_id: "rzp_test_wallet", key_secret: "wallet_secret_key" };
 
 function mockRazorpayGateway(context, paymentOverrides = {}) {
+  context.mock.method(require("../utils/walletDatabase"), "assertWalletTransactionsSupported", async () => {});
+  // Unit tests mock atomic persistence; rollback/concurrency use the real replica-set integration suite.
+  context.mock.method(mongoose.connection, "transaction", async callback => callback({}));
+  context.mock.method(EcomPaymentClaim, "findById", () => ({ lean: async () => null }));
   context.mock.method(AppConfig, "findOne", () => ({
     select: () => ({
       lean: async () => ({
@@ -140,6 +144,7 @@ test("wallet top-up verifies Razorpay order, signature, capture, and credits bal
     },
   }));
   context.mock.method(EcomPaymentClaim, "findById", () => ({
+    lean: async () => null,
     select: () => ({ lean: async () => null }),
   }));
   context.mock.method(WalletPaymentClaim, "findById", () => ({ lean: async () => null }));
@@ -218,6 +223,7 @@ function setupTopUpSession(context, { claim = null, ecomSession = null } = {}) {
     amount: 500, currency: "INR", status: "initiated" };
   const state = { claim, credits: 0, balance: 100 };
   mockRazorpayGateway(context, { notes: { purpose: "wallet_topup", userId: String(userId) } });
+  context.mock.method(EcomPaymentClaim, "findById", () => ({ lean: async () => state.claim }));
   context.mock.method(WalletTransaction, "findOne", (query) => ({ lean: async () => {
     const match = query.$or.some((part) => Object.entries(part).some(([key, value]) => session[key] === value));
     return match ? { ...session } : null;

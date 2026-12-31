@@ -166,12 +166,19 @@ async function verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, r
   return { paymentId, orderId, amountPaise, currency: "INR", status: "captured", verifiedAt: new Date() };
 }
 
-/** Wallet top-up verification establishes capture, currency, and amount with Razorpay. */
+// Log only operational metadata; provider payloads can contain personal/payment details.
+function logWalletGatewayError(operation, status, code) {
+  console.error("[wallet-razorpay]", { operation, status: Number(status) || 0,
+    code: /^[A-Z0-9_]{1,64}$/.test(String(code || "")) ? code : "PROVIDER_ERROR" });
+}
+
+/** Verify first, then capture authorized wallet payments, including legacy orderless payments. */
 async function verifyCapturedWalletPayment({
   razorpayOrderId = "",
   razorpayPaymentId,
   razorpaySignature = "",
   amountRupees,
+  beforeCapture = async () => {},
 }) {
   const orderId = String(razorpayOrderId || "").trim();
   const paymentId = String(razorpayPaymentId || "").trim();
@@ -193,37 +200,57 @@ async function verifyCapturedWalletPayment({
       keySecret,
     });
   }
-  let response;
-  let payment;
-  try {
-    response = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
-      headers: {
-        Authorization: "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64"),
-        Accept: "application/json",
-      },
-      signal: AbortSignal.timeout(10000),
-    });
-    payment = await response.json();
-  } catch {
-    throw new AppError("Payment verification is temporarily unavailable. Retry wallet verification.", 502);
-  }
-  if (!response.ok) throw new AppError("Payment could not be verified with Razorpay", 502);
   const amountPaise = toPaise(amountRupees);
-  if (
-    payment.id !== paymentId ||
-    (orderId && payment.order_id !== orderId) ||
-    payment.currency !== "INR" ||
-    payment.amount !== amountPaise
-  ) {
-    throw new AppError("Payment does not match this wallet top-up or its amount", 400);
+  const url = "https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId);
+  const headers = { Authorization: "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64"),
+    Accept: "application/json", "Content-Type": "application/json" };
+  async function providerRequest(operation, capture = false) {
+    try {
+      const response = await fetch(url + (capture ? "/capture" : ""), {
+        method: capture ? "POST" : "GET", headers, signal: AbortSignal.timeout(10000),
+        ...(capture ? { body: JSON.stringify({ amount: amountPaise, currency: "INR" }) } : {}),
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        logWalletGatewayError(operation, response.status, payload?.error?.code);
+        throw new AppError("Razorpay wallet payment " + operation + " failed. Retry verification; do not pay again.", 502);
+      }
+      return payload;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      logWalletGatewayError(operation, 0, error?.name === "TimeoutError" ? "TIMEOUT" : "NETWORK_ERROR");
+      throw new AppError("Payment verification is temporarily unavailable. Retry wallet verification; do not pay again.", 502);
+    }
   }
-  if (
-    payment.status !== "captured" ||
-    payment.captured !== true ||
-    Number(payment.amount_refunded || 0) !== 0 ||
-    payment.refund_status
-  ) {
-    throw new AppError("Payment has not been captured or has been refunded", 400);
+  function validate(payment) {
+    if (payment.id !== paymentId || (orderId && payment.order_id !== orderId) ||
+        payment.currency !== "INR" || payment.amount !== amountPaise) {
+      throw new AppError("Payment does not match this wallet top-up or its amount", 400);
+    }
+    if (Number(payment.amount_refunded || 0) !== 0 || payment.refund_status ||
+        !["authorized", "captured"].includes(payment.status)) {
+      throw new AppError("Payment must be authorized or captured and must not be refunded", 400);
+    }
+  }
+  let payment = await providerRequest("fetch");
+  validate(payment);
+  // Check stored ownership and cross-flow reuse BEFORE any financial capture.
+  await beforeCapture({ paymentId, orderId: String(payment.order_id || ""), amountPaise,
+    currency: "INR", notes: payment.notes || {} });
+  if (payment.status === "authorized") {
+    try { payment = await providerRequest("capture", true); }
+    catch (error) {
+      // A concurrent request may have captured it, or the capture response was lost.
+      // Re-fetch authoritative state; never assume a failed request means capture succeeded.
+      const latest = await providerRequest("fetch");
+      validate(latest);
+      if (latest.status !== "captured" || latest.captured !== true) throw error;
+      payment = latest;
+    }
+    validate(payment);
+  }
+  if (payment.status !== "captured" || payment.captured !== true) {
+    throw new AppError("Payment capture is not complete. Retry wallet verification; do not pay again.", 400);
   }
   return {
     paymentId,

@@ -128,6 +128,8 @@ function setupConfirmation(context) {
     gatewayOrderId: "order_synthetic", gatewayPaymentId: "", status: "initiated" };
   const state = { claim: null, legacyWalletClaim: null, walletSession: null, credits: 0,
     ecomAdoptions: 0, notifications: 0, balance: 0 };
+  context.mock.method(mongoose.connection, "transaction", async callback => callback({}));
+  context.mock.method(require("../utils/walletDatabase"), "assertWalletTransactionsSupported", async () => {});
   context.mock.method(Order, "findOne", async () => order);
   context.mock.method(Order, "findOneAndUpdate", async () => {
     order.paymentStatus = "paid";

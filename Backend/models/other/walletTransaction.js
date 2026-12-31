@@ -41,6 +41,9 @@ const walletTransactionSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
+    direction: { type: String, enum: ["credit", "debit"], default: undefined },
+    source: { type: String, default: "" },
+    reference: { type: String, default: "" },
     type: {
       type: String,
       enum: TRANSACTION_TYPES,
