@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
 const express = require('express');
+const crypto = require('crypto');
 const { once } = require('node:events');
 const Order = require('../models/other/order');
 const Transaction = require('../models/other/transaction');
@@ -25,7 +26,7 @@ test('missed online payment callback recovery and delivery OTP', { skip: process
     const user = new mongoose.Types.ObjectId(), other = new mongoose.Types.ObjectId(), admin = new mongoose.Types.ObjectId();
     await User.collection.insertMany([{ _id: user, name: 'Fixture user', status: 'active' }, { _id: other, name: 'Other fixture', status: 'active' }]);
     await Admin.collection.insertOne({ _id: admin, name: 'Fixture admin', status: 'active' });
-    await AppConfig.collection.insertOne({ payment_methods: [{ type: 'online', isActive: true }], payment_gateways: [{ provider: 'razorpay', isActive: true, credentials: { key_id: 'rzp_test_fixture', key_secret: 'fixture_only_secret' } }] });
+    await AppConfig.collection.insertOne({ payment_methods: [{ type: 'online', isActive: true }], payment_gateways: [{ provider: 'razorpay', isActive: true, credentials: { key_id: 'rzp_test_fixture', key_secret: 'fixture_only_secret', webhook_secret: 'webhook_fixture_secret' } }] });
     const payments = new Map(), calls = [];
     t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
       const parsed = new URL(String(url));
@@ -49,7 +50,10 @@ test('missed online payment callback recovery and delivery OTP', { skip: process
       payments.set(gatewayOrderId, { id: gatewayPaymentId, order_id: gatewayOrderId, amount: 10000, currency: 'INR', status: 'captured', captured: true, amount_refunded: 0, refund_status: null, ...overrides });
       return { order, gatewayOrderId, gatewayPaymentId };
     }
-    const app = express(); app.use(express.json());
+    const app = express();
+    app.use('/api/payments/razorpay', require('../routes/razorpayWebhookRoutes'));
+    app.use(express.json());
+    app.use('/user', require('../routes/userRoutes/checkoutRoutes'));
     app.use('/user', require('../routes/userRoutes/ecomOrderRoutes'));
     app.use('/admin/orders/ecom', require('../routes/adminRoutes/ecomOrderRoutes')); app.use(errorHandler);
     server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
@@ -99,6 +103,50 @@ test('missed online payment callback recovery and delivery OTP', { skip: process
       const f = await fixture({}, { paymentStatus: 'paid' });
       await Transaction.updateOne({ order: f.order._id }, { $set: { gatewayPaymentId: f.gatewayPaymentId, status: 'success' } });
       assert.equal(await reconcileEcomPayment(f.order.toObject()), true); assert.equal(await Otp.countDocuments({ order: f.order._id }), 1);
+    });
+    async function webhook(f, event = 'payment.captured', signatureOverride) {
+      const body = JSON.stringify({ event, payload: { payment: { entity: payments.get(f.gatewayOrderId) } } });
+      const signature = signatureOverride ?? crypto.createHmac('sha256', 'webhook_fixture_secret').update(body).digest('hex');
+      const response = await realFetch(base + '/api/payments/razorpay/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Razorpay-Signature': signature }, body });
+      return { status: response.status, body: await response.json() };
+    }
+    await t.test('signed captured event immediately persists paid plus OTP without reopening order', async () => {
+      const f = await fixture(); const response = await webhook(f);
+      assert.equal(response.status, 200); assert.equal(response.body.status, true);
+      assert.equal((await Order.findById(f.order._id)).paymentStatus, 'paid');
+      assert.equal(await Otp.countDocuments({ order: f.order._id }), 1);
+      assert.equal(await Claim.countDocuments({ order: f.order._id }), 1);
+    });
+    await t.test('order.paid event and simultaneous client callback/webhooks are idempotent', async () => {
+      const f = await fixture();
+      const callback = () => realFetch(base + '/user/confirm-order-payment/' + f.order.id, { method: 'POST', headers: { Authorization: `Bearer ${userToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ razorpay_order_id: f.gatewayOrderId, razorpay_payment_id: f.gatewayPaymentId }) });
+      const results = await Promise.all([webhook(f, 'order.paid'), webhook(f), webhook(f), callback()]);
+      assert.ok(results.every(result => result.status === 200));
+      assert.equal(await Otp.countDocuments({ order: f.order._id }), 1); assert.equal(await Claim.countDocuments({ order: f.order._id }), 1);
+    });
+    await t.test('missing/invalid signatures and authorized events cannot update payment', async () => {
+      const f = await fixture(), start = calls.length;
+      assert.equal((await webhook(f, 'payment.captured', '')).status, 401);
+      assert.equal((await webhook(f, 'payment.captured', '0'.repeat(64))).status, 401);
+      assert.equal((await webhook(f, 'payment.authorized')).status, 200);
+      assert.equal(calls.length, start); assert.equal((await Order.findById(f.order._id)).paymentStatus, 'pending');
+      assert.equal(await Otp.countDocuments({ order: f.order._id }), 0);
+    });
+    await t.test('provider verification failure is non-success and event retry finishes payment', async () => {
+      const f = await fixture({ offline: true });
+      assert.equal((await webhook(f)).status, 503);
+      assert.equal((await Order.findById(f.order._id)).paymentStatus, 'pending'); assert.equal(await Otp.countDocuments({ order: f.order._id }), 0);
+      delete payments.get(f.gatewayOrderId).offline;
+      assert.equal((await webhook(f)).status, 200);
+      assert.equal((await Order.findById(f.order._id)).paymentStatus, 'paid'); assert.equal(await Otp.countDocuments({ order: f.order._id }), 1);
+    });
+    await t.test('webhook signature does not bypass capture/amount checks or cancelled state', async () => {
+      for (const payment of [{ amount: 9999 }, { currency: 'USD' }, { status: 'authorized', captured: false }, { amount_refunded: 1 }]) {
+        const f = await fixture(payment); assert.equal((await webhook(f)).status, 503);
+        assert.equal((await Order.findById(f.order._id)).paymentStatus, 'pending'); assert.equal(await Otp.countDocuments({ order: f.order._id }), 0);
+      }
+      const cancelled = await fixture({}, { orderStatus: 'cancelled' });
+      assert.equal((await webhook(cancelled)).status, 200); assert.equal((await Order.findById(cancelled.order._id)).paymentStatus, 'pending');
     });
     await t.test('unauthenticated/foreign reads cannot trigger provider requests or change another order', async () => {
       const f = await fixture(), start = calls.length;

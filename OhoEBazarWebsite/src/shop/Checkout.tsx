@@ -194,7 +194,13 @@ export default function Checkout({
         const paid = pending.current.proof || await collectPayment(order);
         pending.current.proof = paid;
         savePendingPayment(token, pending.current);
-        await request("/user/confirm-order-payment/" + encodeURIComponent(order.orderId), token, paid);
+        const confirmation = await request<{ paymentStatus: string; deliveryOtp?: { otp?: string } }>(
+          "/user/confirm-order-payment/" + encodeURIComponent(order.orderId), token, paid,
+        );
+        const confirmed = confirmation.data[0];
+        if (confirmed?.paymentStatus !== "paid" || !confirmed.deliveryOtp?.otp) {
+          throw Error(translate("Payment confirmation and delivery code are not ready yet. Verify this payment again; do not pay again.", "भुगतान की पुष्टि और डिलीवरी कोड अभी तैयार नहीं हैं। इसी भुगतान को फिर सत्यापित करें; दोबारा भुगतान न करें।"));
+        }
         pending.current = null;
         savePendingPayment(token, null);
         setAwaitingPayment("");
@@ -202,7 +208,9 @@ export default function Checkout({
       onPlaced(id);
     } catch (e) {
       setError(
-        pending.current
+        pending.current?.proof
+          ? (e as Error).message + translate(" Your payment proof is saved. Choose Verify payment to retry confirmation; do not pay again.", " आपके भुगतान का प्रमाण सुरक्षित है। पुष्टि के लिए भुगतान सत्यापित करें चुनें; दोबारा भुगतान न करें।")
+          : pending.current
           ? (e as Error).message + translate(" Your order ", " आपका ऑर्डर ") + (pending.current.orderNumber || "") + translate(" is saved and waiting for payment. Press Retry payment to pay now.", " सहेजा गया है और भुगतान बाकी है। भुगतान करने के लिए फिर से भुगतान करें दबाएँ।")
           : (e as Error).message +
               translate(" Check your order history before retrying if the connection was interrupted.", " कनेक्शन टूटने पर दोबारा कोशिश करने से पहले अपने ऑर्डर देखें।"),

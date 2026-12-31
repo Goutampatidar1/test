@@ -16,6 +16,8 @@ app.use(require("./utils/appLinks")());
 
 app.use(cors());
 
+app.use("/api/payments/razorpay", require("./routes/razorpayWebhookRoutes"));
+
 const jsonParser = express.json();
 app.use((req, res, next) => {
   jsonParser(req, res, (err) => {
