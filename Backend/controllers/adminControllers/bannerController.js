@@ -510,3 +510,4 @@ exports.deleteBanner = asyncHandler(async (req, res) => {
   await Banner.findByIdAndDelete(banner._id);
   res.json({ message: "Banner deleted" });
 });
+
