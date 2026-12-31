@@ -660,7 +660,8 @@ async function confirmEcomOrderPayment(userId, orderId, body = {}, options = {})
   if (transaction.gatewayPaymentId && transaction.gatewayPaymentId !== razorpayPaymentId) {
     throw new AppError("A different payment is already bound to this order", 409);
   }
-  const proof = await verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, razorpaySignature, amountRupees: order.grandTotal });
+  const proof = await verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, razorpaySignature,
+    amountRupees: order.grandTotal, timeoutMs: options.paymentVerificationTimeoutMs ?? 10000 });
   const reused = await Transaction.findOne({ gatewayPaymentId: razorpayPaymentId, type: "payment", order: { $ne: order._id } }).lean();
   if (reused) throw new AppError("This payment belongs to another order", 409);
   // Preserve the fence for wallet rows created before claims shared a namespace.

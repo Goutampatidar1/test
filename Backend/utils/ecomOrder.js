@@ -548,7 +548,10 @@ function toOrderDetailPayload(order, options = {}) {
 }
 
 async function getOrderDetail(userId, orderId, baseUrl) {
-  const order = await loadUserOrder(userId, orderId);
+  let order = await loadUserOrder(userId, orderId);
+  if (await require("./ecomPaymentRecovery").reconcileEcomPayment(order)) {
+    order = await loadUserOrder(userId, orderId);
+  }
   const productMap = await hydrateOrderProducts(order);
   const vendor = await hydratePrimaryVendor(order, productMap);
   const deliveryOtpRecord = await getDeliveryOtpForOrder(order._id);

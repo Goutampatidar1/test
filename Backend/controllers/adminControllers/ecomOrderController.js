@@ -281,6 +281,9 @@ exports.listOrders = asyncHandler(async (req, res) => {
 
 exports.getOrderById = asyncHandler(async (req, res) => {
   assertObjectId(req.params.id);
+  const stored = await Order.findById(req.params.id).lean();
+  if (!stored) throw new AppError("Order not found", 404);
+  await require("../../utils/ecomPaymentRecovery").reconcileEcomPayment(stored);
   const order = await loadAdminOrderDetail(req, req.params.id);
   res.json({ order });
 });

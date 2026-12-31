@@ -134,7 +134,7 @@ async function verifyRazorpayCheckoutPayment({
 }
 
 /** Normal ecommerce confirmation must establish capture and the stored order amount. */
-async function verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, razorpaySignature, amountRupees }) {
+async function verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, razorpaySignature, amountRupees, timeoutMs = 10000 }) {
   const orderId = String(razorpayOrderId || "").trim();
   const paymentId = String(razorpayPaymentId || "").trim();
   if (!/^order_[a-zA-Z0-9]+$/.test(orderId) || !/^pay_[a-zA-Z0-9]+$/.test(paymentId)) {
@@ -149,7 +149,7 @@ async function verifyCapturedEcomPayment({ razorpayOrderId, razorpayPaymentId, r
   try {
     response = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
       headers: { Authorization: "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64"), Accept: "application/json" },
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     payment = await response.json();
   } catch {
@@ -236,12 +236,37 @@ async function verifyCapturedWalletPayment({
   };
 }
 
+/** Recover a missed client callback using only the gateway order stored by checkout. */
+async function findCapturedEcomPayment(razorpayOrderId, amountRupees) {
+  const orderId = String(razorpayOrderId || "").trim();
+  if (!/^order_[a-zA-Z0-9]+$/.test(orderId)) throw new AppError("Invalid stored Razorpay order", 409);
+  const { keyId, keySecret } = await getRazorpayCredentials();
+  let response, payload;
+  try {
+    response = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}/payments`, {
+      headers: { Authorization: "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64"), Accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    });
+    payload = await response.json();
+  } catch {
+    throw new AppError("Payment verification is temporarily unavailable", 502);
+  }
+  if (!response.ok || !Array.isArray(payload.items)) throw new AppError("Payment could not be verified with Razorpay", 502);
+  const amount = toPaise(amountRupees);
+  const matches = payload.items.filter(payment => /^pay_[a-zA-Z0-9]+$/.test(payment.id || "") &&
+    payment.order_id === orderId && payment.currency === "INR" && payment.amount === amount &&
+    payment.status === "captured" && payment.captured === true && Number(payment.amount_refunded || 0) === 0 && !payment.refund_status);
+  if (matches.length > 1) throw new AppError("Multiple captured payments require support review", 409);
+  return matches[0]?.id || null;
+}
+
 module.exports = {
   getRazorpayCredentials,
   createRazorpayOrder,
   verifyRazorpayPaymentSignature,
   verifyRazorpayCheckoutPayment,
   verifyCapturedEcomPayment,
+  findCapturedEcomPayment,
   verifyCapturedWalletPayment,
   toPaise,
 };
