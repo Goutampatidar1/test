@@ -17,7 +17,7 @@ function buildRatingReviewPayload(productId, saved, stats, meta = {}) {
   };
 }
 
-/** Create rating + review (first time) or full replace if already exists */
+/** Create a rating once; existing submissions are immutable. */
 exports.createProductReview = asyncHandler(async (req, res) => {
   assertObjectId(req.params.productId, "Invalid product id");
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { request } from "./api";
 import AccountFeedback from "./AccountFeedback";
+import SavedProductReview from "./SavedProductReview";
 import "./order-review.css";
 
 type Review = { rating: number; review?: string };
@@ -15,20 +16,26 @@ export default function OrderReview({ productId, token, name }: { productId: str
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ message: string; success: boolean } | null>(null);
   const [retry, setRetry] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     const ac = new AbortController();
-    setLoading(true); setError("");
+    setLoading(true); setError(""); setSaved(null); setLoadFailed(false);
     void request<Review>("/user/product-review/" + productId, token, undefined, ac.signal)
       .then(response => { if (!ac.signal.aborted) { const row = response.data[0] || null; setSaved(row); setRating(row?.rating || 0); setReview(row?.review || ""); setLoading(false); } })
-      .catch(failure => { if (!ac.signal.aborted) { setError(failure.message); setLoading(false); } });
+      .catch(failure => { if (!ac.signal.aborted) { setError(failure.message); setLoadFailed(true); setLoading(false); } });
     return () => ac.abort();
   }, [productId, token, retry]);
   if (loading) return <p role="status">Loading your rating…</p>;
+  if (loadFailed) return <p role="alert">{error} <button type="button" onClick={() => setRetry(value => value + 1)}>Reload review</button></p>;
+  if (saved) return <>
+    <SavedProductReview rating={saved.rating} review={saved.review} />
+    {feedback && <AccountFeedback title={feedback.success ? "Review saved" : "Review could not be saved"} message={feedback.message} success={feedback.success} onClose={() => setFeedback(null)} />}
+  </>;
   return <details className="orderReview">
-    <summary><Star size={17} aria-hidden="true" />{saved ? `Edit your rating (${saved.rating}/5)` : "Rate this product"}</summary>
+    <summary><Star size={17} aria-hidden="true" />Rate this product</summary>
     {error && !busy && <p role="alert">{error} <button type="button" onClick={() => setRetry(value => value + 1)}>Reload review</button></p>}
     <form aria-label={"Review " + name} onSubmit={async event => {
-      event.preventDefault(); if (busy || !rating) return;
+      event.preventDefault(); if (busy || !rating || saved) return;
       setBusy(true); setError(""); setNotice("");
       try {
         const response = await request<Review>("/user/product-review/" + productId, token, { rating, review: review.trim() });
@@ -36,7 +43,13 @@ export default function OrderReview({ productId, token, name }: { productId: str
         if (!row) throw Error("Your review could not be confirmed. Please reload and try again.");
         setSaved(row); setRating(row.rating); setReview(row.review || ""); setNotice("Your rating and review have been saved.");
         setFeedback({ message: "Your rating and review have been saved.", success: true });
-      } catch (failure) { setError((failure as Error).message); setFeedback({ message: (failure as Error).message, success: false }); }
+      } catch (failure) {
+        setError((failure as Error).message);
+        setFeedback({ message: (failure as Error).message, success: false });
+        // A retry or another screen may already have saved the immutable review.
+        const current = await request<Review>("/user/product-review/" + productId, token).catch(() => null);
+        if (current?.data[0]) setSaved(current.data[0]);
+      }
       finally { setBusy(false); }
     }}>
       <fieldset disabled={busy}><legend>Your rating</legend><div className="orderReviewStars">
@@ -46,7 +59,7 @@ export default function OrderReview({ productId, token, name }: { productId: str
         </label>)}
       </div></fieldset>
       <label className="orderReviewText">Your review (optional)<textarea value={review} onChange={event => setReview(event.target.value)} maxLength={1000} rows={3} disabled={busy} /></label>
-      <button className="primary" type="submit" disabled={busy || !rating}>{busy ? "Saving…" : saved ? "Update review" : "Submit review"}</button>
+      <button className="primary" type="submit" disabled={busy || !rating}>{busy ? "Saving…" : "Submit review"}</button>
       {notice && <p role="status">{notice}</p>}
     </form>
     {feedback && <AccountFeedback title={feedback.success ? "Review saved" : "Review could not be saved"} message={feedback.message} success={feedback.success} onClose={() => setFeedback(null)} />}

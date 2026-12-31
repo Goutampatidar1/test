@@ -11,3 +11,8 @@
 .orderReview textarea { width: 100%; min-width: 0; resize: vertical; padding: 12px; border: 1px solid #d9c8b6; border-radius: 10px; color: #30251c; background: white; font: inherit; }
 .orderReview .primary { width: fit-content; min-height: 44px; padding: 10px 18px; }
 .orderReview p { overflow-wrap: anywhere; }
+.savedProductReview { margin-top:14px; padding:14px 16px; border:1px solid #e4d7c8; border-radius:12px; background:#fffaf3; color:#6e401f; overflow-wrap:anywhere; }
+.savedProductReview > p { margin:0; line-height:1.5; }
+.savedProductReview > p:first-child { display:flex; align-items:center; gap:8px; }
+.savedProductReview > p + p { margin-top:8px; white-space:pre-wrap; color:#4f453b; }
+.savedProductReview > small { display:block; margin-top:6px; color:#746658; font-size:12px; }

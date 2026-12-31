@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { request } from "./api";
 import { useStoreI18n } from "../i18n/LanguageProvider";
+import SavedProductReview from "./SavedProductReview";
 
 type SavedReview = { rating: number; review?: string };
 
@@ -21,6 +22,8 @@ export default function ReviewForm({
   const [version, retry] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
+    setSaved(null);
     request<SavedReview>(
       "/user/product-review/" + productId,
       token,
@@ -54,9 +57,10 @@ export default function ReviewForm({
         )}
       </p>
     );
+  if (saved) return <SavedProductReview rating={saved.rating} review={saved.review} />;
   return (
     <details className="reviewEditor">
-      <summary>{saved ? translate("Edit your review", "अपनी समीक्षा बदलें") : translate("Write a review", "समीक्षा लिखें")}</summary>
+      <summary>{translate("Write a review", "समीक्षा लिखें")}</summary>
       <form
         className="formGrid"
         onSubmit={async (event) => {
@@ -70,12 +74,16 @@ export default function ReviewForm({
           setBusy(true);
           setMessage("");
           try {
-            await request("/user/product-review/" + productId, token, review);
-            setSaved(review);
+            const response = await request<SavedReview>("/user/product-review/" + productId, token, review);
+            const savedReview = response.data[0];
+            if (!savedReview) throw Error("Your review could not be confirmed. Please reload and try again.");
+            setSaved(savedReview);
             setMessage("Your review has been saved.");
             onSaved();
           } catch (error) {
             setMessage((error as Error).message);
+            const current = await request<SavedReview>("/user/product-review/" + productId, token).catch(() => null);
+            if (current?.data[0]) { setSaved(current.data[0]); onSaved(); }
           } finally {
             setBusy(false);
           }
@@ -86,7 +94,7 @@ export default function ReviewForm({
           <select
             name="rating"
             required
-            defaultValue={saved?.rating ?? ""}
+            defaultValue=""
             disabled={busy}
           >
             <option value="" disabled>
@@ -105,7 +113,7 @@ export default function ReviewForm({
             name="review"
             rows={4}
             maxLength={1000}
-            defaultValue={saved?.review || ""}
+            defaultValue=""
             disabled={busy}
           />
         </label>

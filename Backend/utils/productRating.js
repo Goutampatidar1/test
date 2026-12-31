@@ -134,38 +134,22 @@ async function saveProductRatingReview(userId, productId, { rating, review }, { 
     user: normalizedUserId,
     product: normalizedProductId,
   }).lean();
-  const hasRating = rating !== undefined && rating !== null && rating !== "";
-  const hasReview = review !== undefined && review !== null;
-
-  if (!existing && !hasRating) {
-    throw new AppError("Rating is required to submit a review", 400);
+  if (existing) {
+    throw new AppError("You have already rated this product. Ratings cannot be edited", 409, "PRODUCT_ALREADY_RATED");
   }
-
-  if (partial && !existing) {
-    throw new AppError("Review not found. Submit rating first", 404);
+  if (partial) throw new AppError("Review not found. Submit rating first", 404);
+  const normalizedRating = parseRatingInput(rating);
+  const normalizedReview = parseReviewInput(review);
+  let doc;
+  try {
+    doc = await ProductRating.create({ user: normalizedUserId, product: normalizedProductId,
+      rating: normalizedRating, review: normalizedReview });
+  } catch (error) {
+    if (error.code === 11000) {
+      throw new AppError("You have already rated this product. Ratings cannot be edited", 409, "PRODUCT_ALREADY_RATED");
+    }
+    throw error;
   }
-
-  if (partial && !hasRating && !hasReview) {
-    throw new AppError("Provide rating or review to update", 400);
-  }
-
-  const normalizedRating = hasRating ? parseRatingInput(rating) : existing.rating;
-  const normalizedReview = hasReview ? parseReviewInput(review) : (existing?.review ?? "");
-
-  const doc = await ProductRating.findOneAndUpdate(
-    { user: normalizedUserId, product: normalizedProductId },
-    {
-      $set: {
-        rating: normalizedRating,
-        review: normalizedReview,
-      },
-      $setOnInsert: {
-        user: normalizedUserId,
-        product: normalizedProductId,
-      },
-    },
-    { upsert: true, new: true, runValidators: true }
-  ).lean();
 
   const stats = await syncProductRatingStats(productId);
   return {
@@ -183,16 +167,9 @@ async function upsertProductRating(userId, productId, { rating, review }) {
 }
 
 async function deleteProductRating(userId, productId) {
-  const deleted = await ProductRating.findOneAndDelete({
-    user: toObjectId(userId),
-    product: toObjectId(productId),
-  }).lean();
-  if (!deleted) {
-    return { deleted: false, stats: null };
-  }
-
-  const stats = await syncProductRatingStats(productId);
-  return { deleted: true, stats };
+  const existing = await ProductRating.exists({ user: toObjectId(userId), product: toObjectId(productId) });
+  if (existing) throw new AppError("Submitted ratings cannot be deleted or replaced", 409, "PRODUCT_ALREADY_RATED");
+  return { deleted: false, stats: null };
 }
 
 async function getUserProductRating(userId, productId) {
