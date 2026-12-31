@@ -29,19 +29,19 @@ test("@e2e catalogue quick add stays on the catalogue and keeps card and header 
   await expect(page.locator(".cardCartQuantity strong")).toHaveText("1");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL(/\/shop$/);
-  await page.getByRole("button", { name: "Increase quantity: QA card product", exact: true }).click();
+  await page.locator("#catalog").getByRole("button", { name: "Increase quantity: QA card product", exact: true }).click();
   await expect(page.locator(".cardCartQuantity strong")).toHaveText("2");
   await page.reload();
   await expect(page.locator(".cardCartQuantity strong")).toHaveText("2");
-  await page.getByRole("button", { name: "Increase quantity: QA card product", exact: true }).click();
+  await page.locator("#catalog").getByRole("button", { name: "Increase quantity: QA card product", exact: true }).click();
   await expect(page.locator(".cardCartQuantity strong")).toHaveText("3");
-  await expect(page.getByRole("button", { name: "Increase quantity: QA card product", exact: true })).toBeDisabled();
+  await expect(page.locator("#catalog").getByRole("button", { name: "Increase quantity: QA card product", exact: true })).toBeDisabled();
   await expect(page.locator(".bagButton")).toContainText("3");
   for (const quantity of [2, 1]) {
-    await page.getByRole("button", { name: "Decrease quantity: QA card product", exact: true }).click();
+    await page.locator("#catalog").getByRole("button", { name: "Decrease quantity: QA card product", exact: true }).click();
     await expect(page.locator(".cardCartQuantity strong")).toHaveText(String(quantity));
   }
-  await page.getByRole("button", { name: "Decrease quantity: QA card product", exact: true }).click();
+  await page.locator("#catalog").getByRole("button", { name: "Decrease quantity: QA card product", exact: true }).click();
   await expect(page.getByRole("button", { name: "Add to cart: QA card product", exact: true })).toBeVisible();
   expect(writes.map(row => row.quantity)).toEqual([1, 2, 3, 2, 1, 0]);
 });
@@ -58,7 +58,7 @@ test("@e2e minimum order quantity applies to card add and removal", async ({ pag
   const writes = await setup(page, { minimum: 2 });
   await page.getByRole("button", { name: "Add to cart: QA card product", exact: true }).click();
   await expect(page.locator(".cardCartQuantity strong")).toHaveText("2");
-  await page.getByRole("button", { name: "Decrease quantity: QA card product", exact: true }).click();
+  await page.locator("#catalog").getByRole("button", { name: "Decrease quantity: QA card product", exact: true }).click();
   await expect(page.locator(".cardCartQuantity")).toHaveCount(0);
   expect(writes.map(row => row.quantity)).toEqual([2, 0]);
 });

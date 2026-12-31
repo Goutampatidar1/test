@@ -34,6 +34,7 @@ import OrderConfirmation from "./OrderConfirmation";
 import OrderHistory, { type HistoryRow } from "./OrderHistory";
 import ShopNavigation from "./ShopNavigation";
 import ShopBanners from "./ShopBanners";
+import ShopDetails from "./ShopDetails";
 import { NearbyShops, CategoryCollections, HomeProductCard, RecentlyViewed } from "./HomeCollections";
 import MarketFooter from "./MarketFooter";
 import AccountProfile from "./AccountProfile";
@@ -995,8 +996,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
           onBag={() => open("bag")}
         />
         {location.pathname === "/reels" ? <ShopReels /> : !pageLabel && <main id="shopping-main">
-          <ShopBanners token={token} areaParams={catalogArea} city={area?.city} section="regular" />
-          {cats.length > 0 && (
+          {seller ? <ShopDetails key={seller} vendorId={seller} /> : <ShopBanners token={token} areaParams={catalogArea} city={area?.city} section="regular" />}
+          {!seller && cats.length > 0 && (
             <section
               id="departments"
               className="departmentWalk"
@@ -1036,7 +1037,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
               </div>
             </section>
           )}
-          <NearbyShops areaParams={catalogArea} />
+          {!seller && <NearbyShops areaParams={catalogArea} />}
           {location.pathname === "/" && !category && !query && !seller && !onlySaved && <div className="homeCollectionFeedback">
             {cardNotice && <p role="status">{cardNotice}</p>}
             {cardError && <p role="alert">{cardError}</p>}
@@ -1052,8 +1053,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             )}
             <div className="catalogTitle">
               <div>
-                <h2>
-                  {onlySaved
+                <h2 id={seller ? "shop-products-heading" : undefined} tabIndex={seller ? -1 : undefined}>
+                  {seller ? translate("Our Products", "हमारे उत्पाद") : onlySaved
                     ? translate("Saved products", "सहेजे उत्पाद")
                     : query.trim()
                       ? translate("Search results", "खोज के नतीजे")
@@ -1346,8 +1347,8 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
             </div>
             {studio.length > 6 && <button className="textBtn" aria-expanded={showAllStudio} aria-controls="studio-preview-products" onClick={() => setShowAllStudio(value => !value)}>{showAllStudio ? "Show fewer previews" : "Explore all " + studio.length + " previews"} <ChevronRight size={16} aria-hidden="true" /></button>}
           </section>}
-          <RecentlyViewed products={viewed} renderProduct={renderHomeProduct} />
-          <ShopBanners token={token} areaParams={catalogArea} city={area?.city} section="sponsored" />
+          {!seller && <RecentlyViewed products={viewed} renderProduct={renderHomeProduct} />}
+          {!seller && <ShopBanners token={token} areaParams={catalogArea} city={area?.city} section="sponsored" />}
           <ul className="trustStrip" aria-label="Why shop with OHO E-Bazar">
             <li><Banknote aria-hidden="true" /><span><b>{translate("Cash on delivery", "कैश ऑन डिलीवरी")}</b>{translate("Pay when it arrives", "डिलीवरी पर भुगतान करें")}</span></li>
             <li><ShieldCheck aria-hidden="true" /><span><b>{translate("Secure payments", "सुरक्षित भुगतान")}</b>{translate("UPI, cards and net banking", "UPI, कार्ड और नेट बैंकिंग")}</span></li>
@@ -1440,7 +1441,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                         {detailState === "ready" && stock != null && stock > 0 && <span className="productStock"><span aria-hidden="true" />{translate("In stock", "स्टॉक में उपलब्ध")}</span>}
                       </p>
                       {detailSaving > 0 && <p className="detailSavings" role="status">Save {currency(detailSaving)} <span>per item</span></p>}
-                      {product.vendor?.name && <a className="detailVendor" href={"/shop?vendor=" + product.vendor._id + "#catalog"}><Store size={21} aria-hidden="true" /><span><small>Sold by</small><strong>{product.vendor.name}</strong></span><ArrowUpRight size={18} aria-hidden="true" /></a>}
+                      {product.vendor?.name && <a className="detailVendor" href={"/shop?vendor=" + encodeURIComponent(product.vendor._id)}><Store size={21} aria-hidden="true" /><span><small>Sold by</small><strong>{product.vendor.name}</strong></span><ArrowUpRight size={18} aria-hidden="true" /></a>}
                       {product.variantType === "multi" && (
                         <label>{translate("Variant", "विकल्प")}<select
                             value={sku}

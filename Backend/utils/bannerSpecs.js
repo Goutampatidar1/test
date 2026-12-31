@@ -1,15 +1,19 @@
 const ALLOWED_TARGET_TYPES = new Set(["ecom", "venue", "user"]);
 const ALLOWED_RELATED_TYPES = new Set(["none", "category", "product", "vendor"]);
 
-/** Shared mobile carousel size — admin, ecom vendor, and venue vendor banners. */
+/** High-resolution recommendation; legacy mobile uploads keep the same acceptance rules. */
 const MOBILE_BANNER_SPEC = {
-  recommendedWidth: 339,
-  recommendedHeight: 128,
+  recommendedWidth: 2600,
+  recommendedHeight: 1000,
   aspectRatio: 2.6,
   aspectTolerance: 0.12,
   minWidth: 280,
   minHeight: 90,
 };
+
+// Banner artwork is displayed across wide/high-density screens. Do not apply
+// the old 1600x900 / quality-82 product-image budget to these uploads.
+const BANNER_IMAGE_OPTIONS = Object.freeze({ maxWidth: 3840, maxHeight: 2688, quality: 95 });
 
 const BANNER_SPECS = {
   ecom: {
@@ -84,6 +88,7 @@ module.exports = {
   ALLOWED_RELATED_TYPES,
   BANNER_SPECS,
   MOBILE_BANNER_SPEC,
+  BANNER_IMAGE_OPTIONS,
   normalizeTargetType,
   normalizeRelatedType,
   validateBannerDimensions,

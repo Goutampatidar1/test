@@ -1,14 +1,14 @@
-/** Same mobile carousel size as admin Banner Management (ecom / user / vendor). */
+/** Wide artwork for web and mobile; existing mobile-sized uploads remain accepted. */
 export const VENDOR_BANNER_SPEC = {
-  recommendedWidth: 339,
-  recommendedHeight: 128,
+  recommendedWidth: 2600,
+  recommendedHeight: 1000,
   aspectRatio: 2.6,
   aspectTolerance: 0.12,
   minWidth: 280,
   minHeight: 90,
 };
 
-export const VENDOR_BANNER_HINT = "Use 339×128 px (2.6:1). Minimum 280×90 px.";
+export const VENDOR_BANNER_HINT = "For sharp website banners, upload the original at 2600×1000 px (2.6:1) or larger. Small mobile images will look blurry on desktop. Minimum 280×90 px remains supported.";
 
 function isAspectRatioValid(width, height, spec = VENDOR_BANNER_SPEC) {
   const ratio = width / height;

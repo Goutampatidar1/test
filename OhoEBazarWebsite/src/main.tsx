@@ -1,4 +1,5 @@
 import "./styles/tokens.css";
+import "./styles/inner-pages.css";
 import { Component, lazy, StrictMode, Suspense, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { productIdFromPath } from "./lib/store-routes";

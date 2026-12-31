@@ -48,10 +48,11 @@ async function setup(page, mode) {
   await page.route(/\/api\/user\/checkout\/validate$/, r => r.fulfill(json([{ orderAllowed: true, totals: summary }])));
   await page.route(/\/api\/user\/confirm-order-payment\//, (r) => {
     calls.confirm.push({ url: r.request().url(), body: r.request().postDataJSON() });
-    r.fulfill(json([{ ...order, requiresPayment: false }]));
+    r.fulfill(json([{ ...order, requiresPayment: false, paymentStatus: "paid", deliveryOtp: { otp: "1234" } }]));
   });
   await page.goto("/?panel=bag");
   await page.getByRole("button", { name: /^Checkout/ }).click();
+  await page.getByRole("button", { name: "I Agree & Proceed", exact: true }).click();
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(page.getByRole("main", { name: "Checkout" })).toBeVisible();
   await page.getByLabel("UPI, card or net banking").check();

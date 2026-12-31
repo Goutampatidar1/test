@@ -144,8 +144,8 @@ test("@e2e account opens wallet, filters history, and verifies Razorpay top-up",
   await setupWalletMocks(page);
   await page.goto("/account");
 
-  await expect(page.locator(".accountWalletCard")).toContainText("₹250");
-  await page.getByRole("button", { name: /Add money & history/i }).click();
+  await expect(page.locator(".accountSidebar nav").getByRole("button", { name: /Wallet/ })).toContainText("₹250");
+  await page.locator(".accountSidebar nav").getByRole("button", { name: /Wallet/ }).click();
 
   await expect(page.getByRole("heading", { name: "Wallet & transactions" })).toBeVisible();
   await expect(page.locator(".walletBalanceCard__amount")).toHaveText("₹250");
@@ -213,8 +213,8 @@ test("@e2e login and registration show the feedback popup on OTP send and sign-i
   await expect(popup).toContainText("Welcome back!");
   await popup.getByRole("button", { name: "OK", exact: true }).click();
 
-  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
-  await expect(page.locator(".accountWalletCard")).toContainText("₹100");
+  await expect(page.getByRole("heading", { name: "Your details", exact: true })).toBeVisible();
+  await expect(page.locator(".accountSidebar nav").getByRole("button", { name: /Wallet/ })).toContainText("₹100");
 });
 
 test("@a11y wallet page has no serious or critical axe violations", async ({ page }) => {

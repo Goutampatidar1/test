@@ -1,0 +1,161 @@
+/* Shared visual treatment for existing commerce pages. No layout is hidden or
+   reordered; native controls, page actions and status meanings stay intact. */
+.store.retailStore .retailPage {
+  --page-purple:#5b2a86;
+  --page-muted:#716079;
+  --page-line:#eadfeb;
+  position:relative;
+  isolation:isolate;
+  width:min(1280px,calc(100% - clamp(32px,6vw,96px)));
+  padding-block:24px 64px;
+  color:#30243a;
+}
+.store.retailStore .retailPage::before {
+  content:""; position:absolute; inset:0 -3vw; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse at 95% 0%,#e9ddf780,transparent 42%),radial-gradient(ellipse at 0% 25%,#ffe7ce80,transparent 36%);
+}
+.store.retailStore .retailPage .retailBack {
+  min-height:44px; padding:10px 16px; margin:0 0 24px; border:1px solid #e8d6eb; border-radius:999px;
+  color:#674079; background:#ffffffd9; box-shadow:0 3px 12px #5b2a8606; font-size:.9rem;
+}
+.store.retailStore .retailPage :is(.ordersPage,.walletPage) { max-width:none; margin-top:0; color:#30243a; }
+.store.retailStore .retailPage :is(.ordersHeading,.walletHeading),
+.store.retailStore .retailPage > h2,
+.store.retailStore .checkout > h2 {
+  position:relative; padding:clamp(22px,3vw,36px); margin:0 0 24px; border:1px solid #ecdbe7; border-radius:24px;
+  background:radial-gradient(circle at 92% 0%,#f0dff4 0,transparent 38%),linear-gradient(115deg,#fff0dc,#fff1ee 52%,#f5edfb);
+  box-shadow:0 8px 24px #653b8007;
+}
+.store.retailStore .retailPage :is(.ordersHeading h2,.walletHeading h2),
+.store.retailStore .retailPage > h2,.store.retailStore .checkout > h2 { color:var(--page-purple); font:600 clamp(28px,3.3vw,42px)/1.2 var(--font-display); letter-spacing:-.025em; }
+.store.retailStore .retailPage :is(.ordersEyebrow,.walletEyebrow) { color:#8a401d; font-size:11px; font-weight:700; letter-spacing:.12em; }
+.store.retailStore .retailPage :is(.ordersHeading p:last-child,.walletHeading p:last-child) { color:#705970; line-height:1.6; }
+.store.retailStore .ordersHeading__icon { width:72px; height:72px; color:#7a389d; border:1px solid #e4c9eb; background:#ffffffb8; border-radius:22px; box-shadow:0 6px 18px #6436810a; transform:rotate(-5deg); }
+.store.retailStore .retailPage :is(h3,h4) { color:#452454; }
+
+/* Orders: compact cards, distinct states and a calm, readable toolbar. */
+.store.retailStore .ordersToolbar { gap:16px; padding:16px; margin-bottom:24px; border:1px solid var(--page-line); border-radius:20px; background:#ffffffc9; box-shadow:0 5px 18px #5b2a8605; }
+.store.retailStore .ordersFilters { padding:4px; gap:4px; border:0; border-radius:999px; background:#f4edf9; }
+.store.retailStore .ordersFilters button { min-height:44px; border:0; border-radius:999px; padding:10px 16px; color:#684e78; background:transparent; font-size:13px; font-weight:600; }
+.store.retailStore .ordersFilters button[aria-pressed=true] { color:#fff; background:#5b2a86; box-shadow:0 4px 10px #5b2a8620; }
+.store.retailStore .ordersPage label.ordersSearch { border-color:#e2d5e8; background:#fff; min-height:48px; }
+.store.retailStore .ordersSearch input { color:#382442; font-size:14px; }
+.store.retailStore .ordersResultCount { color:#73607b; font-weight:600; padding-left:4px; }
+.store.retailStore .ordersList { gap:20px; }
+.store.retailStore .ordersPage .orderCard { border:1px solid #e7dbea; border-radius:20px; background:#fff; box-shadow:0 6px 22px #5b2a8608; transition:transform 200ms ease,box-shadow 200ms ease,border-color 200ms ease; }
+.store.retailStore .orderCard__top { padding:16px 20px; background:linear-gradient(100deg,#faf5ff,#fff8f1); border-bottom-color:#eee3ef; }
+.store.retailStore .orderCard__top strong { color:#5b2a86; font-weight:700; }
+.store.retailStore .orderCard__body { gap:16px; padding:20px; }
+.store.retailStore .orderCard__image { width:80px; height:80px; border-radius:16px; border-color:#e5dbed; background:#f5eefb; }
+.store.retailStore .orderCard__image img { object-fit:contain; background:#faf6ff; }
+.store.retailStore .orderCard__product h3 { color:#392443; font-size:16px; line-height:1.4; }
+.store.retailStore .orderCard__amount strong { font-size:22px; color:#5b2a86; letter-spacing:-.02em; }
+.store.retailStore .orderCard__footer { min-height:48px; padding:12px 20px; color:#7f3d1c; background:#fff7ee; border-top-color:#f2e5da; font-size:13px; }
+.store.retailStore .ordersPage .orderBadge { padding:6px 10px; background:#fff0d1; color:#815012; font-size:11px; }
+.store.retailStore .ordersPage .orderBadge[data-tone=done] { background:#e1f4eb; color:#1b694b; }
+.store.retailStore .ordersPage .orderBadge[data-tone=move] { background:#e8edff; color:#4058a1; }
+.store.retailStore .ordersPage .orderBadge[data-tone=stop] { background:#ffe9ec; color:#a32c4d; }
+.store.retailStore .orderPanel { border-color:var(--page-line); border-radius:20px; background:#fff; box-shadow:0 5px 22px #5b2a8607; }
+.store.retailStore .orderPanel__title > svg { color:#8d4ca1; }
+.store.retailStore .orderJourney__lead { background:linear-gradient(100deg,#fff1db,#fff7ed); border-bottom-color:#f0ddc8; }
+.store.retailStore .orderJourney__lead[data-tone=done] { background:linear-gradient(100deg,#e2f5ed,#f3faf4); border-bottom-color:#d6e9df; }
+.store.retailStore .orderJourney__lead[data-tone=stop] { background:linear-gradient(100deg,#ffe8ec,#fff5ef); border-bottom-color:#f0d5dd; }
+.store.retailStore .orderDeliveryCode { background:#eef9f4; border-color:#cee8dd; border-radius:16px; }
+.store.retailStore .orderPayment dd { color:#40234f; }
+.store.retailStore .orderPayment .orderPayment__total { background:#faf4ff; border-radius:12px; padding:14px; }
+
+/* Existing cart, delivery and payment fields retain their layout and actions. */
+.store.retailStore .retailPage :is(.retailCartItems,.retailCartSummary,.checkoutDelivery,.checkoutPayment,.accountSidebar,.accountContent,.walletTopUpCard,.walletHistory) {
+  border:1px solid var(--page-line); border-radius:22px; background:#fff; box-shadow:0 6px 24px #5b2a8608;
+}
+.store.retailStore .retailPage :is(.retailCartSummary,.checkoutPayment) { background:linear-gradient(160deg,#fff,#fcf6ff); border-top:3px solid #c694d4; }
+.store.retailStore .bagSpread { border-color:#f1ddc8; background:linear-gradient(115deg,#fff0d9,#fff4ed); border-radius:18px; }
+.store.retailStore .retailCartItems .line { padding:20px 16px; border-color:#ece1ed; border-radius:16px; }
+.store.retailStore .retailCartItems .line + .line { margin-top:12px; }
+.store.retailStore .retailPage .receiptTotals > div:last-child { color:#5b2a86; font-weight:700; }
+.store.retailStore .retailPage .checkoutDelivery .choice { padding:18px; border-color:#e8deed; border-radius:16px; background:#fff; }
+.store.retailStore .retailPage .checkout .choice:has(input:checked) { border-color:#a875be; background:#f7effd; box-shadow:0 0 0 1px #c49ad738; }
+.store.retailStore .retailPage :is(.checkoutAddressAction,.accountAddressActions button,.accountAddress button,.ordersOutline,.ordersOutline:disabled,.ordersBack,.walletRefreshBtn,.walletGhostBtn) { border-color:#e1cee9; background:#faf5ff; color:#683585; border-radius:999px; }
+
+/* Profile, saved addresses and authentication. */
+.store.retailStore .accountSidebar { padding:20px; }
+.store.retailStore .accountIdentity { padding:10px 4px 22px; border-bottom-color:#eaddf0; }
+.store.retailStore .accountIdentity strong { color:#5b2a86; }
+.store.retailStore .accountIdentityPhoto,.store.retailStore .accountPhotoPreview { background:#f1e8fa; border:2px solid #e6d4f0; }
+.store.retailStore .accountSidebar nav :is(a,button) { border-radius:14px; min-height:48px; color:#61466e; }
+.store.retailStore .accountSidebar nav [aria-current=page] { background:linear-gradient(110deg,#f1e4fb,#fff0e4); color:#5b2a86; }
+.store.retailStore .accountContent { border-top:3px solid #d4b0e3; }
+.store.retailStore .accountContent > h2 { color:#5b2a86; }
+.store.retailStore .accountAddress { border-color:#e8dbed; background:#fbf8fe; border-radius:16px; }
+.store.retailStore .accountPhotoUpload { background:#faf0ff; border-color:#e7cfee; color:#743e8b; border-radius:999px; }
+.store.retailStore .authLayout { border:1px solid #eadbe8; border-radius:24px; box-shadow:0 12px 40px #5b2a8610; }
+.store.retailStore .authBrand { background:linear-gradient(135deg,#fff0d6,#ffe9e9 65%,#ede2f8); }
+.store.retailStore .authBrandTitle { color:#502576; }
+.store.retailStore .authCard { background:#fff; }
+
+/* Wallet totals and history use the same purple/teal palette as the homepage. */
+.store.retailStore .walletBalanceCard { border:1px solid #cce6df; border-radius:22px; background:radial-gradient(circle at 95% 0%,#bce8dd,transparent 55%),linear-gradient(135deg,#e8f8f0,#eaf4ff); box-shadow:0 6px 24px #187b6810; }
+.store.retailStore .walletBalanceCard__amount { color:#502576; font-size:clamp(36px,4.2vw,54px); }
+.store.retailStore .walletBalanceCard__icon { background:#ffffffc9; color:#167a68; border-color:#c4e2d9; }
+.store.retailStore .walletQuickPills button { min-height:44px; border-color:#e7d8ec; background:#faf6ff; color:#613782; border-radius:999px; }
+.store.retailStore .walletQuickPills button.selected { background:#5b2a86; border-color:#5b2a86; color:#fff; }
+.store.retailStore .walletTabs { background:#f3edf9; border-color:#e7d8ed; border-radius:999px; padding:4px; }
+.store.retailStore .walletTabs button { min-height:44px; border-radius:999px; color:#644a73; }
+.store.retailStore .walletTabs button[aria-pressed=true] { background:#5b2a86; color:#fff; }
+.store.retailStore .walletHistory__head { border-bottom-color:#ece1ef; }
+.store.retailStore .walletTxn { border-color:#ece1ef; background:#fff; border-radius:16px; }
+
+/* Consistent form surfaces and clear keyboard focus, scoped off the homepage. */
+.store.retailStore .retailPage :is(input:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=range]),select,textarea) { border-color:#dfd1e6; border-radius:12px; background:#fff; color:#38263f; font-family:var(--font-body); }
+.store.retailStore .retailPage :is(input[type=radio],input[type=checkbox]) { accent-color:#703596; }
+.store.retailStore .retailPage .primary { min-height:48px; border-radius:999px; padding:12px 22px; background:#ff6b35; border:1px solid #ff6b35; color:#271d18; font-weight:700; box-shadow:0 5px 14px #f76c3520; }
+.store.retailStore .retailPage :is(a,button,input,select,textarea,summary):focus-visible { outline:3px solid #734299; outline-offset:3px; }
+.store.retailStore .retailPage :is(.ordersEmpty,.ordersLoading,.walletEmpty,.empty) { border-color:#e7d9eb; background:linear-gradient(135deg,#fff,#fcf5ff); border-radius:22px; }
+.store.retailStore .retailPage :is(.ordersEmpty,.walletEmpty,.empty) > svg { color:#9765b4; }
+.store.retailStore .retailPage .detail > div { border-color:#e5d6e9; border-radius:22px; background:#fff; box-shadow:0 8px 30px #5b2a8608; }
+.store.retailStore .retailPage .detail .productSummary { color:#6c5a74; }
+.store.retailStore .retailPage .detail :is(h1,h2) { color:#502576; }
+.store.retailStore .retailPage .detailVendor { border-color:#e6d5ed; border-radius:16px; background:#faf4ff; }
+.store.retailStore .retailPage .detail details { border-color:#ebdeef; }
+.store.retailStore .reelsEmpty { padding:clamp(24px,5vw,64px); border-radius:24px; background:linear-gradient(120deg,#fff1df,#f6edfc); color:#5b2a86; }
+
+/* Standalone referral and All India pages keep their current destinations. */
+body .refPage,body .indiaPage { background:#fff9f3; color:#33263b; }
+body .refPage .refHero,body .indiaPage .indiaHero { background:radial-gradient(ellipse at 100% 0%,#e7d7f7,transparent 55%),linear-gradient(120deg,#fff0d8,#ffeef0); border:1px solid #eddae7; border-radius:24px; }
+body .refPage :is(h1,h2,h3),body .indiaPage :is(h1,h2,h3) { color:#5b2a86; }
+body .refPage :is(.refRewardCard,.refRules,.refProgrammeTerms,.refDashboard),body .indiaPage .indiaCard { border-color:#e8d9ed; border-radius:20px; background:#fff; box-shadow:0 6px 22px #5b2a8608; }
+body .refPage :is(.refPrimary,.refPrimary:disabled),body .indiaPage .indiaPrimary { background:#ff6b35; border-color:#ff6b35; color:#271d18; border-radius:999px; }
+
+@media(min-width:1100px) { .store.retailStore .ordersList { grid-template-columns:repeat(2,minmax(0,1fr)); }.store.retailStore .ordersList > .ordersResultCount { grid-column:1/-1; } }
+@media(max-width:767px) {
+  .store.retailStore .retailPage { width:calc(100% - 32px); padding-top:16px; padding-bottom:88px; }
+  .store.retailStore .retailPage :is(.ordersHeading,.walletHeading),.store.retailStore .retailPage > h2,.store.retailStore .checkout > h2 { padding:22px 20px; border-radius:20px; }
+  .store.retailStore .ordersHeading__icon { width:52px; height:52px; border-radius:16px; }
+  .store.retailStore .ordersHeading { gap:12px; align-items:flex-start; }
+  .store.retailStore .ordersToolbar { padding:12px; border-radius:18px; gap:12px; }
+  .store.retailStore .ordersFilters { width:100%; border-radius:16px; display:grid; grid-template-columns:1fr 1fr; }
+  .store.retailStore .ordersFilters button { padding:9px 8px; font-size:12px; }
+  .store.retailStore .ordersPage label.ordersSearch { width:100%; border-radius:12px; }
+  .store.retailStore .ordersSearch input { width:100%; }
+  .store.retailStore .orderCard__top { gap:10px; padding:14px 16px; }
+  .store.retailStore .orderCard__body { padding:16px; gap:12px; }
+  .store.retailStore .orderCard__image { width:64px; height:64px; }
+  .store.retailStore .orderCard__footer { padding-inline:16px; }
+  .store.retailStore .orderCard__amount strong { font-size:20px; }
+  .store.retailStore .orderPanel { padding:20px; }
+  .store.retailStore .orderPanel.orderJourney { padding:0; }
+  .store.retailStore .accountSidebar { padding:16px; }
+}
+@media(hover:hover) and (pointer:fine) {
+  .store.retailStore .ordersPage .orderCard:hover { border-color:#c294d5; box-shadow:0 10px 28px #5b2a8612; transform:translateY(-2px); }
+  .store.retailStore .retailPage .primary:hover { background:#f45b26; border-color:#f45b26; }
+}
+@media(prefers-reduced-motion:reduce) { .store.retailStore .ordersPage .orderCard { transition:none; transform:none; } }
+@media(max-width:480px) {
+  body :is(.refPage,.indiaPage) .bar { gap:4px; padding-inline:12px; }
+  body :is(.refPage,.indiaPage) .bar .brand { flex:0 0 54px; width:54px; min-width:0; padding:3px; }
+  body :is(.refPage,.indiaPage) .bar .brand img { width:48px; max-width:100%; }
+  body :is(.refPage,.indiaPage) .barTools { gap:2px; min-width:0; margin-left:auto; }
+  body :is(.refPage,.indiaPage) .barTools > button { flex-shrink:0; padding-inline:0; width:44px; min-width:44px; }
+  body :is(.refPage,.indiaPage) .barTools .navLanguageToggle { flex-basis:88px; width:88px; min-width:88px; }
+}

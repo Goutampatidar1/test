@@ -8,6 +8,7 @@ type Banner = {
   subtitle?: string; ctaText?: string; related?: string; relatedId?: string;
   category?: string | { _id: string }; categoryId?: string; ownerType?: string; targetType?: string;
   targetProductId?: string; productId?: string; targetVendorId?: string; vendorId?: string;
+  imageWidth?: number; imageHeight?: number;
 };
 function destination(banner: Banner) {
   const product = banner.targetProductId || banner.productId || (banner.related === "product" ? banner.relatedId : "");
@@ -18,12 +19,14 @@ function destination(banner: Banner) {
   if (banner.related === "category" && category) return "/shop?category=" + encodeURIComponent(category) + "#catalog";
   return "/shop#catalog";
 }
-function BannerImage({ banner }: { banner: Banner }) {
+function BannerImage({ banner, sponsored, first }: { banner: Banner; sponsored: boolean; first: boolean }) {
   return <div className="shopBannerMedia">
-    <img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"} loading="lazy" decoding="async" />
+    <img src={photo(banner.image || banner.bannerImage || banner.bannerUrl)} alt={banner.title || "Shop offer"}
+      width={banner.imageWidth || (sponsored ? 2600 : 1200)} height={banner.imageHeight || (sponsored ? 1000 : 600)}
+      loading={!sponsored && first ? "eager" : "lazy"} fetchPriority={!sponsored && first ? "high" : "auto"} decoding="async" />
   </div>;
 }
-function BannerRail({ title, banners }: { title: string; banners: Banner[] }) {
+function BannerRail({ title, banners, sponsored = false }: { title: string; banners: Banner[]; sponsored?: boolean }) {
   const rail = useRef<HTMLDivElement>(null);
   const current = useRef(0);
   const [active, setActive] = useState(0);
@@ -62,11 +65,11 @@ function BannerRail({ title, banners }: { title: string; banners: Banner[] }) {
     return () => clearInterval(timer);
   }, [reducedMotion, focused, visible, banners.length]);
   if (!banners.length) return null;
-  return <section className="shopBanners" aria-label={title} aria-roledescription="carousel"
+  return <section className={"shopBanners" + (sponsored ? " shopBanners--sponsored" : "")} aria-label={title} aria-roledescription="carousel"
     onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
     <div ref={rail} className="shopBannerRail">
       {banners.map((banner, index) => <a key={banner._id} className="shopBanner" href={destination(banner)} tabIndex={active === index ? 0 : -1} aria-hidden={active !== index}>
-        <BannerImage banner={banner} />
+        <BannerImage banner={banner} sponsored={sponsored} first={index === 0} />
       </a>)}
     </div>
     {banners.length > 1 && <div className="shopBannerDots" role="group" aria-label="Choose banner">
@@ -92,5 +95,5 @@ export default function ShopBanners({ token, areaParams, city = "", section = "a
       .catch(() => {});
     return () => controller.abort();
   }, [token, areaParams, city, section]);
-  return <><BannerRail title="Offers for you" banners={regular} /><BannerRail title="Sponsored shops" banners={sponsored} /></>;
+  return <><BannerRail title="Offers for you" banners={regular} /><BannerRail title="Sponsored shops" banners={sponsored} sponsored /></>;
 }

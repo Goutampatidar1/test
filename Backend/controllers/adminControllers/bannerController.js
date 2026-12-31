@@ -12,6 +12,7 @@ const {
   normalizeTargetType,
   normalizeRelatedType,
   assertBannerUploadDimensions,
+  BANNER_IMAGE_OPTIONS,
 } = require("../../utils/bannerSpecs");
 const Product = require("../../models/other/product");
 const Vendor = require("../../models/entity/vendor");
@@ -179,7 +180,7 @@ function readContentFields(body) {
 async function normalizeBannerUpload(req) {
   const file = getMulterUploadFile(req);
   if (!file) return null;
-  const meta = await normalizeImageFile(file, { maxWidth: 1600, maxHeight: 900 });
+  const meta = await normalizeImageFile(file, BANNER_IMAGE_OPTIONS);
   return meta ? { imageWidth: meta.width, imageHeight: meta.height } : null;
 }
 
