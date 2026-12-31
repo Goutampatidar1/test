@@ -52,6 +52,11 @@ async function resolveFcmToken(recipientType, recipientId) {
   return row?.fcm_id ? String(row.fcm_id).trim() : "";
 }
 
+function logDriverPushFailure(type, reason) {
+  // No device tokens, customer details, Firebase credential paths or raw error messages.
+  console.warn("[delivery-push]", { type, reason });
+}
+
 async function deliverNotification({
   recipientType,
   recipientId,
@@ -78,18 +83,34 @@ async function deliverNotification({
 
   const fcmToken = await resolveFcmToken(recipientType, recipientId);
   if (fcmToken) {
-    await sendFcmNotification(fcmToken, {
-      title,
-      body: message,
-      data: {
-        type,
-        orderId: String(order?._id ?? ""),
-        orderNumber: String(order?.orderNumber ?? ""),
-        orderStatus: String(orderStatus || order?.orderStatus || ""),
-        notificationId: String(notification._id),
-        ...(routing ? { ...routing, orderId: routing.orderId || "", referenceId: routing.referenceId || "" } : {}),
-      },
-    });
+    try {
+      const result = await sendFcmNotification(fcmToken, {
+        title,
+        body: message,
+        data: {
+          type,
+          orderId: String(order?._id ?? ""),
+          orderNumber: String(order?.orderNumber ?? ""),
+          orderStatus: String(orderStatus || order?.orderStatus || ""),
+          notificationId: String(notification._id),
+          ...(recipientType === "deliveryBoy" ? {
+            event: String(metadata.event || ""), linkPath: String(metadata.linkPath || ""),
+            referenceId: String(order?._id ?? ""),
+          } : {}),
+          ...(routing ? { ...routing, orderId: routing.orderId || "", referenceId: routing.referenceId || "" } : {}),
+        },
+      });
+      if (recipientType === "deliveryBoy" && result?.sent === false) {
+        const reason = /^messaging\/[a-z-]+$/.test(result.reason || "") ? result.reason
+          : result.result ? "push_failed" : "firebase_unavailable";
+        logDriverPushFailure(type, reason);
+      }
+    } catch (error) {
+      if (recipientType !== "deliveryBoy") throw error;
+      logDriverPushFailure(type, "push_exception");
+    }
+  } else if (recipientType === "deliveryBoy") {
+    logDriverPushFailure(type, "missing_token");
   }
 
   return notification;
@@ -160,6 +181,28 @@ async function notifyOrderStatusUpdated(order, { previousStatus, newStatus, sour
 
   const statusLabel = formatOrderStatusLabel(next);
   const orderNumber = order.orderNumber || String(order._id);
+
+  // The assigned driver was omitted from status broadcasts. Send independently
+  // before customer/vendor fan-out so their failures cannot suppress this push.
+  if (next === "shipped" && source !== "delivery") {
+    const drivers = new Set();
+    const addDriver = value => { if (value) drivers.add(String(value._id || value)); };
+    addDriver(order.deliveryBoy);
+    for (const row of order.vendorFulfillments || []) {
+      if (String(row.status || "").toLowerCase() !== "cancelled") addDriver(row.deliveryBoy);
+    }
+    const results = await Promise.allSettled([...drivers].map(driverId => deliverNotification({
+      recipientType: "deliveryBoy", recipientId: toObjectId(driverId),
+      type: "delivery_order_status_updated", title: "Order out for delivery",
+      message: `Order ${orderNumber} is now out for delivery. Open the order for delivery details.`,
+      order, orderStatus: next,
+      metadata: { event: "delivery_order_status_updated", previousStatus: prev, newStatus: next,
+        source, linkPath: `/orders/${order._id}` },
+    })));
+    if (results.some(result => result.status === "rejected")) {
+      logDriverPushFailure("delivery_order_status_updated", "notification_storage_failed");
+    }
+  }
 
   await deliverNotification({
     recipientType: "user",

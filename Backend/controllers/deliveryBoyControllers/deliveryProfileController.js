@@ -6,6 +6,7 @@ const { deleteUploadFileByPublicUrl } = require("../../utils/deleteUploadFile");
 const { sendSuccess } = require("../../utils/apiResponse");
 const { normalizePhone } = require("../../utils/phone");
 const { resolveDeliveryUploadPath } = require("../../utils/deliveryUploadFiles");
+const { readDeliveryFcmToken } = require("../../utils/deliveryFcmToken");
 
 const PROFILE_IMAGE_FIELDS = ["file", "profileImage", "profile_image"];
 const AADHAAR_CARD_FIELDS = ["aadhaarCard", "aadharCard", "aadhar_card", "aadhaar_card"];
@@ -151,6 +152,8 @@ exports.updateProfile = asyncHandler(async (req, res) => {
   const uploadedPaths = [uploadedProfileImage, uploadedAadhaarFront, uploadedAadhaarBack].filter(Boolean);
 
   try {
+    const deviceToken = readDeliveryFcmToken(body);
+    if (deviceToken !== undefined) deliveryBoy.fcm_id = deviceToken;
     if (nameRaw !== undefined) {
       const name = normalizeRequired(nameRaw);
       if (!name) {

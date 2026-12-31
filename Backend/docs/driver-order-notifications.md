@@ -1,0 +1,19 @@
+# Driver assignment and dispatch notifications
+
+Assignment already queued `delivery_order_assigned` after saving the assigned driver, but Firebase failures were silently discarded. The status notification fan-out omitted drivers entirely. Driver profile updates also ignored refreshed Firebase tokens.
+
+The existing assignment route retains its behavior and inbox type. A transition to `shipped` (the persisted Out for delivery status), initiated by admin/vendor/system, now stores `delivery_order_status_updated` for assigned drivers and sends the same notification through Firebase. Root and active fulfillment driver references are deduplicated; cancelled fulfillment drivers are excluded. Driver-originated and unchanged statuses do not produce an extra driver alert. Existing customer/vendor notifications remain in place. Driver sends happen independently before customer/vendor fan-out, so a customer inbox failure cannot suppress the driver push.
+
+Driver push data keeps `type`, `orderId`, `orderNumber`, `orderStatus`, `notificationId` and adds `event`, `referenceId`, `linkPath`. IDs are MongoDB order IDs; `linkPath` follows the existing `/orders/:id` convention. In-app notifications remain available through the existing authenticated driver notifications endpoint even if Firebase is unavailable. No routing, assignment eligibility, delivery-state, payment or OTP rules changed.
+
+Existing driver registration/login/refresh/profile endpoints accept `fcm_id` and the compatible `fcmToken` / `fcm_token` aliases. Omitted tokens preserve the saved value; an explicit empty/null token clears it. Token values must be strings up to 4096 characters without internal whitespace. Profile/auth updates remain scoped to the authenticated driver (or the account whose password/refresh token was verified). No new endpoint or mobile screen was added.
+
+`[delivery-push]` warnings expose only notification type and a sanitized reason: `missing_token`, `firebase_unavailable`, a Firebase `messaging/...` code, `push_failed`, `push_exception` or `notification_storage_failed`. Device tokens, credentials, private paths and customer details are excluded. Assignment/status success does not falsely mean that a device received the notification; failures do not roll back the saved assignment or erase the inbox item.
+
+## Verification
+
+`RUN_DRIVER_NOTIFICATION_DB_TEST=1 node --test tests/driverOrderNotifications.test.js` uses a disposable loopback MongoDB database and mocks Firebase delivery. Tests cover actual admin assignment and status routes, vendor dispatch, inbox ownership, unchanged-status suppression, reassignment, rotated-token persistence in profile/login/refresh, malformed/unauthenticated updates, recipient deduplication, failure isolation, missing tokens and failed/unconfigured Firebase. Unexpected external fetches are blocked. Existing backend tests must also pass before release.
+
+Observed local result: 281 backend tests passed, zero failed. One optional wallet-capture replica-set integration suite was skipped in this run; its replica set was stopped after the preceding wallet task. Driver integration tests and the other enabled isolated database suites ran successfully. No website or mobile source changed.
+
+No live driver record, Firebase project, device or production configuration was accessed. After a separately authorized deployment, verify the target driver's fresh token is saved, the backend Firebase credentials belong to the app's project, and the device permits notifications. Perform assignment then Out for delivery with an authorized test order, check the recipient's inbox, and inspect sanitized delivery warnings if the phone does not receive the push. Local mocked success does not establish actual Firebase/device delivery. Serverless/process shutdown can still interrupt the existing in-process notification queue; no durable worker or new infrastructure was introduced.

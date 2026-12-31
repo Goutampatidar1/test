@@ -18,6 +18,7 @@ const { normalizePhone } = require("../../utils/phone");
 const { resolveOtpForPhone, otpExpiryDate, isOtpExpired, OTP_TTL_MS, devOnlyOtp } = require("../../utils/otp");
 
 const MIN_CHANGE_PASSWORD_LENGTH = 8;
+const { readDeliveryFcmToken } = require("../../utils/deliveryFcmToken");
 const OTP_PURPOSE_FORGOT_PASSWORD = "delivery_forgot_password";
 const RESEND_COOLDOWN_MS = 30 * 1000;
 
@@ -156,7 +157,7 @@ function authSuccessResponse(req, res, statusCode, message, deliveryBoy) {
 }
 
 exports.login = asyncHandler(async (req, res) => {
-  const { email, password, fcm_id } = req.body;
+  const { email, password } = req.body;
   if (!email || !password) {
     throw new AppError("Email and password are required", 400);
   }
@@ -175,8 +176,9 @@ exports.login = asyncHandler(async (req, res) => {
 
   assertDeliveryBoyCanLogin(deliveryBoy);
 
-  if (fcm_id !== undefined) {
-    deliveryBoy.fcm_id = fcm_id;
+  const deviceToken = readDeliveryFcmToken(req.body);
+  if (deviceToken !== undefined) {
+    deliveryBoy.fcm_id = deviceToken;
     await deliveryBoy.save();
   }
 
@@ -207,6 +209,11 @@ exports.refresh = asyncHandler(async (req, res) => {
 
   assertDeliveryBoyCanLogin(deliveryBoy);
 
+  const deviceToken = readDeliveryFcmToken(req.body);
+  if (deviceToken !== undefined) {
+    deliveryBoy.fcm_id = deviceToken;
+    await deliveryBoy.save();
+  }
   const tokens = issueAuthTokens(deliveryBoy);
   sendSuccess(res, "Token refreshed", tokens);
 });

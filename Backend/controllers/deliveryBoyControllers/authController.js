@@ -7,6 +7,7 @@ const { toPublicProfile } = require("../../utils/toPublicProfile");
 const { deleteUploadFileByPublicUrl } = require("../../utils/deleteUploadFile");
 const mobileAuth = require("./deliveryMobileAuth");
 const profileController = require("./deliveryProfileController");
+const { readDeliveryFcmToken } = require("../../utils/deliveryFcmToken");
 
 const DELIVERY_UPLOAD_DIR = "delivery";
 
@@ -36,7 +37,6 @@ exports.register = asyncHandler(async (req, res) => {
     phone,
     dob,
     gender,
-    fcm_id,
     city,
     address,
     profileImage,
@@ -76,7 +76,7 @@ exports.register = asyncHandler(async (req, res) => {
       phone,
       dob,
       gender,
-      fcm_id,
+      fcm_id: readDeliveryFcmToken(req.body),
       city: city ?? null,
       address: address ?? null,
       profileImage: uploaded.profileImage ?? profileImage,
