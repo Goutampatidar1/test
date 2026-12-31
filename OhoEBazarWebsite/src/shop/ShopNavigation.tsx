@@ -159,6 +159,7 @@ export default function ShopNavigation(p: Props) {
       <header className="bar" data-top={chrome.top} data-hidden={chrome.hidden}>
         <a className="brand" href="/" aria-label={translate("OHO E-Bazar home", "ओहो ई-बाज़ार होम")}>
           <img src="/oho-logo.png" alt="OHO E-Bazar" width="80" height="42" />
+          <span className="brandTagline">Shop the bazaar.</span>
         </a>
         <form
           className="navDesktopSearch"

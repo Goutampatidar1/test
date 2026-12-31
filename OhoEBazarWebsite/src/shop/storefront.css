@@ -367,3 +367,19 @@
 .store .barTools .navLanguageToggle:focus-visible { outline:3px solid #a6420c; outline-offset:3px; }
 @media(max-width:600px) { .store .barTools .navLanguageToggle { flex-basis:100px; width:100px; min-width:100px; font-size:13px; } }
 @media(prefers-reduced-motion:reduce) { .store .barTools .navLanguageToggleThumb { transition:none; } }
+.store .catalogRefine { display:flex; align-items:flex-end; flex-wrap:wrap; gap:16px; margin:0 0 26px; padding:20px; border:1px solid #e6d9ca; border-radius:18px; background:#fffdf9; box-shadow:0 4px 18px #392b1b04; }
+.store .catalogRefine > label { display:flex; flex:0 1 220px; flex-direction:column; align-items:stretch; gap:8px; min-width:160px; color:#72604e; font-size:13px; font-weight:600; line-height:1.4; }
+.store .catalogRefine select { box-sizing:border-box; width:100%; max-width:none; min-height:48px; padding:10px 14px; border:1px solid #decfbd; border-radius:10px; background:#fff; color:#30261e; font:500 15px/1.4 var(--font-body); cursor:pointer; }
+.store .catalogRefine > button { min-height:48px; padding:10px 16px; border:1px solid #ecd3ba; border-radius:10px; background:#fff4e8; color:#a4470e; font:600 14px/1.4 var(--font-body); }
+.store .catalogRefine > button:hover { background:#ffe8cf; }
+.store .catalogRefine > small { align-self:flex-end; display:inline-flex; align-items:center; min-height:48px; margin-left:auto; color:#776653; font-size:14px; white-space:nowrap; }
+.store .catalogRefine select:focus-visible, .store .catalogRefine > button:focus-visible { outline:2px solid #bd5212; outline-offset:3px; }
+.store .filters .pills { gap:8px; }
+.store .filters .pills button { min-height:44px; padding:10px 18px; border-radius:999px; font-size:14px; }
+.store .filters .pills button.selected { border-color:#d36c26; background:#fff0de; color:#9a3f09; }
+.store .filterSheet { max-height:calc(100dvh - 24px); overflow-y:auto; }
+@media(max-width:700px) {
+  .store .filterSheet .catalogRefine { display:flex; flex-direction:column; align-items:stretch; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; gap:18px; }
+  .store .filterSheet .catalogRefine > label { flex:auto; width:100%; min-width:0; align-items:stretch; }
+  .store .filterSheet .catalogRefine > small { margin-left:0; align-self:flex-start; min-height:24px; }
+}

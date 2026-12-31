@@ -61,6 +61,8 @@ import "./shop.css";
 import "./retail.css";
 import "./storefront.css";
 import "./action-controls.css";
+import "./visual-refresh.css";
+import { useBazaarMotion } from "./useBazaarMotion";
 
 type Panel =
   | ""
@@ -312,6 +314,7 @@ const initialProductId =
 const initialSample = studio.find(item => item._id === initialProductId);
 /** The storefront. On the home page `intro` / `outro` carry the brand-story chapters around the catalog. */
 export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: ReactNode } = {}) {
+  const bazaarMotion = useBazaarMotion();
   const [catalogRequested, setCatalogRequested] = useState(() => location.pathname !== "/" || entry.size > 0 || location.hash === "#catalog");
   const { translate, lang, categoryName } = useStoreI18n();
   const [token, setToken] = useState(
@@ -956,7 +959,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
   const PanelFrame = pageLabel ? RetailPage : Modal;
   return (
     <MotionConfig reducedMotion="user">
-      <div className={"store" + (intro && !pageLabel ? "" : " retailStore")} id="storefront-top" lang={lang}>
+      <div ref={bazaarMotion} className={"store" + (intro && !pageLabel ? "" : " retailStore")} id="storefront-top" lang={lang}>
         <ShopNavigation
           categories={cats}
           locationLabel={[area?.subDistrict, area?.city].filter(Boolean).join(", ")}
@@ -1196,6 +1199,7 @@ export default function Shop({ intro, outro }: { intro?: ReactNode; outro?: Reac
                       setCategory("");
                       setSeller("");
                       setQuery("");
+                      setSubCategory("");
                       setSort("");
                       setMinRating("");
                       setMaxPrice("");
