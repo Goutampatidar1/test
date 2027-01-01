@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Clapperboard } from "lucide-react";
+import { ArrowUpRight, ChevronUp, ChevronDown, Clapperboard } from "lucide-react";
 import { request, photo } from "./api";
 import { productPath } from "../lib/store-routes";
 import { useStoreI18n } from "../i18n/LanguageProvider";
@@ -83,7 +83,7 @@ export default function ShopReels() {
     return () => { observer.disconnect(); document.removeEventListener("visibilitychange", pause); root.querySelectorAll("video").forEach(video => video.pause()); };
   }, [reels]);
   const move = (step: number) => feedRef.current?.children[Math.max(0, Math.min(reels.length - 1, active + step))]?.scrollIntoView({ behavior: "instant", block: "nearest" });
-  if (!reels.length) return <main className="reelsEmpty"><h1>{translate("Shop reels", "?????")}</h1><p>{busy ? "Loading reels?" : "No shop reels are available right now."}</p><a href="/shop">Continue shopping</a></main>;
+  if (!reels.length) return <main className="reelsEmpty"><h1>{translate("Shop reels", "शॉप रील्स")}</h1><p>{busy ? translate("Loading reels…", "रील्स लोड हो रही हैं…") : "No shop reels are available right now."}</p><a href="/shop">Continue shopping</a></main>;
   return <main className="shopReels reelsPage" aria-labelledby="shop-reels-title">
     <div className="shopReelsHeading"><div><p><Clapperboard size={16} aria-hidden="true" /> {translate("From your local shops", "आपकी स्थानीय दुकानों से")}</p><h2 id="shop-reels-title">{translate("Shop reels", "शॉप रील्स")}</h2></div>
       {more && <button type="button" className="textBtn" disabled={busy} onClick={() => setPage(p => p + 1)}>{translate(busy ? "Loading…" : "Show more", busy ? "लोड हो रहा है…" : "और देखें")}</button>}</div>
@@ -95,6 +95,6 @@ export default function ShopReels() {
       {unavailable.includes(reel._id) && <div className="shopReelUnavailable" role="status">{translate("This video is currently unavailable. You can still visit the shop below.", "यह वीडियो अभी उपलब्ध नहीं है। नीचे दुकान देख सकते हैं।")}</div>}</div>
       <div className="shopReelInfo"><small>{reel.vendor?.name}</small><h3>{reel.title || reel.product?.name || translate("Discover this shop", "इस दुकान को देखें")}</h3>
         {(reel.product || reel.vendor) && <a href={reel.product ? productPath(reel.product) : `/shop?vendor=${encodeURIComponent(reel.vendor!._id)}#catalog`}>{translate(reel.product ? "View product" : "Visit shop", reel.product ? "उत्पाद देखें" : "दुकान देखें")}<ArrowUpRight size={16} aria-hidden="true" /></a>}</div>
-    </article>)}</div><div className="reelsNavigation"><button aria-label="Previous reel" disabled={active === 0} onClick={() => move(-1)}>?</button><span>{active + 1} / {reels.length}</span><button aria-label="Next reel" disabled={active === reels.length - 1} onClick={() => move(1)}>?</button></div></div>
+    </article>)}</div><div className="reelsNavigation"><button aria-label="Previous reel" disabled={active === 0} onClick={() => move(-1)}><ChevronUp size={20} aria-hidden="true" /></button><span>{active + 1} / {reels.length}</span><button aria-label="Next reel" disabled={active === reels.length - 1} onClick={() => move(1)}><ChevronDown size={20} aria-hidden="true" /></button></div></div>
   </main>;
 }

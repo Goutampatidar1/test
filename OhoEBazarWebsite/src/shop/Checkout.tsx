@@ -101,6 +101,9 @@ export default function Checkout({
     [address, setAddress] = useState(""),
     [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Address | null>(null);
+  const addressOpener = useRef<"add" | "edit">("add");
+  const addAddressButton = useRef<HTMLButtonElement>(null);
+  const editAddressButton = useRef<HTMLButtonElement>(null);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [cartLines, setCartLines] = useState<Line[]>([]);
   const [deliveryChecked, setDeliveryChecked] = useState(false);
@@ -115,6 +118,12 @@ export default function Checkout({
   const bill = pending.current?.totals || totals;
   const walletUnavailable = walletBalance === null || walletBalance < bill.grandTotal;
   const canDeliver = deliveryChecked && cartLines.length > 0 && addresses.some((row) => row._id === address && addressMatchesCart(row, cartLines));
+  function restoreAddressFocus() {
+    window.requestAnimationFrame(() => {
+      const target = addressOpener.current === "edit" ? editAddressButton.current || addAddressButton.current : addAddressButton.current;
+      target?.focus({ preventScroll: true });
+    });
+  }
   useEffect(() => {
     if (method === "wallet" && walletUnavailable) setMethod(methods.find((m) => m.type !== "wallet")?.type || "");
   }, [method, walletUnavailable, methods]);
@@ -240,11 +249,12 @@ export default function Checkout({
         <p role="status">{translate("Loading delivery and payment options…", "डिलीवरी और भुगतान के विकल्प लोड हो रहे हैं…")}</p>
       ) : adding ? (
         <AddressEditor key={editing?._id || "new"} token={token} initial={editing}
-          onCancel={() => { setAdding(false); setEditing(null); }}
+          onCancel={() => { setAdding(false); setEditing(null); restoreAddressFocus(); }}
           onSaved={(saved) => {
             setAddresses((prev) => editing ? prev.map((row) => row._id === saved._id ? saved : row) : [...prev, saved]);
             setAddress(addressMatchesCart(saved, cartLines) ? saved._id : "");
             setAdding(false); setEditing(null);
+            restoreAddressFocus();
           }} />
       ) : (
         <>
@@ -275,10 +285,12 @@ export default function Checkout({
           <div className="checkoutAddressActions">
           {address && (
             <button
+              ref={editAddressButton}
               className="checkoutAddressAction"
               onClick={() => {
                 const a = addresses.find((row) => row._id === address);
                 if (a) {
+                  addressOpener.current = "edit";
                   setEditing(a);
                   setAdding(true);
                 }
@@ -288,8 +300,10 @@ export default function Checkout({
             </button>
           )}
           <button
+            ref={addAddressButton}
             className="checkoutAddressAction checkoutAddressAction--add"
             onClick={() => {
+              addressOpener.current = "add";
               setEditing(null);
               setAdding(true);
             }}

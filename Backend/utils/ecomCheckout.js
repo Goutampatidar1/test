@@ -11,6 +11,7 @@ const AppError = require("./AppError");
 const { getUserShippingAddress, toShippingAddressItem } = require("./shippingAddress");
 const { getOrCreateCart, refreshCartTotals, validateCartForCheckout } = require("./cart");
 const { formatInrAmount } = require("./publicProductList");
+const { roundMoney } = require("./ecomMoney");
 const { resolveInvoiceUrls } = require("./ecomInvoiceUrls");
 const { createEcomTransactionForOrder } = require("./ecomTransaction");
 const { buildVendorFulfillmentsFromItems } = require("./ecomVendorFulfillment");
@@ -411,8 +412,11 @@ async function prepareCheckout(userId, body = {}, options = {}) {
     taxTotal += line.taxValue * line.quantity;
   }
 
-  const shippingCharge = Number(cart.shippingCharge) || 0;
-  const grandTotal = Math.max(0, subTotal + taxTotal + shippingCharge);
+  subTotal = roundMoney(subTotal);
+  discountTotal = roundMoney(discountTotal);
+  taxTotal = roundMoney(taxTotal);
+  const shippingCharge = roundMoney(cart.shippingCharge);
+  const grandTotal = roundMoney(Math.max(0, subTotal + taxTotal + shippingCharge));
 
   const clientTotal = body.totalAmount ?? body.grandTotal ?? body.amount;
   assertTotalAmount(clientTotal, grandTotal);

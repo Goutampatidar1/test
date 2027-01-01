@@ -26,7 +26,7 @@
 .reelsPage .shopReelInfo h3 { margin: 3px 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .reelsPage .shopReelInfo a { color: #ffc58d; }
 .reelsNavigation { position: absolute; left: calc(100% + 16px); top: 40%; display: grid; gap: 12px; text-align: center; white-space: nowrap; }
-.reelsNavigation button { width: 44px; height: 44px; border: 1px solid #d8c7b2; border-radius: 50%; background: white; cursor: pointer; }
+.reelsNavigation button { display:grid; place-items:center; padding:0; width: 44px; height: 44px; border: 1px solid #d8c7b2; border-radius: 50%; background: white; cursor: pointer; }
 .reelsNavigation button:disabled { opacity: .35; cursor: default; }
 .reelsEmpty { padding: 48px var(--oho-gutter); text-align: center; }
 .shopDock a { display: grid; justify-items: center; align-content: center; font-size: .75rem; color: inherit; text-decoration: none; }

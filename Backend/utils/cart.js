@@ -11,6 +11,7 @@ const {
 const { toAbsoluteUploadUrl } = require("./mediaUrl");
 const { getConfiguredShippingCharge } = require("./appCommerceSettings");
 const { combinationMatchesSelection, mapCombinationAttributes, normalizeTitle } = require("./productVariants");
+const { roundMoney } = require("./ecomMoney");
 
 function toObjectId(value) {
   return new mongoose.Types.ObjectId(String(value));
@@ -144,7 +145,7 @@ function calculateLineTotals(quantity, unitPrice, savingsPerUnit = 0, taxValue =
   const price = Number(unitPrice) || 0;
   const savings = Math.max(0, Number(savingsPerUnit) || 0);
   const tax = Number(taxValue) || 0;
-  const totalPrice = Math.max(0, price * qty + tax * qty);
+  const totalPrice = roundMoney(Math.max(0, price * qty + tax * qty));
 
   return {
     quantity: qty,
@@ -159,18 +160,18 @@ function resolveLineTotalPrice(item) {
   const qty = Number(item?.quantity) || 0;
   const unitPrice = Number(item?.unitPrice) || 0;
   const taxValue = Number(item?.taxValue) || 0;
-  return Math.max(0, unitPrice * qty + taxValue * qty);
+  return roundMoney(Math.max(0, unitPrice * qty + taxValue * qty));
 }
 
 function computeSavingsPerUnit(mrp, unitPrice) {
-  return Math.max(0, (Number(mrp) || 0) - (Number(unitPrice) || 0));
+  return roundMoney(Math.max(0, (Number(mrp) || 0) - (Number(unitPrice) || 0)));
 }
 
 function computeShippingCharge(cart, configuredCharge = 0) {
   const itemCount = getCartCount(cart);
   if (itemCount <= 0) return 0;
   const charge = Number(configuredCharge);
-  return Number.isFinite(charge) && charge >= 0 ? charge : 0;
+  return Number.isFinite(charge) && charge >= 0 ? roundMoney(charge) : 0;
 }
 
 function recalculateCartTotals(cart, configuredShippingCharge = 0) {
@@ -192,15 +193,26 @@ function recalculateCartTotals(cart, configuredShippingCharge = 0) {
 
   const shippingCharge = computeShippingCharge(cart, configuredShippingCharge);
 
-  cart.subTotal = subTotal;
-  cart.discountTotal = discountTotal;
-  cart.taxTotal = taxTotal;
+  cart.subTotal = roundMoney(subTotal);
+  cart.discountTotal = roundMoney(discountTotal);
+  cart.taxTotal = roundMoney(taxTotal);
   cart.shippingCharge = shippingCharge;
-  cart.grandTotal = Math.max(0, subTotal + taxTotal + shippingCharge);
+  cart.grandTotal = roundMoney(Math.max(0, cart.subTotal + cart.taxTotal + shippingCharge));
 }
 
 async function refreshCartTotals(cart) {
   const configuredShippingCharge = await getConfiguredShippingCharge();
+  // Open carts are quotes, not placed orders. Refresh saved whole-rupee tax
+  // values too, so an existing cart agrees with authoritative checkout totals.
+  const productIds = [...new Set((cart.items ?? []).map(item => String(item.product)))];
+  if (productIds.length) {
+    const products = await Product.find({ _id: { $in: productIds } }).select("_id taxType taxValue").lean();
+    const productMap = new Map(products.map(product => [String(product._id), product]));
+    for (const item of cart.items ?? []) {
+      const product = productMap.get(String(item.product));
+      if (product) item.taxValue = computeTaxValue(product, Number(item.unitPrice) || 0);
+    }
+  }
   recalculateCartTotals(cart, configuredShippingCharge);
   return cart;
 }
@@ -299,7 +311,7 @@ function computeTaxValue(product, unitPrice) {
   const taxValue = Number(product.taxValue) || 0;
   if (taxValue <= 0) return 0;
   if (product.taxType === "exclusive") {
-    return Math.round((unitPrice * taxValue) / 100);
+    return roundMoney((unitPrice * taxValue) / 100);
   }
   return 0;
 }

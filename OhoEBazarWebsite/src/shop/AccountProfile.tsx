@@ -33,6 +33,8 @@ export default function AccountProfile({
   const [loadFailed, setLoadFailed] = useState(false);
   const [addressEditor, setAddressEditor] = useState<Address | "new" | null>(null);
   const saveButton = useRef<HTMLButtonElement>(null);
+  const addressOpener = useRef<HTMLButtonElement | null>(null);
+  const addAddressButton = useRef<HTMLButtonElement>(null);
   const [retry, refresh] = useState(0);
   useEffect(() => {
     const ac = new AbortController();
@@ -55,6 +57,12 @@ export default function AccountProfile({
       });
     return () => ac.abort();
   }, [token, retry]);
+  function restoreAddressFocus() {
+    window.requestAnimationFrame(() => {
+      const target = addressOpener.current?.isConnected ? addressOpener.current : addAddressButton.current;
+      target?.focus({ preventScroll: true });
+    });
+  }
   async function updateName(form: HTMLFormElement) {
     const fields = new FormData(form);
     const name = String(fields.get("name") || "").trim().replace(/\s+/g, " ");
@@ -169,9 +177,9 @@ export default function AccountProfile({
               </button>
             </form>
             </> : <>
-            <div className="accountAddressActions"><span>{translate("Manage delivery addresses", "डिलीवरी पते प्रबंधित करें")}</span><button type="button" onClick={() => setAddressEditor("new")}><Plus size={16} aria-hidden="true" />{translate("Add address", "पता जोड़ें")}</button></div>
+            <div className="accountAddressActions"><span>{translate("Manage delivery addresses", "डिलीवरी पते प्रबंधित करें")}</span><button ref={addAddressButton} type="button" onClick={(event) => { addressOpener.current = event.currentTarget; setAddressEditor("new"); }}><Plus size={16} aria-hidden="true" />{translate("Add address", "पता जोड़ें")}</button></div>
             {addressEditor ? <AddressEditor key={addressEditor === "new" ? "new" : addressEditor._id} token={token} initial={addressEditor === "new" ? null : addressEditor}
-              onCancel={() => setAddressEditor(null)} onSaved={(saved) => {
+              onCancel={() => { setAddressEditor(null); restoreAddressFocus(); }} onSaved={(saved) => {
                 const wasEdit = addressEditor !== "new";
                 setAddresses((prev) => prev.some((row) => row._id === saved._id) ? prev.map((row) => row._id === saved._id ? saved : row) : [...prev, saved]);
                 setAddressEditor(null);
@@ -188,7 +196,7 @@ export default function AccountProfile({
                   <br />
                   {a.addressLine}
                   {a.phone ? <><br />{a.phone}</> : null}<br />
-                  <button type="button" onClick={() => setAddressEditor(a)} aria-label={`${translate("Edit address", "पता बदलें")} ${a.fullName}`}><Pencil size={15} aria-hidden="true" />{translate("Edit", "बदलें")}</button>
+                  <button type="button" onClick={(event) => { addressOpener.current = event.currentTarget; setAddressEditor(a); }} aria-label={`${translate("Edit address", "पता बदलें")} ${a.fullName}`}><Pencil size={15} aria-hidden="true" />{translate("Edit", "बदलें")}</button>
                 </div>
               ))
             ) : (
@@ -208,7 +216,8 @@ export default function AccountProfile({
           success={feedback.success}
           onClose={() => {
             setFeedback(null);
-            window.requestAnimationFrame(() => saveButton.current?.focus());
+            if (section === "addresses") restoreAddressFocus();
+            else window.requestAnimationFrame(() => saveButton.current?.focus());
           }}
         />
       ) : null}

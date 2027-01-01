@@ -39,7 +39,8 @@
 .store.retailStore .ordersFilters button { min-height:44px; border:0; border-radius:999px; padding:10px 16px; color:#684e78; background:transparent; font-size:13px; font-weight:600; }
 .store.retailStore .ordersFilters button[aria-pressed=true] { color:#fff; background:#5b2a86; box-shadow:0 4px 10px #5b2a8620; }
 .store.retailStore .ordersPage label.ordersSearch { border-color:#e2d5e8; background:#fff; min-height:48px; }
-.store.retailStore .ordersSearch input { color:#382442; font-size:14px; }
+.store.retailStore .ordersPage label.ordersSearch:focus-within { border-color:#734299; box-shadow:0 0 0 3px #73429926; }
+.store.retailStore .ordersSearch input { flex:1; min-width:0; min-height:44px; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:#382442; font-size:14px; }
 .store.retailStore .ordersResultCount { color:#73607b; font-weight:600; padding-left:4px; }
 .store.retailStore .ordersList { gap:20px; }
 .store.retailStore .ordersPage .orderCard { border:1px solid #e7dbea; border-radius:20px; background:#fff; box-shadow:0 6px 22px #5b2a8608; transition:transform 200ms ease,box-shadow 200ms ease,border-color 200ms ease; }
@@ -106,10 +107,11 @@
 .store.retailStore .walletTxn { border-color:#ece1ef; background:#fff; border-radius:16px; }
 
 /* Consistent form surfaces and clear keyboard focus, scoped off the homepage. */
-.store.retailStore .retailPage :is(input:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=range]),select,textarea) { border-color:#dfd1e6; border-radius:12px; background:#fff; color:#38263f; font-family:var(--font-body); }
+.store.retailStore .retailPage :is(input:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=range]),select,textarea):not(.ordersSearch input) { border-color:#dfd1e6; border-radius:12px; background:#fff; color:#38263f; font-family:var(--font-body); }
 .store.retailStore .retailPage :is(input[type=radio],input[type=checkbox]) { accent-color:#703596; }
 .store.retailStore .retailPage .primary { min-height:48px; border-radius:999px; padding:12px 22px; background:#ff6b35; border:1px solid #ff6b35; color:#271d18; font-weight:700; box-shadow:0 5px 14px #f76c3520; }
 .store.retailStore .retailPage :is(a,button,input,select,textarea,summary):focus-visible { outline:3px solid #734299; outline-offset:3px; }
+.store.retailStore .retailPage .ordersPage .ordersSearch input:focus-visible { outline:none; box-shadow:none; }
 .store.retailStore .retailPage :is(.ordersEmpty,.ordersLoading,.walletEmpty,.empty) { border-color:#e7d9eb; background:linear-gradient(135deg,#fff,#fcf5ff); border-radius:22px; }
 .store.retailStore .retailPage :is(.ordersEmpty,.walletEmpty,.empty) > svg { color:#9765b4; }
 .store.retailStore .retailPage .detail > div { border-color:#e5d6e9; border-radius:22px; background:#fff; box-shadow:0 8px 30px #5b2a8608; }
