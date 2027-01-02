@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TriangleAlert } from "lucide-react";
 import "./checkout-notice.css";
 
-export default function CheckoutNoticeButton({ disabled, onProceed, children }: {
-  disabled: boolean; onProceed: () => void; children: ReactNode;
+export default function CheckoutNoticeButton({ disabled, onProceed, children, className = "primary wide" }: {
+  disabled: boolean; onProceed: () => void; children: ReactNode; className?: string;
 }) {
   const [visible, setVisible] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -21,7 +21,7 @@ export default function CheckoutNoticeButton({ disabled, onProceed, children }: 
     };
   }, [visible]);
   return <>
-    <button ref={trigger} className="primary wide" disabled={disabled} onClick={() => setVisible(true)}>{children}</button>
+    <button ref={trigger} className={className} disabled={disabled} onClick={() => setVisible(true)}>{children}</button>
     {visible && <dialog ref={dialog} className="checkoutNotice" aria-labelledby="checkout-notice-title" aria-describedby="checkout-notice-content"
       onCancel={event => { event.preventDefault(); setVisible(false); }}>
       <div className="checkoutNoticeIcon" aria-hidden="true"><TriangleAlert size={34} /></div>

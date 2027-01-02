@@ -1,5 +1,6 @@
 import "./styles/tokens.css";
 import "./styles/inner-pages.css";
+import "./shop/theme/oho.css";
 import { Component, lazy, StrictMode, Suspense, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { productIdFromPath } from "./lib/store-routes";
@@ -7,6 +8,7 @@ import { applyMetadata } from "./lib/client-metadata";
 import type { SeoProduct } from "./lib/metadata";
 import { captureReferralFromLocation } from "./lib/referral-attribution";
 import { LanguageProvider } from "./i18n/LanguageProvider";
+import StartupGate from "./components/brand/StartupGate";
 captureReferralFromLocation();
 const path = location.pathname.replace(/\/$/, "") || "/";
 const previewId = /^studio-preview-(\d+)$/.exec(new URLSearchParams(location.search).get("product") ?? "")?.[1];
@@ -37,14 +39,13 @@ const shopping = path === "/shop" || path === "/reels" || !!pageRoute || !!produ
 const Home = lazy(() => import("./home/Home"));
 const Store = lazy(() => import("./shop/Shop"));
 const AllIndia = lazy(() => import("./all-india/AllIndiaPage"));
-const Referrals = lazy(() => import("./referrals/ReferralPage"));
 const NotFound = lazy(() => import("./NotFound"));
 // Dev-only style guide; the import is dropped from production builds.
 const DesignSystem = import.meta.env.DEV ? lazy(() => import("./pages/DesignSystem")) : NotFound;
 const allIndia = /^\/all-india(?:\/(?:cart|checkout|orders(?:\/[a-f\d]{24})?|products\/[a-f\d]{24}))?$/i.test(path);
-const referrals = path === "/refer-and-earn" || /^\/refer\/[^/]+$/.test(path);
+const referrals = path === "/refer-and-earn" || path === "/refer" || /^\/refer\/[^/]+$/.test(path);
 // "/" is the store; the cinematic brand story lives on /story.
-const App = path === "/story" ? Home : path === "/" ? Store : referrals ? Referrals : allIndia ? AllIndia : shopping ? Store : path === "/design-system" ? DesignSystem : NotFound;
+const App = path === "/story" ? Home : path === "/" ? Store : referrals ? Store : allIndia ? AllIndia : shopping ? Store : path === "/design-system" ? DesignSystem : NotFound;
 document.documentElement.lang = "en";
 if (!productIdFromPath(path) || !document.querySelector("#store-schema")) applyMetadata();
 window.addEventListener("oho-product", (e) => applyMetadata((e as CustomEvent<SeoProduct | null>).detail));
@@ -53,15 +54,29 @@ window.addEventListener("oho-product", (e) => applyMetadata((e as CustomEvent<Se
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 window.scrollTo(0, 0);
 
-// Keep the lazy-route loading screen aligned with the static first frame.
 const rootEl = document.getElementById("root")!;
 const loadingScreen = (
-  <div className="ohoSplash" role="status" aria-label="Loading OHO E-Bazar">
-    <img src="/oho-logo.png" alt="OHO E-Bazar" width="160" height="76" />
-    <span className="ohoSplashMark" aria-hidden="true" />
-    <p lang="en">Loading your bazaar…<span lang="hi">आपका बाज़ार खुल रहा है…</span></p>
+  <div className="ohoSplash ohoLoading ohoPageLoader" role="status">
+    <img src="/oho-logo.png" alt="" width="393" height="147" />
+    <div className="ohoLoaderTrack" aria-hidden="true"><span /></div>
+    <p lang="en">Loading…</p>
   </div>
 );
+
+function claimHomepageIntro() {
+  if (path !== "/") return false;
+  const key = "oho:homepage-intro-seen";
+  try {
+    if (sessionStorage.getItem(key) !== null) return false;
+    sessionStorage.setItem(key, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const page = <Suspense fallback={loadingScreen}><App /></Suspense>;
+const showHomepageIntro = claimHomepageIntro();
 
 class StartupBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -89,7 +104,7 @@ createRoot(rootEl).render(
   <StrictMode>
     <StartupBoundary>
       <LanguageProvider>
-        <Suspense fallback={loadingScreen}><App /></Suspense>
+        {showHomepageIntro ? <StartupGate>{page}</StartupGate> : page}
       </LanguageProvider>
     </StartupBoundary>
   </StrictMode>,

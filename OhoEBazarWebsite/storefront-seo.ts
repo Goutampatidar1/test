@@ -41,7 +41,7 @@ export function storefrontSeo(): Plugin {
     (template: (p: string) => Promise<string>): Connect.NextHandleFunction =>
     async (req, res, next) => {
       const url = new URL(req.url ?? "/", "http://localhost");
-      const route = url.pathname;
+      const route = url.pathname.replace(/\/$/, "") || "/";
       if (!["GET", "HEAD"].includes(req.method ?? "GET")) return next();
       if (
         /^\/(?:api|media|uploads|assets|src|node_modules|@|__|\.vite|\.well-known|admin|vendor)(?:\/|$)/.test(
@@ -209,8 +209,11 @@ export function storefrontSeo(): Plugin {
             "/cart",
             "/checkout",
             "/account",
+            "/wallet",
             "/orders",
             "/products",
+            "/reels",
+            "/refer",
           ].includes(route) ||
           /^\/(category|shop|refer)\/[^/]+$/.test(route) ||
           route === "/refer-and-earn" ||

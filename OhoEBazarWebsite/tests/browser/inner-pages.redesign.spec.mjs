@@ -32,8 +32,8 @@ for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 950 }); await setup(page);
     const views = [
       ["/orders", ".ordersPage", "orders"], ["/account", ".accountWorkspace", "account"],
-      ["/cart", ".retailCartLayout", "cart"], ["/checkout", ".checkout", "checkout"],
-      ["/wallet", ".walletPage", "wallet"], [`/products/${id}-fixture-cotton-bag`, ".detail", "product"],
+      ["/cart", ".split", "cart"], ["/checkout", ".checkout", "checkout"],
+      ["/wallet", ".walletPage", "wallet"], [`/products/${id}-fixture-cotton-bag`, ".pdp", "product"],
     ];
     for (const [url, selector, name] of views) {
       await page.goto(url); await expect(page.locator(selector)).toBeVisible();

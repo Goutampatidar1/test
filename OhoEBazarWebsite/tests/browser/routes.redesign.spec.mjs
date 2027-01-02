@@ -5,9 +5,9 @@ test.beforeEach(async ({ page }) => {
   await page.route(/https:\/\//, (route) => route.abort());
 });
 
-test("@e2e /cart prompts guests to sign in", async ({ page }) => {
+test("@e2e /cart lets guests review their cart", async ({ page }) => {
   await page.goto("/cart");
-  await expect(page.getByRole("button", { name: "Send code", exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your cart", exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/cart\?panel=bag$/);
 });
 
@@ -22,7 +22,7 @@ test("@e2e /checkout asks a signed-out shopper to sign in", async ({ page }) => 
 test("@e2e /category/:id shows that category's products", async ({ page }) => {
   await page.goto("/category/qa-audio");
   await expect(page.getByRole("heading", { name: "Audio" })).toBeVisible();
-  await expect(page.locator(".cardName").filter({ hasText: "QA headphones" })).toBeVisible();
+  await expect(page.locator(".card h3 a").filter({ hasText: "QA headphones" })).toBeVisible();
 });
 
 test("@e2e /shop/:vendor filters the catalog by seller", async ({ page }) => {
@@ -92,11 +92,12 @@ test("@e2e a product with a .glb shows the 3D viewer; others do not load it", as
     }),
   );
   await page.goto("/shop?product=qa-headphones");
+  await page.getByRole("button", { name: "Explore in 3D", exact: true }).click();
   const viewer = page.getByRole("main", { name: "Product details", exact: true }).locator(".productModel");
   await expect(viewer).toBeVisible();
   await expect(viewer.locator("canvas")).toBeVisible();
   await expect(viewer.getByRole("img", { name: /3D model of QA headphones/ })).toBeVisible();
-  await expect(page.getByRole("main", { name: "Product details", exact: true }).locator(".ohoGallery")).toBeVisible();
+  await expect(page.getByRole("main", { name: "Product details", exact: true }).locator(".view")).toBeVisible();
   expect(errors).toEqual([]);
 
   await page.unroute(/\/api\/public\/product-detail\//);
@@ -117,5 +118,5 @@ test("@e2e a missing .glb hides the 3D view and keeps the product dialog working
   const dialog = page.getByRole("main", { name: "Product details", exact: true });
   await expect(dialog.getByRole("button", { name: "Add to cart" })).toBeVisible();
   await expect(page.locator(".productModel canvas")).toHaveCount(0);
-  await expect(dialog.locator(".ohoGallery")).toBeVisible();
+  await expect(dialog.locator(".view")).toBeVisible();
 });

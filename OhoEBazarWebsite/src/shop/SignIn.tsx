@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import "./signIn.css";
 import ProfileLocation from "./ProfileLocation";
 import { Banknote, ShieldCheck, Truck, Eye, EyeOff, Mail, Smartphone } from "lucide-react";
-import { Cutout } from "../components/media/Photo";
 
 /** Four one-digit boxes posting one "otp" field: auto-advance, backspace back, paste or SMS autofill fills all. */
 function OtpBoxes({ label, onComplete, error, onEdit }: { label: string; onComplete: () => void; error?: string; onEdit: () => void }) {
@@ -25,7 +24,7 @@ function OtpBoxes({ label, onComplete, error, onEdit }: { label: string; onCompl
     <fieldset className="otpBoxes" aria-invalid={!!error} aria-describedby={error ? "auth-error-otp" : undefined}>
       <legend>{label}</legend>
       <input type="hidden" name="otp" value={digits.join("")} />
-      <div>
+      <div className="otp">
         {digits.map((d, i) => (
           <input
             key={i}
@@ -68,13 +67,15 @@ export default function SignIn({
   busy,
   run,
   onToken,
+  initialMode,
 }: {
   busy: boolean;
   run: (operation: () => Promise<void>) => Promise<void>;
   onToken: (token: string) => Promise<void>;
+  initialMode?: "login" | "signup";
 }) {
   const { lang, translate } = useStoreI18n();
-  const [mode, setMode] = useState<"login" | "register" | "phone">("phone");
+  const [mode, setMode] = useState<"login" | "register" | "phone">(() => initialMode === "signup" || new URLSearchParams(location.search).get("mode") === "signup" ? "register" : "phone");
   const [sentTo, setSentTo] = useState("");
   const [registrationToken, setRegistrationToken] = useState("");
   const [referralCode, setReferralCode] = useState(readPendingReferral);
@@ -113,29 +114,29 @@ export default function SignIn({
     return () => clearTimeout(t);
   }, [wait]);
   return (
-    <div className={"authLayout" + (collectingProfile ? " authLayout--profile" : "")} lang={lang}>
-      <aside className="authBrand" aria-hidden="true">
+    <div className="themeAuth auth" lang={lang}><div className={"authLayout sheet" + (collectingProfile ? " authLayout--profile" : "")}>
+      <aside className="authBrand art" aria-hidden="true">
         <p className="authBrandKicker">OHO E-BAZAR</p>
-        <p className="authBrandTitle">{translate("Your city's bazaar, in your pocket.", "आपके शहर का बाज़ार, आपकी जेब में।")}</p>
-        <Cutout className="authBrandArt" name="headphones" alt="" sizes="(min-width: 900px) 22vw, 40vw" />
+        <h2 className="authBrandTitle">{translate("Your city's bazaar, in your pocket.", "आपके शहर का बाज़ार, आपकी जेब में।")}</h2>
+        <img className="authBrandArt" src="/images/cart.webp" alt="" width="420" height="420" />
         <ul>
           <li><Banknote />{translate("Cash on delivery", "डिलीवरी पर भुगतान")}</li>
           <li><ShieldCheck />{translate("Secure UPI & card payments", "सुरक्षित UPI और कार्ड भुगतान")}</li>
           <li><Truck />{translate("Track every order", "हर ऑर्डर ट्रैक करें")}</li>
         </ul>
       </aside>
-      <div className="authCard">
-      <nav className="authModeSwitch" aria-label="Account access">
+      <div className="authCard lform">
+      <nav className={"authModeSwitch tabs" + (mode === "register" ? " two2" : "")} aria-label="Account access">
         <button type="button" disabled={busy} aria-pressed={mode !== "register"} onClick={() => { setMode("phone"); setSentTo(""); setRegistrationToken(""); setWait(0); }}>{translate("Sign in", "\u0938\u093e\u0907\u0928 \u0907\u0928")}</button>
         <button type="button" disabled={busy} aria-pressed={mode === "register"} onClick={() => { setMode("register"); setSentTo(""); setRegistrationToken(""); setWait(0); }}>{translate("Create account", "\u0916\u093e\u0924\u093e \u092c\u0928\u093e\u090f\u0901")}</button>
       </nav>
-      <h2 lang={lang}>{mode === "register" ? translate("Create account", "खाता बनाएँ") : translate("Welcome back.", "फिर से स्वागत है।")}</h2>
+      <h1 lang={lang}>{mode === "register" ? translate("Create account", "खाता बनाएँ") : translate("Welcome back.", "फिर से स्वागत है।")}</h1>
       {usingOtp && !sentTo && (
         <p className="authLead">{translate("We'll text a 4-digit code to your mobile.", "हम आपके मोबाइल पर 4 अंकों का कोड भेजेंगे।")}</p>
       )}
       <form
         ref={form}
-        className={"authForm authStep" + (collectingProfile ? " authForm--profile" : "")}
+        className={"authForm authStep form" + (collectingProfile ? " authForm--profile" : "")}
         lang={lang}
         noValidate
         onChange={event => {
@@ -256,18 +257,18 @@ export default function SignIn({
         {errors.form && <p className="authFormError" id="auth-form-error" role="alert" tabIndex={-1}>{errors.form}</p>}
         {collectingProfile && (
           <>
-            <label>
+            <label className="field">
               {translate("Full name", "पूरा नाम")}
               <input name="name" autoComplete="name" required {...fieldProps("name")} />{fieldError("name")}
             </label>
-            <label>Mobile number<input type="tel" value={sentTo} readOnly aria-readonly="true" /></label>
+            <label className="field">Mobile number<input type="tel" value={sentTo} readOnly aria-readonly="true" /></label>
 
           </>
         )}
         {usingOtp && !sentTo && (
-          <label>
+          <label className="field">
             {translate("Mobile number", "मोबाइल नंबर")}
-            <span className="phoneField">
+            <span className="phoneField tel">
               <span aria-hidden="true">+91</span>
               <input
                 {...fieldProps("phone")}
@@ -297,15 +298,15 @@ export default function SignIn({
           )
         ) : (
           <>
-            <label>
+            <label className="field">
               {translate("Email", "ईमेल")}
               <input name="email" type="email" autoComplete="email" required={!collectingProfile} {...fieldProps("email")} />{fieldError("email")}
             </label>
             {collectingProfile && <>
               <ProfileLocation disabled={busy} errors={errors} />
-              <label>Date of birth<input {...fieldProps("dob")} type="date" name="dob" max={new Date().toLocaleDateString("en-CA")} />{fieldError("dob")}</label>
-              <label>Gender<select name="gender" defaultValue=""><option value="">Prefer not to say</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
-            <label>
+              <label className="field">Date of birth<input {...fieldProps("dob")} type="date" name="dob" max={new Date().toLocaleDateString("en-CA")} />{fieldError("dob")}</label>
+              <label className="field">Gender<select name="gender" defaultValue=""><option value="">Prefer not to say</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
+            <label className="field">
               {translate("Referral code (optional)", "रेफ़रल कोड (वैकल्पिक)")}
               <input
                 {...fieldProps("referralCode")}
@@ -326,9 +327,9 @@ export default function SignIn({
               <small>{translate("For new accounts. Rewards follow the Refer & Earn rules.", "नए खातों के लिए। इनाम रेफ़र करें और कमाएँ के नियमों के अनुसार मिलेंगे।")}</small>
             </label>
             </>}
-            <label>
+            <label className="field">
               {translate("Password", "पासवर्ड")}
-              <span className="authPasswordField"><input
+              <span className="authPasswordField tel"><input
                 {...fieldProps("password")}
                 name="password"
                 type={showPassword?"text":"password"}
@@ -343,7 +344,7 @@ export default function SignIn({
 
           </>
         )}
-        <button className="primary" disabled={busy}>
+        <button className="primary btn wide" disabled={busy}>
           {busy && usingOtp && !sentTo ? translate("Sending code…", "कोड भेज रहे हैं…")
             : collectingProfile ? translate("Create account", "खाता बनाएँ")
             : usingOtp ? sentTo ? translate("Verify code", "कोड सत्यापित करें") : translate("Send code", "कोड भेजें")
@@ -382,10 +383,10 @@ export default function SignIn({
           </button>
         </div>
       )}
-      <div className="authDivider"><span>{translate("or continue with", "\u092f\u093e \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902")}</span></div>
+      <div className="authDivider or"><span>{translate("or continue with", "\u092f\u093e \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902")}</span></div>
       <button
         disabled={busy}
-        className="textBtn authMethod"
+        className="textBtn authMethod btn line wide"
         onClick={() => {
           setSentTo("");
           setRegistrationToken("");
@@ -399,7 +400,7 @@ export default function SignIn({
       </button>
       <button
         disabled={busy}
-        className="textBtn authAccountLink"
+        className="textBtn authAccountLink text in"
         onClick={() => {
           setSentTo("");
           setRegistrationToken("");
@@ -410,6 +411,7 @@ export default function SignIn({
           ? translate("Already registered? Sign in", "पहले से खाता है? लॉगिन करें")
           : translate("New here? Create an account", "नए हैं? खाता बनाएँ")}
       </button>
+      </div>
       </div>
       {feedback ? (
         <AccountFeedback

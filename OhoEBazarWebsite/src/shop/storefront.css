@@ -373,6 +373,10 @@
 .store .barTools .navLanguageToggle[data-language=en] > span[lang=en], .store .barTools .navLanguageToggle[data-language=hi] > span[lang=hi] { color:#21190f; }
 .store .barTools .navLanguageToggle:focus-visible { outline:3px solid #a6420c; outline-offset:3px; }
 @media(max-width:600px) { .store .barTools .navLanguageToggle { flex-basis:100px; width:100px; min-width:100px; font-size:13px; } }
+@media(max-width:420px) {
+  .store .bar { flex-wrap:wrap; height:auto; }
+  .store .barTools { min-width:0; max-width:100%; flex-wrap:wrap; row-gap:4px; }
+}
 @media(prefers-reduced-motion:reduce) { .store .barTools .navLanguageToggleThumb { transition:none; } }
 .store .catalogRefine { display:flex; align-items:flex-end; flex-wrap:wrap; gap:16px; margin:0 0 26px; padding:20px; border:1px solid #e6d9ca; border-radius:18px; background:#fffdf9; box-shadow:0 4px 18px #392b1b04; }
 .store .catalogRefine > label { display:flex; flex:0 1 220px; flex-direction:column; align-items:stretch; gap:8px; min-width:160px; color:#72604e; font-size:13px; font-weight:600; line-height:1.4; }

@@ -37,7 +37,7 @@ for (const [w, h] of VIEWPORTS) {
         // Headings must not be cut (Devanagari matras sit above the cap height).
         const clipped = await page.evaluate(() =>
           [...document.querySelectorAll("h1, h2, h3")]
-            .filter((el) => el.offsetParent && getComputedStyle(el).overflow !== "visible" && el.scrollHeight > el.clientHeight + 1)
+            .filter((el) => el.offsetParent && !el.classList.contains("ohoSrOnly") && getComputedStyle(el).overflow !== "visible" && el.scrollHeight > el.clientHeight + 1)
             .map((el) => el.textContent.trim().slice(0, 40)),
         );
         expect(clipped).toEqual([]);
@@ -90,7 +90,7 @@ test("@layout touch targets are at least 44px on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/");
   const small = await page.evaluate(() =>
-    [...document.querySelectorAll(".store .bar button, .store .bar a, .departmentRail button, .catalog button")]
+    [...document.querySelectorAll(".oho .bar button, .oho .bar a, .oho .dock button, .oho .dock a")]
       .filter((el) => el.offsetParent && el.checkVisibility?.())
       .map((el) => ({ el, r: el.getBoundingClientRect() }))
       .filter(({ r }) => r.width > 0 && (r.width < 44 || r.height < 44))
@@ -101,11 +101,11 @@ test("@layout touch targets are at least 44px on mobile", async ({ page }) => {
 
 test("@layout the sticky header never covers a focused input", async ({ page }) => {
   await open(page, "/");
-  const search = page.getByPlaceholder("Search products");
+  const search = page.getByRole("searchbox", { name: "Search products" });
   await search.scrollIntoViewIfNeeded();
   await search.focus();
-  const [input, bar] = await Promise.all([search.boundingBox(), page.locator(".store .bar").boundingBox()]);
-  expect(input.y >= bar.y + bar.height || bar.y + bar.height <= 0).toBe(true);
+  const [input, bar] = await Promise.all([search.boundingBox(), page.locator(".oho > header").boundingBox()]);
+  expect(input.y >= bar.y && input.y + input.height <= bar.y + bar.height).toBe(true);
 });
 
 test("@e2e console stays clean on the home page", async ({ page }) => {
@@ -128,12 +128,13 @@ test("@e2e /story retains the animated story and its fragment", async ({ page })
   await expect(page.locator(".grain-overlay")).toHaveCSS("position", "fixed");
 });
 
-test("@e2e browse, open a product and add it to the bag", async ({ page }) => {
-  await open(page, "/");
-  await page.locator(".cardName").filter({ hasText: "QA headphones" }).click();
-  const dialog = page.getByRole("dialog");
+test("@e2e browse, open a product and add it to the guest cart", async ({ page }) => {
+  await open(page, "/shop");
+  await page.getByRole("link", { name: "QA headphones", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Product details", exact: true });
   await expect(dialog.getByRole("heading", { name: "QA headphones" })).toBeVisible();
-  await dialog.getByRole("button", { name: "Add to cart" }).click();
-  // Signed-out shoppers are asked to sign in before the bag is saved on the server.
-  await expect(page.getByRole("dialog").getByText(/sign in|your bag/i).first()).toBeVisible();
+  await dialog.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("oho.shop.guest-cart.v1") || '{"lines":[]}').lines.length)).toBe(1);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Cart, 1 items" })).toBeVisible();
 });

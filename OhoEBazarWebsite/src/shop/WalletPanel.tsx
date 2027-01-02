@@ -317,7 +317,7 @@ export default function WalletPanel({ token }: { token: string }) {
   const hasFilters = Boolean(direction || typeFilter || searchQuery);
 
   return (
-    <section className="walletPage" lang={lang} aria-labelledby="wallet-page-title">
+    <section className="walletPage themeWallet" lang={lang} aria-labelledby="wallet-page-title">
       <header className="walletHeading">
         <div>
           <p className="walletEyebrow">{translate("OHO WALLET", "ओहो वॉलेट")}</p>
@@ -351,12 +351,12 @@ export default function WalletPanel({ token }: { token: string }) {
             </p>
           </div>
           <div className="walletPendingActions">
-            <button type="button" className="primary" onClick={retryPendingVerification} disabled={busyAdd}>
+            <button type="button" className="primary btn" onClick={retryPendingVerification} disabled={busyAdd}>
               {busyAdd ? translate("Verifying…", "सत्यापित हो रहा है…") : translate("Verify & credit", "सत्यापित करें")}
             </button>
             <button
               type="button"
-              className="walletGhostBtn"
+              className="walletGhostBtn btn line"
               onClick={() => {
                 savePendingTopUp(token, null);
                 setPendingTopUp(null);
@@ -370,7 +370,7 @@ export default function WalletPanel({ token }: { token: string }) {
       )}
 
       <div className="walletGrid">
-        <article className="walletBalanceCard">
+        <article className="walletBalanceCard panel bal">
           <div className="walletBalanceCard__top">
             <span className="walletBalanceCard__icon" aria-hidden="true">
               <Wallet size={24} />
@@ -389,7 +389,7 @@ export default function WalletPanel({ token }: { token: string }) {
           </p>
         </article>
 
-        <form className="walletTopUpCard" noValidate onSubmit={handleAddMoney}>
+        <form className="walletTopUpCard panel form" noValidate onSubmit={handleAddMoney}>
           <h3>{translate("Add money to wallet", "वॉलेट में पैसे जोड़ें")}</h3>
           {!onlineActive && (
             <p className="walletBanner walletBanner--error" role="status">
@@ -412,7 +412,7 @@ export default function WalletPanel({ token }: { token: string }) {
               </button>
             ))}
           </div>
-          <label className="walletAmountField">
+          <label className="walletAmountField field">
             <span>{translate("Amount (INR)", "राशि (₹)")}</span>
             <div className="walletAmountInputWrap">
               <span aria-hidden="true">₹</span>
@@ -432,7 +432,7 @@ export default function WalletPanel({ token }: { token: string }) {
           </label>
           <button
             type="submit"
-            className="primary walletAddBtn"
+            className="primary walletAddBtn btn"
             disabled={busyAdd || !onlineActive}
           >
             <Plus size={18} aria-hidden="true" />
@@ -443,7 +443,7 @@ export default function WalletPanel({ token }: { token: string }) {
         </form>
       </div>
 
-      <section className="walletHistory" aria-labelledby="wallet-history-title">
+      <section className="walletHistory panel" aria-labelledby="wallet-history-title">
         <div className="walletHistory__head">
           <div>
             <h3 id="wallet-history-title">{translate("Transaction history", "लेन-देन का इतिहास")}</h3>
@@ -453,7 +453,7 @@ export default function WalletPanel({ token }: { token: string }) {
             </p>
           </div>
           <div className="walletFilters">
-            <div className="walletTabs" role="group" aria-label={translate("Filter by flow", "प्रकार चुनें")}>
+            <div className="walletTabs seg" role="group" aria-label={translate("Filter by flow", "प्रकार चुनें")}>
               {([
                 ["", translate("All", "सभी")],
                 ["credit", translate("Credits", "जमा")],
@@ -524,7 +524,7 @@ export default function WalletPanel({ token }: { token: string }) {
         {loadError ? (
           <div className="walletEmpty" role="alert">
             <p>{loadError}</p>
-            <button type="button" className="primary" onClick={() => setRefreshTick((t) => t + 1)}>
+            <button type="button" className="primary btn" onClick={() => setRefreshTick((t) => t + 1)}>
               {translate("Try again", "फिर कोशिश करें")}
             </button>
           </div>
@@ -548,7 +548,7 @@ export default function WalletPanel({ token }: { token: string }) {
             {hasFilters && (
               <button
                 type="button"
-                className="walletGhostBtn"
+                className="walletGhostBtn btn line"
                 onClick={() => {
                   setDirection("");
                   setTypeFilter("");

@@ -8,6 +8,7 @@ const product = {
   _id: "qa-headphones",
   name: "QA headphones",
   category,
+  vendor: { _id: "qa-vendor", name: "QA shop" },
   price: 999,
   stock: 4,
   inStock: true,
@@ -26,6 +27,9 @@ const fixtures = new Map([
   // Home-page story sections: present but empty, as on a fresh store.
   ["/api/public/app-config", [{ payment_methods: [{ type: "cod", isActive: true }] }]],
   ["/api/public/vendors", []],
+  ["/api/public/nearby-vendors", []],
+  ["/api/public/banners", []],
+  ["/api/public/referrals/config", [{ enabled: false }]],
   ["/api/public/hot-deals", []],
   ["/api/public/product-reviews/" + product._id, []],
   ["/api/website/all-india-products", []],

@@ -110,37 +110,38 @@ export default function AccountProfile({
   return (
     <div className="accountProfile accountRedesign" lang={lang}>
       {profile ? (
-        <div className="accountWorkspace">
+        <div className="accountWorkspace acct">
           <aside className="accountSidebar">
-            <div className="accountIdentity"><span className="accountIdentityPhoto">{profile.profileImage ? <img src={photo(profile.profileImage)} alt="" width="56" height="56" /> : <UserRound size={26} aria-hidden="true" />}</span><div><strong>{profile.name}</strong><span>{profile.phone}</span></div></div>
+            <div className="accountIdentity me"><span className="accountIdentityPhoto">{profile.profileImage ? <img src={photo(profile.profileImage)} alt="" width="56" height="56" /> : <UserRound size={26} aria-hidden="true" />}</span><div><strong>{profile.name}</strong><span>{profile.phone}</span></div></div>
             <nav aria-label="Account navigation">
-              <button type="button" onClick={onOrders}><ShoppingBag size={19} />Orders<ArrowRight size={16} /></button>
-              <button type="button" onClick={onSavedItems}><Heart size={19} />Favourites<ArrowRight size={16} /></button>
-              <button type="button" aria-current={section === "addresses" ? "page" : undefined} onClick={() => setSection("addresses")}><MapPin size={19} />Addresses<ArrowRight size={16} /></button>
-              <button type="button" aria-current={section === "details" ? "page" : undefined} onClick={() => setSection("details")}><UserRound size={19} />Your details<ArrowRight size={16} /></button>
-              {onOpenWallet && <button type="button" onClick={onOpenWallet}><Wallet size={19} /><span>Wallet<small>{walletBalance == null ? "" : currency(walletBalance)}</small></span><ArrowRight size={16} /></button>}
-              <a href="/refer-and-earn"><Gift size={19} />Refer &amp; earn<ArrowRight size={16} /></a>
-              <button type="button" onClick={onArea}><MapPin size={19} />Delivery area<ArrowRight size={16} /></button>
+              <button type="button" onClick={onOrders}><ShoppingBag size={19} />{translate("Orders", "ऑर्डर")}<ArrowRight size={16} /></button>
+              <button type="button" onClick={onSavedItems}><Heart size={19} />{translate("Saved items", "पसंदीदा सामान")}<ArrowRight size={16} /></button>
+              <button type="button" aria-current={section === "addresses" ? "page" : undefined} onClick={() => setSection("addresses")}><MapPin size={19} />{translate("Addresses", "पते")}<ArrowRight size={16} /></button>
+              <button type="button" aria-current={section === "details" ? "page" : undefined} onClick={() => setSection("details")}><UserRound size={19} />{translate("Your details", "आपकी जानकारी")}<ArrowRight size={16} /></button>
+              {onOpenWallet && <button type="button" onClick={onOpenWallet}><Wallet size={19} /><span>{translate("Wallet", "वॉलेट")}<small>{walletBalance == null ? "" : currency(walletBalance)}</small></span><ArrowRight size={16} /></button>}
+              <a href="/refer-and-earn"><Gift size={19} />{translate("Refer & earn", "रेफ़र करें और कमाएँ")}<ArrowRight size={16} /></a>
+              <button type="button" onClick={onArea}><MapPin size={19} />{translate("Delivery area", "डिलीवरी क्षेत्र")}<ArrowRight size={16} /></button>
             </nav>
-            <button type="button" className="accountSidebarSignout" onClick={onSignOut}><LogOut size={19} />Sign out</button>
+            <button type="button" className="accountSidebarSignout text" onClick={onSignOut}><LogOut size={19} />{translate("Sign out", "साइन आउट")}</button>
           </aside>
-          <section className="accountContent" aria-label={section === "details" ? "Your details" : "Saved addresses"}>
-            <h2>{section === "details" ? "Your details" : "Saved addresses"}</h2>
+          <section className="accountContent panel" aria-label={section === "details" ? "Your details" : "Saved addresses"}>
+            <div className="title"><h2>{section === "details" ? translate("Your details", "आपकी जानकारी") : translate("Saved addresses", "सहेजे गए पते")}</h2></div>
             {section === "details" ? <>
             <form
+              className="form"
               noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 void updateName(e.currentTarget);
               }}
             >
-              <div className="accountPhotoRow"><span className="accountPhotoPreview">{preview || profile.profileImage ? <img src={preview || photo(profile.profileImage)} alt="Your profile" width="80" height="80" /> : <UserRound size={34} aria-hidden="true" />}</span><div><label className="accountPhotoUpload"><Camera size={17} aria-hidden="true" />Change photo<input type="file" name="profileImage" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={event => {
+              <div className="accountPhotoRow"><span className="accountPhotoPreview">{preview || profile.profileImage ? <img src={preview || photo(profile.profileImage)} alt="Your profile" width="80" height="80" /> : <UserRound size={34} aria-hidden="true" />}</span><div><label className="accountPhotoUpload"><Camera size={17} aria-hidden="true" />{translate("Change photo", "फ़ोटो बदलें")}<input type="file" name="profileImage" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={event => {
                 const file = event.target.files?.[0];
                 if (!file) { setPreview(""); return; }
                 if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) { event.target.value = ""; setFeedback({ success: false, message: "Choose a JPG, PNG or WebP photo up to 5 MB." }); return; }
                 setPreview(URL.createObjectURL(file));
-              }} /></label><small>JPG, PNG or WebP, up to 5 MB.</small></div></div>
-              <div className="accountDetailsFields"><div className="accountFormFields"><label>
+              }} /></label><small>{translate("JPG, PNG or WebP, up to 5 MB.", "JPG, PNG या WebP, अधिकतम 5 MB।")}</small></div></div>
+              <div className="accountDetailsFields"><div className="accountFormFields"><label className="field">
                 {translate("Full name", "पूरा नाम")}
                 <input
                   required
@@ -150,19 +151,19 @@ export default function AccountProfile({
                   autoComplete="name"
                 />
               </label>
-              <label>{translate("Mobile number", "मोबाइल नंबर")}
+              <label className="field">{translate("Mobile number", "मोबाइल नंबर")}
                 <input type="tel" value={profile.phone || ""} readOnly aria-readonly="true" autoComplete="tel"
                   placeholder={translate("Not available", "उपलब्ध नहीं है")} />
                 <small>{translate("Your registered mobile number cannot be edited here.", "आपका पंजीकृत मोबाइल नंबर यहाँ बदला नहीं जा सकता।")}</small>
               </label></div>
-              <label>{translate("Email address", "ईमेल पता")}
+              <label className="field">{translate("Email address", "ईमेल पता")}
                 <input type="email" name="email" maxLength={254} defaultValue={profile.email || ""} autoComplete="email" placeholder="you@example.com" />
               </label>
               <ProfileLocation key={[profile.cityId, profile.subDistrictId].join("-")} initialCity={profile.cityId} initialCityName={profile.city} initialTehsil={profile.subDistrictId} disabled={busy} />
-              <label>{translate("Date of birth", "जन्म तिथि")}
+              <label className="field">{translate("Date of birth", "जन्म तिथि")}
                 <input type="date" name="dob" autoComplete="bday" defaultValue={profile.dob?.slice(0, 10) || ""} max={new Date().toLocaleDateString("en-CA")} />
               </label>
-              <label>{translate("Gender", "लिंग")}
+              <label className="field">{translate("Gender", "लिंग")}
                 <select name="gender" defaultValue={profile.gender || ""} autoComplete="sex">
                   <option value="">{translate("Prefer not to say", "बताना नहीं चाहते")}</option>
                   <option value="male">{translate("Male", "पुरुष")}</option>
@@ -172,7 +173,7 @@ export default function AccountProfile({
               </label>
 
               </div>
-              <button ref={saveButton} className="primary accountSave" disabled={busy}>
+              <button ref={saveButton} className="primary accountSave btn" disabled={busy}>
                 <Check size={17} aria-hidden="true" /> {busy ? translate("Saving…", "सहेज रहे हैं…") : translate("Save changes", "बदलाव सहेजें")}
               </button>
             </form>
@@ -208,7 +209,7 @@ export default function AccountProfile({
       ) : (
         !feedback && !loadFailed && <p role="status">{translate("Loading account…", "खाता लोड हो रहा है…")}</p>
       )}
-      {!profile && loadFailed ? <button className="primary" onClick={() => { setFeedback(null); refresh((n) => n + 1); }}>{translate("Retry", "फिर कोशिश करें")}</button> : null}
+      {!profile && loadFailed ? <button className="primary btn" onClick={() => { setFeedback(null); refresh((n) => n + 1); }}>{translate("Retry", "फिर कोशिश करें")}</button> : null}
       {feedback ? (
         <AccountFeedback
           title={feedback.title}

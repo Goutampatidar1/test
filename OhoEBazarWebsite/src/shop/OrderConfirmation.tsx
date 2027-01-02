@@ -3,9 +3,10 @@ import { ArrowRight, Check, Package } from "lucide-react";
 import { useStoreI18n } from "../i18n/LanguageProvider";
 import "./order-confirmation.css";
 
-export default function OrderConfirmation({ orderNumber, onOrders }: {
+export default function OrderConfirmation({ orderNumber, onOrders, onShop }: {
   orderNumber: string;
   onOrders: () => void;
+  onShop?: () => void;
 }) {
   const { translate } = useStoreI18n();
   const [seconds, setSeconds] = useState(3);
@@ -36,6 +37,7 @@ export default function OrderConfirmation({ orderNumber, onOrders }: {
       <button className="primary orderConfirmation__action" onClick={onOrders}>
         {translate("View my orders", "मेरे ऑर्डर देखें")}<ArrowRight size={19} aria-hidden="true" />
       </button>
+      {onShop && <button className="btn line" onClick={onShop}>{translate("Continue shopping", "खरीदारी जारी रखें")}</button>}
       <p className="orderConfirmation__redirect">
         {translate(`Taking you to My orders in ${seconds} ${seconds === 1 ? "second" : "seconds"}…`, `${seconds} सेकंड में मेरे ऑर्डर पर जा रहे हैं…`)}
       </p>

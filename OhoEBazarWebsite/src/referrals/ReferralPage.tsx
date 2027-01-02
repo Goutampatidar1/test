@@ -21,6 +21,7 @@ import {
   type ReferralHistory,
 } from "./api";
 import "./referrals.css";
+import { useStoreI18n } from "../i18n/LanguageProvider";
 
 const SESSION_KEY = "oho.shop.session";
 const date = (value?: string) =>
@@ -34,18 +35,19 @@ const date = (value?: string) =>
 const label = (value: string) => value.replace(/[_-]/g, " ");
 
 function ProgramRules({ settings }: { settings: ReferralSettings }) {
+  const { translate } = useStoreI18n();
   return (
     <section className="refRules" aria-labelledby="ref-how">
       <div className="refSectionHeading">
         <span className="refEyebrow">
-          A little introduction goes a long way
+          {translate("A little introduction goes a long way", "एक छोटा परिचय, बड़े फायदे")}
         </span>
-        <h2 id="ref-how">How it works</h2>
+        <h2 id="ref-how">{translate("How it works", "यह कैसे काम करता है")}</h2>
       </div>
-      <div className="refSteps">
+      <div className="refSteps steps">
         <article>
           <Users aria-hidden="true" />
-          <h3>Invite someone new</h3>
+          <h3>{translate("Invite someone new", "नए दोस्त को आमंत्रित करें")}</h3>
           <p>
             Share your personal link with a friend who is creating their first
             OHO account. They verify their phone and register using your
@@ -54,7 +56,7 @@ function ProgramRules({ settings }: { settings: ReferralSettings }) {
         </article>
         <article>
           <HeartHandshake aria-hidden="true" />
-          <h3>They shop with OHO</h3>
+          <h3>{translate("They shop with OHO", "वे OHO से खरीदारी करें")}</h3>
           <p>
             Their first eligible order must be paid and delivered
             {settings.minOrderAmount > 0
@@ -67,7 +69,7 @@ function ProgramRules({ settings }: { settings: ReferralSettings }) {
         </article>
         <article>
           <ShieldCheck aria-hidden="true" />
-          <h3>Rewards are reviewed</h3>
+          <h3>{translate("Rewards are reviewed", "इनाम की समीक्षा होती है")}</h3>
           <p>
             After delivery
             {settings.holdDays > 0
@@ -105,7 +107,9 @@ function ProgramRules({ settings }: { settings: ReferralSettings }) {
   );
 }
 
-export default function ReferralPage() {
+export default function ReferralPage({ embedded = false }: { embedded?: boolean } = {}) {
+  const { translate, lang } = useStoreI18n();
+  const Content = embedded ? "div" : "main";
   const invitation = /^\/refer\/([^/]+)\/?$/.exec(location.pathname)?.[1] || "";
   const incomingCode = invitation.trim().toUpperCase();
   const [token, setToken] = useState(
@@ -212,32 +216,38 @@ export default function ReferralPage() {
     ". " +
     shareUrl;
   return (
-    <div className="refPage">
+    <div className={"refPage" + (embedded ? " refPage--embedded" : "")} lang={lang}>
       <a href="#ref-main" className="refSkip">
-        Skip to referral programme
+        {translate("Skip to referral programme", "रेफ़रल कार्यक्रम पर जाएँ")}
       </a>
-      <SiteHeader
+      {!embedded && <SiteHeader
         onAccount={token ? undefined : () => {
           setActionError("");
           window.location.assign("/account");
         }}
-      />
-      <main id="ref-main">
-        <section className="refHero">
+      />}
+      <Content id="ref-main">
+        <section className="refHero refer big">
           <div>
             <span className="refEyebrow">
-              <Gift size={17} aria-hidden="true" /> Good things are better
-              shared
+              <Gift size={17} aria-hidden="true" /> {translate("Good things are better shared", "अच्छी चीज़ें बाँटने से और अच्छी लगती हैं")}
             </span>
             <h1>
-              Bring your people.
-              <br />
-              <em>Share the good finds.</em>
+              {enabled && settings && settings.inviteeReward > 0 && settings.referrerReward > 0
+                ? translate(`Give ${currency(settings.inviteeReward)}, get ${currency(settings.referrerReward)}`, `${currency(settings.inviteeReward)} दें, ${currency(settings.referrerReward)} पाएँ`)
+                : translate("Refer & earn", "रेफ़र करें और कमाएँ")}
             </h1>
             <p>
-              Invite a friend to OHO E-Bazar and keep track of your invitations,
-              qualifying purchases and wallet rewards in one place.
+              {translate("Invite a friend to OHO E-Bazar and track your invitations, qualifying purchases and approved wallet rewards in one place.", "OHO E-Bazar पर दोस्त को बुलाएँ और अपने आमंत्रण, पात्र खरीदारी और स्वीकृत वॉलेट इनाम एक जगह देखें।")}
             </p>
+            {token && dashboard?.code && <div className="code refHeroCode">
+              <b>{dashboard.code}</b>
+              <button className="btn" disabled={busy} onClick={() => void run(async () => {
+                if (!navigator.clipboard) throw Error(translate("Please select and copy your referral code.", "कृपया अपना रेफ़रल कोड चुनकर कॉपी करें।"));
+                await navigator.clipboard.writeText(dashboard.code);
+                setNotice(translate("Referral code copied.", "रेफ़रल कोड कॉपी हो गया।"));
+              })}><Copy size={18} aria-hidden="true" />{translate("Copy code", "कोड कॉपी करें")}</button>
+            </div>}
             {incomingCode && (
               <div className="refInvitation" role="status">
                 {valid === null ? (
@@ -263,19 +273,21 @@ export default function ReferralPage() {
             )}
             {!token && (
               <button
-                className="refPrimary"
+                className="refPrimary btn"
                 onClick={() => {
                   setActionError("");
                   window.location.assign("/account");
                 }}
               >
-                Login or create account <ArrowRight size={18} />
+                {translate("Login or create account", "लॉगिन करें या खाता बनाएँ")} <ArrowRight size={18} />
               </button>
             )}
           </div>
-          <aside className="refRewardCard" aria-label="Programme rewards">
+          <span className="duo2 refHeroArt"><img src="/images/cart.webp" alt="" width="420" height="420" /></span>
+        </section>
+          <aside className="refRewardCard panel" aria-label="Programme rewards">
             <Gift size={35} aria-hidden="true" />
-            <span className="refEyebrow">A rewarding introduction</span>
+            <span className="refEyebrow">{translate("A rewarding introduction", "एक फ़ायदेमंद परिचय")}</span>
             {settings ? (
               <>
                 <div className="refRewardAmount">
@@ -308,10 +320,9 @@ export default function ReferralPage() {
               <p>Loading programme details…</p>
             )}
           </aside>
-        </section>
         {loading && (
           <p className="refLoading" role="status">
-            Loading your referral programme…
+            {translate("Loading your referral programme…", "आपका रेफ़रल कार्यक्रम लोड हो रहा है…")}
           </p>
         )}
         {error && (
@@ -321,7 +332,7 @@ export default function ReferralPage() {
               className="refSecondary"
               onClick={() => setRetry((value) => value + 1)}
             >
-              Try again
+              {translate("Try again", "फिर कोशिश करें")}
             </button>
           </div>
         )}
@@ -329,7 +340,7 @@ export default function ReferralPage() {
           <section className="refDashboard" aria-labelledby="ref-dashboard">
             <div className="refSectionHeading">
               <span className="refEyebrow">Your circle, your rewards</span>
-              <h2 id="ref-dashboard">Your referral dashboard</h2>
+              <h2 id="ref-dashboard">{translate("Your referral dashboard", "आपका रेफ़रल डैशबोर्ड")}</h2>
             </div>
             <div className="refStats">
               <article>
@@ -374,7 +385,7 @@ export default function ReferralPage() {
             </div>
             <div className="refDashboardColumns">
               <section className="refShareCard" aria-labelledby="ref-invite">
-                <h3 id="ref-invite">Your personal invitation</h3>
+                <h3 id="ref-invite">{translate("Your personal invitation", "आपका व्यक्तिगत आमंत्रण")}</h3>
                 <p>
                   Share this code or link with someone joining OHO for the first
                   time.
@@ -398,7 +409,7 @@ export default function ReferralPage() {
                     onClick={() => void run(copyLink)}
                   >
                     <Copy size={17} />
-                    Copy link
+                    {translate("Copy link", "लिंक कॉपी करें")}
                   </button>
                   <button
                     className="refSecondary"
@@ -421,7 +432,7 @@ export default function ReferralPage() {
                     }
                   >
                     <Share2 size={17} />
-                    Share
+                    {translate("Share", "साझा करें")}
                   </button>
                   <a
                     className="refWhatsApp"
@@ -446,7 +457,7 @@ export default function ReferralPage() {
                 className="refApplyCard"
                 aria-labelledby="ref-code-heading"
               >
-                <h3 id="ref-code-heading">Received an invitation?</h3>
+                <h3 id="ref-code-heading">{translate("Received an invitation?", "क्या आमंत्रण मिला है?")}</h3>
                 {dashboard.appliedReferral ? (
                   <>
                     <div className="refApplied">
@@ -542,7 +553,7 @@ export default function ReferralPage() {
                       />
                     </label>
                     <button className="refSecondary" disabled={busy}>
-                      Apply code <ArrowRight size={16} />
+                      {translate("Apply code", "कोड लागू करें")} <ArrowRight size={16} />
                     </button>
                   </form>
                 ) : (
@@ -556,7 +567,7 @@ export default function ReferralPage() {
             </div>
             <section className="refHistory" aria-labelledby="ref-history">
               <div className="refHistoryHeading">
-                <h3 id="ref-history">Referral activity</h3>
+                <h3 id="ref-history">{translate("Referral activity", "रेफ़रल गतिविधि")}</h3>
                 <span>{dashboard.counts.invited} invitations</span>
               </div>
               {history.length === 0 ? (
@@ -628,7 +639,7 @@ export default function ReferralPage() {
                     disabled={loading || page <= 1}
                     onClick={() => setPage((value) => value - 1)}
                   >
-                    Previous
+                    {translate("Previous", "पिछला")}
                   </button>
                   <span>
                     Page {page} of {pages}
@@ -637,7 +648,7 @@ export default function ReferralPage() {
                     disabled={loading || page >= pages}
                     onClick={() => setPage((value) => value + 1)}
                   >
-                    Next
+                    {translate("Next", "अगला")}
                   </button>
                 </nav>
               )}
@@ -668,8 +679,8 @@ export default function ReferralPage() {
             </button>
           </p>
         )}
-      </main>
-      <footer className="refFooter">
+      </Content>
+      {!embedded && <footer className="refFooter">
         <a href="/" className="refBrand">
           <img src="/oho-logo.png" alt="OHO E-Bazar" width="96" height="50" />
         </a>
@@ -680,7 +691,7 @@ export default function ReferralPage() {
           <a href="/account">My account</a>
         </nav>
         <span>© {new Date().getFullYear()} OHO E-Bazar</span>
-      </footer>
+      </footer>}
 
     </div>
   );

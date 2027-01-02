@@ -98,18 +98,3 @@ export async function request<T>(
   }
   return result;
 }
-export const studio: Product[] = import.meta.env.VITE_STUDIO_PREVIEWS === "false"
-  ? []
-  : previewCatalog.map(item => {
-    const gallery = item.images.map(image => "/media/catalog-previews/" + image);
-    return {
-      _id: "studio-preview-" + item.id,
-      name: item.name,
-      shortDescription: item.shortDescription,
-      description: item.description,
-      thumbnail: gallery[0],
-      gallery,
-      category: { _id: item.category, name: item.category },
-    };
-  });
-import previewCatalog from "../../../Backend/scripts/fixtures/local-catalog-v2/catalog.json";

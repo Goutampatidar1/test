@@ -4,7 +4,6 @@ import {
   copyFileSync,
   cpSync,
   existsSync,
-  mkdirSync,
   readdirSync,
   statSync,
 } from "node:fs";
@@ -63,6 +62,13 @@ export default defineConfig({
       apply: "build",
       writeBundle(options) {
         const publicRoot = path.resolve(import.meta.dirname, "public");
+        const themeImages = path.join(publicRoot, "images");
+        if (existsSync(themeImages)) {
+          cpSync(themeImages, path.join(options.dir!, "images"), {
+            recursive: true,
+            filter: filename => statSync(filename).isDirectory() || /\.(?:webp|png|jpe?g|avif|svg)$/i.test(filename),
+          });
+        }
         const mediaRoot = path.join(publicRoot, "media");
         if (existsSync(mediaRoot)) {
           cpSync(mediaRoot, path.join(options.dir!, "media"), {
@@ -88,17 +94,6 @@ export default defineConfig({
           path.resolve(import.meta.dirname, "public/.htaccess"),
           path.join(options.dir!, ".htaccess"),
         );
-        const source = path.resolve(
-          import.meta.dirname,
-          "../Backend/scripts/fixtures/local-catalog-v2",
-        );
-        const previews = path.join(options.dir!, "media/catalog-previews");
-        mkdirSync(previews, { recursive: true });
-        for (const file of readdirSync(source).filter((file) =>
-          file.endsWith(".webp"),
-        )) {
-          copyFileSync(path.join(source, file), path.join(previews, file));
-        }
       },
     },
   ],

@@ -7,6 +7,9 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=oho-7b322644" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=oho-7b322644" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600;700;800&family=Anek+Latin:wght@400;500;600;700;800&display=swap" />
     <meta name="theme-color" content="#f5f3ef" />
     <link rel="preload" as="image" href="/oho-logo.png" type="image/png" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -19,43 +22,62 @@
         color-scheme: light;
       }
       body { margin: 0; background: #f5f3ef; }
-      .ohoSplash {
-        box-sizing: border-box;
-        min-height: 100svh;
-        display: grid;
-        place-content: center;
-        justify-items: center;
-        gap: 20px;
-        padding: 28px;
-        background: #f5f3ef;
-        color: #211b16;
-        text-align: center;
-        font: 400 1rem/1.6 "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+      .ohoSplash { box-sizing:border-box; min-height:100svh; display:grid; place-content:center; justify-items:center; gap:20px; padding:28px; background:#fff8f1; color:#232044; text-align:center; font:400 16px/1.6 "Segoe UI","Nirmala UI",system-ui,sans-serif; }
+      .ohoSplash img { display:block; width:240px; max-width:100%; height:auto; object-fit:contain; }
+      .ohoSplash p { margin:0; }
+      .ohoSplash p span { display:block; }
+      .ohoSplash button { min-height:48px; padding:10px 24px; border:1px solid #632c89; border-radius:12px; background:#582b88; color:#fff; font:inherit; cursor:pointer; }
+      .ohoSplash button:focus-visible { outline:3px solid #1746c7; outline-offset:4px; }
+      .ohoLoading { position:relative; isolation:isolate; overflow:hidden; padding:32px 20px 80px; background:radial-gradient(ellipse at 15% 15%,#ffead5,transparent 50%),radial-gradient(ellipse at 90% 90%,#ece4fc,transparent 48%),#fffaf5; }
+      .ohoLoaderCore { display:grid; justify-items:center; width:min(100%,380px); gap:24px; }
+      .ohoLoaderEmblem { position:relative; display:grid; place-items:center; width:290px; max-width:calc(100vw - 48px); height:240px; isolation:isolate; }
+      .ohoLoaderEmblem::before { content:""; position:absolute; inset:40px 4px; z-index:-1; border:1px solid #fff; border-radius:32px; background:#ffffffb8; box-shadow:0 20px 60px #5b2c8910; transform:rotate(-5deg); }
+      .ohoLoaderEmblem img { position:relative; width:240px; max-width:86%; filter:drop-shadow(0 6px 14px #703e0010); }
+      .ohoLoaderOrbit { position:absolute; inset:0 25px; border:1px solid #dbcde780; border-radius:50%; transform:rotate(-25deg); }
+      .ohoLoaderOrbit::after { content:""; position:absolute; inset:8px; border:1px dashed #e4d5c380; border-radius:50%; }
+      .ohoLoaderSpark { position:absolute; width:12px; height:12px; border-radius:4px; background:#ff8b36; box-shadow:0 0 0 7px #ff8b3615; }
+      .ohoLoaderSparkOne { top:20px; right:52px; transform:rotate(15deg); }
+      .ohoLoaderSparkTwo { bottom:24px; left:48px; width:9px; height:9px; border-radius:50%; background:#7446a6; box-shadow:0 0 0 6px #7446a60c; }
+      .ohoSplash .ohoLoaderTitle { max-width:32ch; font-size:20px; line-height:1.5; font-weight:650; letter-spacing:-.02em; }
+      .ohoSplash .ohoLoaderTitle span { margin-top:5px; color:#73677c; font-size:15px; font-weight:400; letter-spacing:0; }
+      .ohoLoaderTrack { width:156px; height:4px; overflow:hidden; border-radius:99px; background:#e9e0ef; }
+      .ohoLoaderTrack span { display:block; width:48%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#71359b,#ff7927); transform:translateX(50%); }
+      .ohoPageLoader { gap:14px; }
+      .ohoPageLoader img { width:clamp(144px,25vw,184px); }
+      #root > [data-storefront-fallback] { display:none; }
+      .ohoSplash .ohoLoaderNote { color:#756a7b; font-size:13px; }
+      .ohoLoaderSignature { position:absolute; bottom:max(28px,env(safe-area-inset-bottom)); inset-inline:20px; font-size:10px; letter-spacing:.18em; color:#807184; }
+      @media (prefers-reduced-motion:no-preference) {
+        .ohoLoaderEmblem img { animation:oho-logo-float 3s ease-in-out infinite; }
+        .ohoLoaderTrack span { animation:oho-track-glide 1.8s ease-in-out infinite; }
+        .ohoLoaderSpark { animation:oho-spark-breathe 2.4s ease-in-out infinite alternate; }
+        .ohoLoaderSparkTwo { animation-delay:.5s; }
       }
-      .ohoSplash img { display: block; width: 160px; height: 76px; object-fit: contain; }
-      .ohoSplash p { margin: 0; max-width: 34ch; }
-      .ohoSplash p span { display: block; color: #65584d; font-size: .95rem; }
-      .ohoSplashMark { width: 44px; height: 4px; border-radius: 2px; background: #d75b0e; }
-      .ohoSplash button {
-        min-height: 48px;
-        padding: 10px 24px;
-        border: 1px solid #b44a0c;
-        border-radius: 10px;
-        background: #ff7a1a;
-        color: #211307;
-        font: inherit;
-        cursor: pointer;
-      }
-      .ohoSplash button:focus-visible { outline: 2px solid #8e3b09; outline-offset: 4px; }
-      @media (prefers-reduced-motion: no-preference) {
-        .ohoSplashMark { animation: oho-loading 1.2s ease-in-out infinite alternate; }
-      }
-      @keyframes oho-loading { to { transform: scaleX(.45); opacity: .6; } }
+      @keyframes oho-logo-float { 50% { transform:translateY(-5px); } }
+      @keyframes oho-track-glide { 0% { transform:translateX(-110%); } 100% { transform:translateX(320%); } }
+      @keyframes oho-spark-breathe { to { opacity:.55; } }
+      @media(max-height:560px) { .ohoLoading { padding-block:20px 50px; } .ohoLoaderCore { gap:14px; } .ohoLoaderEmblem { height:140px; width:230px; } .ohoLoaderEmblem img { width:190px; } .ohoLoaderSignature { bottom:14px; } }
+
+
+      .ohoLoading .ohoLoaderCore { width:min(100%,640px); gap:18px; }
+      .ohoLoaderAnimation { position:relative; display:grid; place-items:center; width:min(640px,calc(100vw - 40px)); aspect-ratio:16/9; }
+      .ohoLoaderAnimation > img { width:70%; max-width:420px; height:auto; }
+      .ohoLoaderAnimation > video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; pointer-events:none; }
+      .ohoLoaderAnimation[data-playing="true"] > video { opacity:1; }
+      .ohoLoaderAnimation[data-playing="true"] > img { visibility:hidden; }
+      @media(max-height:560px) { .ohoLoaderAnimation { max-width:360px; } .ohoLoading .ohoLoaderCore { gap:10px; } }
     </style>
+    <noscript><style>
+      #root > .ohoPageLoader { display:none; }
+      #root > [data-storefront-fallback] { display:block; }
+    </style></noscript>
   </head>
   <body>
-    <!-- The first frame and Suspense fallback share the storefront's cream canvas. -->
-    <div id="root"><div class="ohoSplash" role="status" aria-label="Loading OHO E-Bazar"><img src="/oho-logo.png" alt="OHO E-Bazar" width="160" height="76" /><span class="ohoSplashMark" aria-hidden="true"></span><p lang="en">Loading your bazaar…<span lang="hi">आपका बाज़ार खुल रहा है…</span></p></div></div>
+    <div id="root"><div class="ohoSplash ohoLoading ohoPageLoader" role="status">
+      <img src="/oho-logo.png" alt="" width="393" height="147" />
+      <div class="ohoLoaderTrack" aria-hidden="true"><span></span></div>
+      <p lang="en">Loading…</p>
+    </div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

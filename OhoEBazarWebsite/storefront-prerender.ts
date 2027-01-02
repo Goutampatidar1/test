@@ -58,7 +58,7 @@ export function normalizeSeoProduct(
   };
 }
 
-function replaceRoot(html: string, content: string) {
+function appendToRoot(html: string, content: string) {
   const start = html.indexOf('<div id="root">');
   if (start < 0) throw new Error("Storefront HTML root is missing");
   const tags = /<div\b[^>]*>|<\/div>/g;
@@ -67,13 +67,7 @@ function replaceRoot(html: string, content: string) {
   for (let tag = tags.exec(html); tag; tag = tags.exec(html)) {
     depth += tag[0].startsWith("</") ? -1 : 1;
     if (!depth)
-      return (
-        html.slice(0, start) +
-        '<div id="root">' +
-        content +
-        "</div>" +
-        html.slice(tags.lastIndex)
-      );
+      return html.slice(0, tag.index) + content + html.slice(tag.index);
   }
   throw new Error("Storefront HTML root is incomplete");
 }
@@ -90,6 +84,7 @@ export function renderPrerenderHtml(
     snapshotAt?: string;
   } = {},
 ) {
+  route = route.replace(/\/$/, "") || "/";
   const meta = pageMeta(origin, route, options.product);
   const esc = escapeHtml;
   const noindex =
@@ -191,7 +186,7 @@ export function renderPrerenderHtml(
       /<script\b[^>]*id=["']store-schema["'][^>]*>[\s\S]*?<\/script>/gi,
       "",
     );
-  return replaceRoot(clean.replace("</head>", head + "\n</head>"), body);
+  return appendToRoot(clean.replace("</head>", head + "\n</head>"), body);
 }
 
 export function sitemapXml(origin: string, products: SeoProduct[] = []) {
@@ -267,6 +262,7 @@ export async function prerenderStorefront(root: string, out: string) {
     "/cart",
     "/checkout",
     "/account",
+    "/wallet",
     "/orders",
     "/refer-and-earn",
     "/all-india/cart",
@@ -291,7 +287,7 @@ export async function prerenderStorefront(root: string, out: string) {
   );
   await writeFile(
     path.join(folder, "robots.txt"),
-    "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /vendor/\nDisallow: /api/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /account\nDisallow: /orders\nDisallow: /all-india/cart\nDisallow: /all-india/checkout\nDisallow: /all-india/orders\nDisallow: /refer/\nDisallow: /refer-and-earn\nSitemap: " +
+    "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /vendor/\nDisallow: /api/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /account\nDisallow: /wallet\nDisallow: /orders\nDisallow: /all-india/cart\nDisallow: /all-india/checkout\nDisallow: /all-india/orders\nDisallow: /refer\nDisallow: /refer-and-earn\nSitemap: " +
       origin +
       "/sitemap.xml\n",
   );

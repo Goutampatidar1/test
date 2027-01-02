@@ -62,8 +62,8 @@
 .store.retailStore .accountContent form { margin:0; }
 .accountPhotoRow { display:flex; align-items:center; flex-wrap:wrap; gap:18px; margin:0 0 28px; }
 .accountPhotoPreview { width:80px; height:80px; border-radius:18px; }
-.store.retailStore .accountPhotoUpload { position:relative; display:inline-flex; align-items:center; gap:8px; padding:9px 12px; margin:0 0 8px; min-height:42px; border:1px solid #e5d2bd; border-radius:9px; color:#a14b16; background:#fff8ef; font-size:.85rem; cursor:pointer; }
-.accountPhotoUpload input { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
+.accountPhotoUpload { position:relative; display:inline-flex; align-items:center; gap:8px; padding:9px 12px; margin:0 0 8px; min-height:44px; overflow:hidden; border:1px solid #e5d2bd; border-radius:9px; color:#a14b16; background:#fff8ef; font-size:.85rem; cursor:pointer; }
+.oho .accountPhotoUpload input[type="file"], .accountPhotoUpload input { position:absolute; inset:0; opacity:0; width:100%; height:100%; min-height:0; padding:0; border:0; margin:0; cursor:pointer; }
 .accountPhotoUpload:focus-within { outline:2px solid #ac531c; outline-offset:3px; }.accountPhotoRow small { display:block; font-size:.75rem; color:#84705b; }
 .accountDetailsFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
 .store.retailStore .accountDetailsFields .accountFormFields { display:contents; }

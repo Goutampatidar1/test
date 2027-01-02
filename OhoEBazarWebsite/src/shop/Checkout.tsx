@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import "./checkout-polish.css";
 import AddressEditor, { type ShippingAddress } from "./AddressEditor";
 import { request, currency, type Totals, type Line } from "./api";
 import { Banknote, CreditCard, Wallet, Pencil, Plus } from "lucide-react";
@@ -231,7 +232,7 @@ export default function Checkout({
     }
   }
   return (
-    <div className="checkout" lang={lang}>
+    <div className="checkout themeCheckout" lang={lang}>
       <h2>{translate("Checkout", "ऑर्डर पूरा करें")}</h2>
       {awaitingPayment && <p className="checkoutProvider" role="status">{translate("Order", "ऑर्डर")} {awaitingPayment} {translate("is awaiting payment confirmation. Your saved order total is", "के भुगतान की पुष्टि बाकी है। आपके सुरक्षित ऑर्डर का कुल मूल्य है")} {currency(bill.grandTotal)}. {translate("Resume below or check your", "नीचे से आगे बढ़ें या देखें")} <a href="/orders">{translate("order history", "अपने ऑर्डर")}</a>.</p>}
       {error && (
@@ -240,7 +241,7 @@ export default function Checkout({
           <button onClick={() => retry((v) => v + 1)}>{translate("Reload checkout", "चेकआउट फिर लोड करें")}</button>
         </p>
       )}
-      <fieldset className="checkoutDelivery" aria-label={translate("Delivery address", "डिलीवरी का पता")} disabled={!!awaitingPayment || busy}>
+      <fieldset className="checkoutDelivery panel" aria-label={translate("Delivery address", "डिलीवरी का पता")} disabled={!!awaitingPayment || busy}>
       <h3>{translate("Delivery address", "डिलीवरी का पता")}</h3>
       {deliveryChecked && !busy && !awaitingPayment && addresses.length > 0 && !addresses.some((row) => addressMatchesCart(row, cartLines)) && (
         <p role="status">{translate("None of your saved addresses match this seller’s city and tehsil. Add a matching delivery address or shop from a seller in your area.", "आपके सहेजे गए पतों का शहर और तहसील इस विक्रेता से नहीं मिलता। सही डिलीवरी पता जोड़ें या अपने क्षेत्र के विक्रेता से खरीदें।")}</p>
@@ -286,7 +287,7 @@ export default function Checkout({
           {address && (
             <button
               ref={editAddressButton}
-              className="checkoutAddressAction"
+              className="checkoutAddressAction text"
               onClick={() => {
                 const a = addresses.find((row) => row._id === address);
                 if (a) {
@@ -301,7 +302,7 @@ export default function Checkout({
           )}
           <button
             ref={addAddressButton}
-            className="checkoutAddressAction checkoutAddressAction--add"
+            className="checkoutAddressAction checkoutAddressAction--add btn line small"
             onClick={() => {
               addressOpener.current = "add";
               setEditing(null);
@@ -315,9 +316,9 @@ export default function Checkout({
       )}
       </fieldset>
       {!adding && (
-        <aside className="checkoutPayment" aria-label={translate("Payment and order summary", "भुगतान और ऑर्डर का सारांश")}>
+        <aside className="checkoutPayment sum panel" aria-label={translate("Payment and order summary", "भुगतान और ऑर्डर का सारांश")}>
           <h3>{translate("Payment", "भुगतान")}</h3>
-          {methods.map((m) => (
+          <div className="pays">{methods.map((m) => (
             <div key={m.type}>
             <label className="choice">
               <input
@@ -338,7 +339,7 @@ export default function Checkout({
                 {onManageWallet ? (
                   <>
                     {" · "}
-                    <button type="button" className="textBtn" onClick={onManageWallet}>
+                    <button type="button" className="textBtn text" onClick={onManageWallet}>
                       {translate("Add money", "पैसे जोड़ें")}
                     </button>
                   </>
@@ -347,6 +348,7 @@ export default function Checkout({
             ) : null}
             </div>
           ))}
+          </div>
           {!busy && !methods.length && (
             <p>{translate("No supported payment method is currently available.", "अभी कोई समर्थित भुगतान विकल्प उपलब्ध नहीं है।")}</p>
           )}
@@ -368,7 +370,7 @@ export default function Checkout({
             <strong>{currency(bill.grandTotal)}</strong>
           </div>
           <button
-            className="primary wide"
+            className="primary btn wide"
             disabled={busy || (!awaitingPayment && (!canDeliver || !address || !method || (method === "wallet" && walletUnavailable)))}
             onClick={place}
           >

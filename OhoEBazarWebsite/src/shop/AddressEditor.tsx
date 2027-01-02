@@ -66,7 +66,7 @@ export default function AddressEditor({ token, initial, onSaved, onCancel }: {
     ["areaColony", "Area / Colony", initial?.areaColony || initial?.roadAreaColony || ""],
     ["landmark", "Landmark", initial?.landmark || ""],
   ];
-  return <form className="addressEditor" noValidate onSubmit={async (event) => {
+  return <form className="addressEditor form" noValidate onSubmit={async (event) => {
     event.preventDefault(); if (busy) return;
     setError("");
     const values = Object.fromEntries(new FormData(event.currentTarget));
@@ -103,7 +103,7 @@ export default function AddressEditor({ token, initial, onSaved, onCancel }: {
     <header className="addressEditor__head"><MapPin size={21} aria-hidden="true" /><h4>{initial ? translate("Edit address", "पता बदलें") : translate("Add new address", "नया पता जोड़ें")}</h4></header>
     <p className="addressEditor__lead">{translate("Enter the address where you'd like your order delivered.", "वह पता दर्ज करें जहाँ आप डिलीवरी चाहते हैं।")}</p>
     <fieldset disabled={busy} className="addressEditor__fields">
-      {fields.map(([name, label, value]) => <label key={name}>{label}<input name={name} defaultValue={name === "fullName" || name === "phone" ? undefined : value} value={name === "fullName" ? contact.name : name === "phone" ? contact.phone : undefined} onChange={name === "fullName" ? e => setContact(c => ({ ...c, name: e.target.value })) : name === "phone" ? e => setContact(c => ({ ...c, phone: sanitizeIndianMobile(e.target.value) })) : undefined} required={!['buildingName', 'landmark'].includes(name)}
+      {fields.map(([name, label, value]) => <label className="field" key={name}>{label}<input name={name} defaultValue={name === "fullName" || name === "phone" ? undefined : value} value={name === "fullName" ? contact.name : name === "phone" ? contact.phone : undefined} onChange={name === "fullName" ? e => setContact(c => ({ ...c, name: e.target.value })) : name === "phone" ? e => setContact(c => ({ ...c, phone: sanitizeIndianMobile(e.target.value) })) : undefined} required={!['buildingName', 'landmark'].includes(name)}
         type={name === "phone" ? "tel" : "text"} maxLength={name === "phone" ? 10 : name === "pincode" ? 6 : 150}
         inputMode={name === "phone" || name === "pincode" ? "numeric" : "text"}
         pattern={name === "phone" ? "[6-9][0-9]{9}" : name === "pincode" ? "[1-9][0-9]{5}" : undefined}
@@ -112,16 +112,16 @@ export default function AddressEditor({ token, initial, onSaved, onCancel }: {
           : name === "pincode"
             ? (e) => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 6); }
             : undefined} /></label>)}
-      <label>{translate("City", "शहर")}<select aria-label={translate("City", "शहर")} value={city} required onChange={(e) => {
+      <label className="field">{translate("City", "शहर")}<select aria-label={translate("City", "शहर")} value={city} required onChange={(e) => {
         if (e.target.value !== city) { setCity(e.target.value); setDistrict(""); }
       }}><option value="">{translate("Choose city", "शहर चुनें")}</option>{cities.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}</select></label>
-      <label>{translate("Tehsil", "तहसील")}<select aria-label={translate("Tehsil", "तहसील")} value={district} required disabled={!city || loading} onChange={(e) => setDistrict(e.target.value)}>
+      <label className="field">{translate("Tehsil", "तहसील")}<select aria-label={translate("Tehsil", "तहसील")} value={district} required disabled={!city || loading} onChange={(e) => setDistrict(e.target.value)}>
         <option value="">{loading ? translate("Loading…", "लोड हो रहा है…") : translate("Choose tehsil", "तहसील चुनें")}</option>{districts.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}</select></label>
-      <label>PIN code<input name="pincode" defaultValue={initial?.pincode || ""} required inputMode="numeric" maxLength={6} pattern="[1-9][0-9]{5}" onInput={e => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 6); }} /></label>
+      <label className="field">PIN code<input name="pincode" defaultValue={initial?.pincode || ""} required inputMode="numeric" maxLength={6} pattern="[1-9][0-9]{5}" onInput={e => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 6); }} /></label>
       <fieldset className="addressEditor__types"><legend>Save address as</legend>{(["home", "office", "other"] as const).map(label => <label key={label}><input type="radio" name="label" value={label} defaultChecked={(initial?.label || "home") === label} />{label[0].toUpperCase() + label.slice(1)}</label>)}</fieldset>
     </fieldset>
     {error ? <p className="addressEditor__error" role="alert">{error}</p> : null}
-    <div className="addressEditor__actions"><button className="primary" disabled={busy || loading || !city || !district}><Check size={17} aria-hidden="true" />{busy ? translate("Saving…", "सहेज रहे हैं…") : translate("Save address", "पता सहेजें")}</button>
-      <button type="button" className="addressEditor__cancel" disabled={busy} onClick={onCancel}><X size={16} aria-hidden="true" />{translate("Cancel", "रद्द करें")}</button></div>
+    <div className="addressEditor__actions"><button className="primary btn" disabled={busy || loading || !city || !district}><Check size={17} aria-hidden="true" />{busy ? translate("Saving…", "सहेज रहे हैं…") : translate("Save address", "पता सहेजें")}</button>
+      <button type="button" className="addressEditor__cancel btn line" disabled={busy} onClick={onCancel}><X size={16} aria-hidden="true" />{translate("Cancel", "रद्द करें")}</button></div>
   </form>;
 }

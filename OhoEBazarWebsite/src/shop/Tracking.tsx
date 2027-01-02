@@ -72,21 +72,21 @@ export default function Tracking({ id, token, onBack }: { id: string; token: str
     : row?.paymentStatus === "failed" ? translate("Payment not completed", "भुगतान पूरा नहीं हुआ")
     : translate("Payment pending", "भुगतान बाकी है");
   return (
-    <section className="ordersPage orderDetail" aria-labelledby="order-detail-title">
-      <button className="ordersBack" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{translate("All orders", "सभी ऑर्डर")}</button>
+    <section className="ordersPage orderDetail themeOrderDetail" aria-labelledby="order-detail-title">
+      <button className="ordersBack text" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{translate("All orders", "सभी ऑर्डर")}</button>
       <header className="ordersHeading">
         <div><p className="ordersEyebrow">{translate("ORDER DETAILS", "ऑर्डर की जानकारी")}</p>
           <h2 id="order-detail-title">{row?.orderNumber || translate("Track order.", "ऑर्डर ट्रैक करें।")}</h2>
           {row?.placedAtLabel ? <p>{translate("Placed on", "ऑर्डर किया गया")} {row.placedAtLabel}</p> : null}</div>
-        {row?.canDownloadInvoice ? <button className="ordersOutline" disabled={working} onClick={invoice}><Download size={17} aria-hidden="true" />{translate("Download invoice", "बिल डाउनलोड करें")}</button> : null}
+        {row?.canDownloadInvoice ? <button className="ordersOutline btn line small" disabled={working} onClick={invoice}><Download size={17} aria-hidden="true" />{translate("Download invoice", "बिल डाउनलोड करें")}</button> : null}
       </header>
-      {error ? <div className="ordersEmpty" role="alert"><Package size={32} aria-hidden="true" /><h3>{translate("Order unavailable", "ऑर्डर उपलब्ध नहीं है")}</h3><p>{error}</p><button className="primary" onClick={() => retry((value) => value + 1)}>{translate("Retry", "फिर कोशिश करें")}</button></div> : null}
+      {error ? <div className="ordersEmpty" role="alert"><Package size={32} aria-hidden="true" /><h3>{translate("Order unavailable", "ऑर्डर उपलब्ध नहीं है")}</h3><p>{error}</p><button className="primary btn" onClick={() => retry((value) => value + 1)}>{translate("Retry", "फिर कोशिश करें")}</button></div> : null}
       {!row && !error ? <p className="ordersLoading" role="status">{translate("Loading order…", "ऑर्डर लोड हो रहा है…")}</p> : null}
       {actionError ? <p className="ordersAlert" role="alert">{actionError}</p> : null}
       {notice ? <p className="ordersNotice" role="status">{notice}</p> : null}
       {row ? <div className="orderDetail__layout">
         <div className="orderDetail__main">
-          <section className="orderPanel orderJourney" aria-labelledby="order-journey-title">
+          <section className="orderPanel panel orderJourney" aria-labelledby="order-journey-title">
             <div className="orderJourney__lead" data-tone={tone}>
               <span className="orderJourney__icon" aria-hidden="true">{tone === "done" ? <Check /> : tone === "stop" ? <X /> : <Truck />}</span>
               <div><p className="ordersEyebrow">{translate("ORDER STATUS", "ऑर्डर की स्थिति")}</p>
@@ -128,7 +128,7 @@ export default function Tracking({ id, token, onBack }: { id: string; token: str
             {row.refund?.refundedToWallet && row.refund.refundAmount != null ? <p className="ordersNotice">{currency(row.refund.refundAmount)} {translate("refunded to your wallet", "आपके वॉलेट में वापस किए गए")}</p> : null}
           </section>
           {row.address ? <section className="orderPanel"><div className="orderPanel__title"><MapPin size={20} aria-hidden="true" /><h3>{translate("Delivery address", "डिलीवरी का पता")}</h3></div><address className="orderAddress"><strong>{row.address.fullName}</strong><p>{row.address.fullAddress || row.address.addressLine}</p>{row.address.phone ? <span>{row.address.phone}</span> : null}</address></section> : null}
-          {row.canCancel ? <details className="orderPanel orderCancellation">
+          {row.canCancel ? <details className="orderPanel panel orderCancellation">
             <summary>{translate("Cancel this order", "यह ऑर्डर रद्द करें")}</summary><p>{translate("Please tell us why you'd like to cancel.", "कृपया बताएँ कि आप ऑर्डर क्यों रद्द करना चाहते हैं।")}</p>
             <form onSubmit={async (event) => {
               event.preventDefault();

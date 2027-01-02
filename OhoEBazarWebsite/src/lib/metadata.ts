@@ -17,7 +17,7 @@ export function isPrivatePage(path: string) {
   return (
     /^\/(?:cart|checkout|account|orders|wallet)(?:\/|$)/.test(path) ||
     /^\/all-india\/(?:cart|checkout|orders)(?:\/|$)/.test(path) ||
-    /^\/(?:refer-and-earn|refer\/[^/]+)\/?$/.test(path)
+    /^\/(?:refer-and-earn|refer(?:\/[^/]+)?)\/?$/.test(path)
   );
 }
 
@@ -36,12 +36,13 @@ function plainText(value: string) {
     .trim();
 }
 export function pageMeta(origin: string, path: string, p?: SeoProduct | null) {
+  path = path.replace(/\/$/, "") || "/";
   const story = /^\/story\/?$/.test(path);
   const allIndia =
     /^\/all-india(?:\/(?:cart|checkout|orders(?:\/[a-f\d]{24})?|products\/[a-f\d]{24}))?$/i.test(
       path,
     );
-  const referrals = path === "/refer-and-earn" || /^\/refer\/[^/]+$/.test(path);
+  const referrals = path === "/refer-and-earn" || path === "/refer" || /^\/refer\/[^/]+$/.test(path);
   const missing =
     !p &&
     !story &&
@@ -57,10 +58,13 @@ export function pageMeta(origin: string, path: string, p?: SeoProduct | null) {
       "/wallet",
       "/orders",
       "/products",
+      "/reels",
     ].includes(path) &&
     !/^\/(category|shop)\/[^/]+$/.test(path);
   const title = p
     ? p.name + " | OHO E-Bazar"
+    : path === "/reels"
+      ? "Shop Reels | OHO E-Bazar"
     : path === "/wallet"
       ? "OHO Wallet | OHO E-Bazar"
       : story

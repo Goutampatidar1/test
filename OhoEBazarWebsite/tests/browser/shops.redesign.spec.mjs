@@ -61,7 +61,7 @@ for (const width of [360, 768, 1440]) {
     await expect(page.locator("#shop-products-heading")).toHaveCSS("opacity", "1");
     expect(state.profileReads).toBe(reads);
     const heading = await page.locator("#shop-products-heading").boundingBox();
-    const header = await page.locator(".bar").boundingBox();
+    const header = await page.locator(".oho > header").boundingBox();
     expect(heading.y).toBeGreaterThanOrEqual(header.y + header.height);
     expect(heading.y).toBeLessThan(900);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
@@ -76,11 +76,11 @@ for (const width of [360, 768, 1440]) {
     await expect(similar.getByRole("heading", { name: "You may also like" })).toBeVisible();
     await similar.scrollIntoViewIfNeeded();
     const section = await similar.boundingBox();
-    const detail = await page.getByRole("dialog").locator(".detail").boundingBox();
-    const information = await page.getByRole("dialog").locator(".productInformation").boundingBox();
+    const detail = await page.getByRole("dialog").locator(".pdp").boundingBox();
+    const information = await page.getByRole("dialog").locator(".info").boundingBox();
     expect(section.width).toBeGreaterThan(detail.width * .9);
     expect(section.y).toBeGreaterThanOrEqual(information.y + information.height - 1);
-    const cards = similar.locator(".homeProductCard");
+    const cards = similar.locator(".card");
     await expect(cards).toHaveCount(8);
     expect((await cards.first().boundingBox()).width).toBeGreaterThan(width === 360 ? 95 : 180);
     expect(await similar.evaluate(el => el.scrollWidth > el.clientWidth + 1)).toBe(false);
@@ -92,11 +92,11 @@ for (const width of [360, 768, 1440]) test(`compact nearby shop cards open the s
   await page.setViewportSize({ width, height: 900 });
   await fixture(page, { signedIn: true });
   await page.goto("/");
-  const link = page.locator(".nearbyShopGrid a").first();
+  const link = page.locator("#nearby-shops .sellers a").first();
   await expect(link).toHaveAttribute("href", `/shop?vendor=${vendor}`);
   await link.scrollIntoViewIfNeeded();
   const bounds = await link.boundingBox();
-  expect(bounds.width).toBeLessThanOrEqual(281);
+  expect(bounds.width).toBeLessThanOrEqual(Math.min(380, width - 24));
   expect(bounds.height).toBeLessThan(400);
   await expect(link).toContainText("1 product");
   await expect(link).toContainText("Fixture City");
@@ -115,7 +115,7 @@ test("shop details handle API errors, retry, empty photos and empty products", a
   await page.locator(".shopDetails").getByRole("button", { name: "Retry", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Fixture Bazaar Shop", exact: true })).toBeVisible();
   await expect(page.getByText("No shop photos added yet.")).toBeVisible();
-  await expect(page.getByText("No products match this selection.")).toBeVisible();
+  await expect(page.getByText("No products match")).toBeVisible();
   await expect(page.locator(".shopDetails").getByRole("button", { name: /View all/ })).toHaveCount(0);
   const accessibility = await new AxeBuilder({ page }).include(".shopDetails").analyze();
   expect(accessibility.violations).toEqual([]);
