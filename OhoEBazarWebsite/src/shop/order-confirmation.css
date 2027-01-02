@@ -1,82 +1,133 @@
-.retailPage .orderConfirmation {
-  width: min(100%, 580px);
-  margin: clamp(12px, 3vw, 36px) auto 12px;
-  padding: clamp(24px, 4vw, 44px);
-  border: 1px solid #e9dfd2;
-  border-radius: 24px;
-  background: #fffdfa;
-  box-shadow: 0 16px 48px #5333190a;
+.orderConfirmation {
+  width: min(100%, 680px);
+  margin: clamp(18px, 5vw, 64px) auto;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid #ecdccf;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fff8f1 0, #fff 170px);
+  box-shadow: 0 22px 60px #33204714;
+  color: #211b26;
   text-align: center;
-  color: #2b241d;
 }
+
 .orderConfirmation__icon {
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 24px;
-  border: 8px solid #f1f8ef;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 22px;
+  border: 8px solid #edf8ed;
   border-radius: 50%;
-  background: #e3f2df;
-  color: #28633a;
+  background: #def1de;
+  color: #236a3e;
+  box-shadow: 0 8px 24px #2c7e3917;
 }
-.orderConfirmation__eyebrow {
-  margin: 0 0 12px;
-  color: #80532d;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
+
+.orderConfirmation__eyebrow,
+.oho .orderConfirmation__eyebrow {
+  margin: 0 0 10px;
+  color: #a44b20;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
 }
+
+.oho .orderConfirmation h2,
 .retailPage .orderConfirmation h2 {
-  margin: 0 0 14px;
-  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  margin: 0 0 12px;
+  color: #3d1c69;
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.15;
 }
-.orderConfirmation__message {
-  max-width: 360px;
+
+.orderConfirmation__message,
+.oho .orderConfirmation__message {
+  max-width: 470px;
   margin: 0 auto;
-  color: #6e6257;
-  font-size: 0.95rem;
-  line-height: 1.65;
+  color: #665b68;
+  font-size: 17px;
+  line-height: 1.55;
 }
+
 .orderConfirmation__reference {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-block: 28px;
-  padding: 18px 16px;
-  background: #f7f3ed;
-  border: 1px solid #eee5d9;
-  border-radius: 14px;
+  gap: 14px;
+  margin: 28px 0 24px;
+  padding: 18px 20px;
+  border: 1px solid #e8dceb;
+  border-radius: 16px;
+  background: #faf5ff;
   text-align: left;
 }
-.orderConfirmation__reference > svg { flex-shrink: 0; color: #80532d; }
-.orderConfirmation__reference > div { min-width: 0; flex: 1; }
-.orderConfirmation__reference div span { display: block; color: #6e6257; font-size: 0.75rem; }
-.orderConfirmation__reference strong { display: block; font-size: 1rem; overflow-wrap: anywhere; }
+
+.orderConfirmation__reference > svg { flex: none; color: #663291; }
+.orderConfirmation__reference > div { flex: 1; min-width: 0; }
+.orderConfirmation__reference div span { display: block; color: #665b68; font-size: 13px; }
+.orderConfirmation__reference strong { display: block; margin-top: 2px; color: #271d35; font-size: 19px; overflow-wrap: anywhere; }
+
 .orderConfirmation__badge {
-  border-radius: 30px;
-  padding: 4px 9px;
-  color: #28633a;
-  background: #e3f2df;
-  font-size: 0.7rem;
-  font-weight: 600;
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e2f4e4;
+  color: #216b39;
+  font-size: 13px;
+  font-weight: 700;
 }
-.retailPage .orderConfirmation__action {
-  display: flex;
+
+.orderConfirmation__action,
+.oho .orderConfirmation .orderConfirmation__action {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 52px;
-  border-radius: 12px;
-  font-size: 1rem;
+  min-height: 54px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: #ff6b35;
+  color: #211923;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 200ms ease;
 }
-.orderConfirmation__redirect {
-  margin: 16px 0 0;
-  color: #6e6257;
-  font-size: 0.8rem;
+
+.orderConfirmation__action:hover,
+.oho .orderConfirmation .orderConfirmation__action:hover { background: #ff8550; }
+.orderConfirmation__action:active { transform: scale(.99); }
+
+.orderConfirmation > .btn.line,
+.oho .orderConfirmation > .btn.line {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  border: 1px solid #dfcce9;
+  border-radius: 14px;
+  background: #fff !important;
+  color: #5d2b85 !important;
+  box-shadow: none;
 }
-@media (max-width: 380px) {
-  .orderConfirmation__reference { flex-wrap: wrap; }
-  .orderConfirmation__badge { margin-left: 34px; }
+
+.orderConfirmation__redirect,
+.oho .orderConfirmation__redirect {
+  margin: 18px 0 0;
+  color: #716573;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .orderConfirmation { margin: 20px auto; padding: 24px 18px; border-radius: 20px; }
+  .orderConfirmation__icon { width: 76px; height: 76px; margin-bottom: 18px; }
+  .orderConfirmation__message { font-size: 16px; }
+  .orderConfirmation__reference { flex-wrap: wrap; padding: 16px; }
+  .orderConfirmation__badge { margin-left: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orderConfirmation__action { transition: none; }
 }

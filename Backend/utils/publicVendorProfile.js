@@ -210,7 +210,7 @@ async function buildPublicVendorProfile(vendorId, baseUrl) {
       ? { _id: vendor.category._id, name: vendor.category.name }
       : vendor.category;
 
-  const description = `${vendor.businessName} — shop on OHO E-BAZAR.`;
+  const description = String(vendor.shopDescription || "").trim();
 
   return {
     _id: vendor._id,
@@ -232,6 +232,7 @@ async function buildPublicVendorProfile(vendorId, baseUrl) {
     email: vendor.email ?? "",
     ...resolveVendorContactPhone(vendor),
     description,
+    shopDescription: description,
     about: description,
     category,
     rating: ratingStats.rating,

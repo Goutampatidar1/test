@@ -138,6 +138,7 @@ exports.updateProfile = asyncHandler(async (req, res) => {
     name,
     email,
     businessName,
+    shopDescription,
     category,
     businessPhone,
     gstin,
@@ -199,6 +200,12 @@ exports.updateProfile = asyncHandler(async (req, res) => {
       const normalized = normalizeRequired(businessName);
       if (!normalized) throw new AppError("Business name cannot be empty", 400);
       vendor.businessName = normalized;
+    }
+    if (shopDescription !== undefined) {
+      if (shopDescription !== null && typeof shopDescription !== "string") throw new AppError("Shop description must be text", 400);
+      const description = String(shopDescription ?? "").trim();
+      if (description.length > 100) throw new AppError("Shop description must be at most 100 characters", 400);
+      vendor.shopDescription = description || null;
     }
     if (category !== undefined) {
       if (category === "" || category === null) {

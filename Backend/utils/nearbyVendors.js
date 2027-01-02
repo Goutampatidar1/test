@@ -245,7 +245,7 @@ async function getActiveVendorIdsWithProducts() {
 }
 
 function buildVendorDescription(vendor) {
-  return `${vendor.businessName} — shop quality products near you.`;
+  return String(vendor.shopDescription || "").trim();
 }
 
 function formatDiscountBadge(discountType, discountValue) {
@@ -334,6 +334,7 @@ async function getVendorProductStatsMap(vendorIds) {
 
 function toNearbyVendorCard(vendor, baseUrl, stats = {}, ratingStats = {}) {
   const location = buildVendorLocation(vendor);
+  const description = buildVendorDescription(vendor);
   const discountBadge = formatDiscountBadge(
     stats.discountType,
     stats.maxDiscountValue
@@ -343,7 +344,8 @@ function toNearbyVendorCard(vendor, baseUrl, stats = {}, ratingStats = {}) {
     _id: vendor._id,
     name: vendor.businessName,
     businessName: vendor.businessName,
-    description: buildVendorDescription(vendor),
+    description,
+    shopDescription: description,
     location,
     city: vendor.city ?? "",
     subDistrict: vendor.subDistrict ?? "",
