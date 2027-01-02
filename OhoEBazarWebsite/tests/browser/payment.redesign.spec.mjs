@@ -55,7 +55,11 @@ async function setup(page, mode) {
   await page.getByRole("button", { name: "I Agree & Proceed", exact: true }).click();
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(page.getByRole("main", { name: "Checkout" })).toBeVisible();
-  await page.getByLabel("UPI, card or net banking").check();
+  await expect(page.locator(".checkoutPayment .choice")).toContainText([
+    "Net banking, UPI or card", "Cash on delivery",
+  ]);
+  await expect(page.locator(".checkoutPayment .bill")).toContainText(["Subtotal", "Tax", "Shipping cost", "Order total"]);
+  await page.getByLabel("Net banking, UPI or card").check();
   return calls;
 }
 

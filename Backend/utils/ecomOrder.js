@@ -517,7 +517,7 @@ function toOrderDetailPayload(order, options = {}) {
     paymentMethodLabel: PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod,
     canCancel: canCancelOrder(order),
     cancelBlockReason: getCancelBlockReason(order),
-    canDownloadInvoice: true,
+    canDownloadInvoice: order.orderStatus === "delivered",
     invoice,
     invoicePdfUrl: invoice.invoicePdfUrl,
     invoiceUrl: invoice.invoiceUrl,

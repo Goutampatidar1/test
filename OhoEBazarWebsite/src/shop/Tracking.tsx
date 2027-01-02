@@ -78,7 +78,7 @@ export default function Tracking({ id, token, onBack }: { id: string; token: str
         <div><p className="ordersEyebrow">{translate("ORDER DETAILS", "ऑर्डर की जानकारी")}</p>
           <h2 id="order-detail-title">{row?.orderNumber || translate("Track order.", "ऑर्डर ट्रैक करें।")}</h2>
           {row?.placedAtLabel ? <p>{translate("Placed on", "ऑर्डर किया गया")} {row.placedAtLabel}</p> : null}</div>
-        {row?.canDownloadInvoice ? <button className="ordersOutline btn line small" disabled={working} onClick={invoice}><Download size={17} aria-hidden="true" />{translate("Download invoice", "बिल डाउनलोड करें")}</button> : null}
+        {row?.orderStatus === "delivered" && row.canDownloadInvoice ? <button className="ordersOutline btn line small" disabled={working} onClick={invoice}><Download size={17} aria-hidden="true" />{translate("Download invoice", "बिल डाउनलोड करें")}</button> : null}
       </header>
       {error ? <div className="ordersEmpty" role="alert"><Package size={32} aria-hidden="true" /><h3>{translate("Order unavailable", "ऑर्डर उपलब्ध नहीं है")}</h3><p>{error}</p><button className="primary btn" onClick={() => retry((value) => value + 1)}>{translate("Retry", "फिर कोशिश करें")}</button></div> : null}
       {!row && !error ? <p className="ordersLoading" role="status">{translate("Loading order…", "ऑर्डर लोड हो रहा है…")}</p> : null}
@@ -120,7 +120,7 @@ export default function Tracking({ id, token, onBack }: { id: string; token: str
             <dl className="orderPayment">
               {(payment?.subTotal ?? row.summary.subTotal) != null ? <div><dt>{translate("Subtotal", "उप-योग")}</dt><dd>{currency(payment?.subTotal ?? row.summary.subTotal)}</dd></div> : null}
               {payment?.taxTotal != null ? <div><dt>{translate("Tax", "कर")}</dt><dd>{currency(payment.taxTotal)}</dd></div> : null}
-              {(payment?.shippingCost ?? row.summary.shippingCost) != null ? <div><dt>{translate("Delivery", "डिलीवरी")}</dt><dd>{currency(payment?.shippingCost ?? row.summary.shippingCost)}</dd></div> : null}
+              {(payment?.shippingCost ?? row.summary.shippingCost) != null ? <div><dt>{translate("Shipping cost", "शिपिंग शुल्क")}</dt><dd>{currency(payment?.shippingCost ?? row.summary.shippingCost)}</dd></div> : null}
               <div className="orderPayment__total"><dt>{translate("Total amount", "कुल राशि")}</dt><dd>{currency(row.summary.totalAmount)}</dd></div>
               {payment?.discountTotal ? <div className="orderPayment__discount"><dt>{translate("Savings already included", "बचत पहले से शामिल है")}</dt><dd>{currency(payment.discountTotal)}</dd></div> : null}
             </dl>

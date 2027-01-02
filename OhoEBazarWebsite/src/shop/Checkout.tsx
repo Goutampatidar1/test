@@ -143,7 +143,7 @@ export default function Checkout({
         if (!active) return;
         const available = (c.data[0]?.payment_methods ?? []).filter(
           (m) => m.isActive && ["wallet", "cod", "online"].includes(m.type),
-        );
+        ).sort((a, b) => ["online", "cod", "wallet"].indexOf(a.type) - ["online", "cod", "wallet"].indexOf(b.type));
         setAddresses(a.data);
         setCartLines(cart.data);
         setDeliveryChecked(true);
@@ -329,7 +329,7 @@ export default function Checkout({
                 onChange={() => setMethod(m.type)}
               />
               {m.type === "cod" ? <Banknote /> : m.type === "online" ? <CreditCard /> : <Wallet />}
-              {m.type === "cod" ? translate("Cash on delivery", "डिलीवरी पर नकद भुगतान") : m.type === "online" ? translate("UPI, card or net banking", "UPI, कार्ड या नेट बैंकिंग") : translate("OHO wallet", "ओहो वॉलेट")}
+              {m.type === "cod" ? translate("Cash on delivery", "डिलीवरी पर नकद भुगतान") : m.type === "online" ? translate("Net banking, UPI or card", "नेट बैंकिंग, UPI या कार्ड") : translate("OHO wallet", "ओहो वॉलेट")}
             </label>
             {m.type === "wallet" ? (
               <small className="walletAvailability">
@@ -362,7 +362,7 @@ export default function Checkout({
             <span>{currency(bill.taxTotal)}</span>
           </div>
           <div className="bill">
-            <span>{translate("Delivery", "डिलीवरी")}</span>
+            <span>{translate("Shipping cost", "शिपिंग शुल्क")}</span>
             <span>{currency(bill.shippingCharge)}</span>
           </div>
           <div className="bill">

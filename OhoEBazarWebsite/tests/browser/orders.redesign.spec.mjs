@@ -72,9 +72,14 @@ test("@e2e order cards filter, search and open a complete order detail", async (
   await expect(page.locator(".orderPayment__total")).toContainText("₹448");
   await expect(page.locator(".orderAddress")).toContainText("Indiranagar");
   await expect(page.locator(".orderItem")).toContainText("Quantity: 2");
+  await expect(page.getByRole("button", { name: "Download invoice" })).toHaveCount(0);
+  await expect(page.locator(".orderPayment")).toContainText("Shipping cost");
+  await page.getByRole("button", { name: "All orders", exact: true }).click();
+  await page.getByRole("button", { name: /ORD-QA-1023/ }).click();
+  await expect(page.getByRole("heading", { name: "ORD-QA-1023", exact: true })).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download invoice" }).click();
-  expect((await download).suggestedFilename()).toBe("ORD-QA-1024.pdf");
+  expect((await download).suggestedFilename()).toBe("ORD-QA-1023.pdf");
   await page.getByRole("button", { name: "All orders", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your orders" })).toBeVisible();
 });

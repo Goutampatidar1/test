@@ -80,7 +80,7 @@ export default function CartPage({ lines, totals, signedIn, busy, ready, notice,
             <h2 id="cart-summary-title">{t("Order summary", "ऑर्डर का सारांश")}</h2>
             <dl className="cartBreakdown">
               <div><dt>{t("Subtotal", "उप-योग")}</dt><dd>{currency(totals.subTotal)}</dd></div>
-              <div><dt>{t("Delivery", "डिलीवरी")}</dt><dd>{signedIn ? currency(totals.shippingCharge) : atCheckout}</dd></div>
+              <div><dt>{t("Shipping cost", "शिपिंग शुल्क")}</dt><dd>{signedIn ? currency(totals.shippingCharge) : atCheckout}</dd></div>
               <div><dt>{t("Tax", "टैक्स")}</dt><dd>{signedIn ? currency(totals.taxTotal) : atCheckout}</dd></div>
               <div className="cartTotal"><dt>{signedIn ? t("Total", "कुल") : t("Item total", "सामान का कुल")}</dt><dd aria-live="polite">{currency(signedIn ? totals.grandTotal : totals.subTotal)}</dd></div>
             </dl>
