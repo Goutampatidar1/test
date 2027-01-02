@@ -45,18 +45,7 @@ function emptyForm() {
     endDate: "",
     cities: "",
     status: "active",
-    subtitle: "",
-    description: "",
-    badge: "",
-    displayOrder: "0",
   };
-}
-
-function validateBannerContent(form) {
-  if (form.displayOrder !== "" && !Number.isFinite(Number(form.displayOrder))) {
-    return "Display order must be a number.";
-  }
-  return "";
 }
 
 const TITLE_MAX_LEN = 60;
@@ -134,7 +123,7 @@ function validateBannerForm(form, dateOptions = {}) {
   if (mode === "city" && cities.length === 0) {
     return "At least one city is required for city mode.";
   }
-  return validateBannerContent(form);
+  return "";
 }
 
 export function BannerPage() {
@@ -324,13 +313,9 @@ export function BannerPage() {
       endDate: form.endDate || "",
       cities: form.mode === "city" ? normalizeCitiesInput(form.cities) : [],
       status: form.status || "active",
-      subtitle: form.subtitle,
-      description: form.description,
       ctaText: "",
-      badge: form.badge,
       bgColor: "",
       textColor: "",
-      displayOrder: form.displayOrder,
       showTimer: false,
       timerLabel: "",
       timerEndsAt: "",
@@ -368,10 +353,6 @@ export function BannerPage() {
       endDate: row.endDate ? String(row.endDate).slice(0, 10) : "",
       cities: Array.isArray(row.cities) ? row.cities.join(", ") : "",
       status: row.status || "active",
-      subtitle: row.subtitle || "",
-      description: row.description || "",
-      badge: row.badge || "",
-      displayOrder: String(row.displayOrder ?? 0),
     });
     setInitialStartDate(row.startDate ? String(row.startDate).slice(0, 10) : "");
     setImageFile(null);
@@ -765,75 +746,7 @@ export function BannerPage() {
               ) : null}
             </div>
 
-            <div className="col-12">
-              <span className="user-field__label" style={{ display: "block", marginTop: 6 }}>
-                Banner content (shown on the app card, all optional)
-              </span>
-            </div>
-            <label className="user-field col-12 col-md-6">
-              <span className="user-field__label">Subtitle</span>
-              <input
-                className="user-field__input"
-                value={form.subtitle}
-                maxLength={120}
-                onChange={(e) => setForm((p) => ({ ...p, subtitle: e.target.value }))}
-                placeholder="e.g. Up to 50% off on festive wear"
-              />
-            </label>
-            <label className="user-field col-12 col-md-6">
-              <span className="user-field__label">Badge</span>
-              <input
-                className="user-field__input"
-                value={form.badge}
-                maxLength={120}
-                onChange={(e) => setForm((p) => ({ ...p, badge: e.target.value }))}
-                placeholder="e.g. Limited time"
-              />
-            </label>
-            <label className="user-field col-12">
-              <span className="user-field__label" style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                <span>Description</span>
-                <small>{form.description.length}/400</small>
-              </span>
-              <textarea
-                className="user-field__input"
-                rows={2}
-                value={form.description}
-                maxLength={400}
-                onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-              />
-            </label>
-            <label className="user-field col-12 col-md-4">
-              <span className="user-field__label">Display order</span>
-              <input
-                type="number"
-                className="user-field__input"
-                value={form.displayOrder}
-                onChange={(e) => setForm((p) => ({ ...p, displayOrder: e.target.value }))}
-              />
-              <small className="data-table__muted">Lower numbers show first in the slider.</small>
-            </label>
           </div>
-          {form.subtitle || form.badge ? (
-            <div
-              style={{
-                marginTop: 12,
-                padding: "12px 16px",
-                borderRadius: 10,
-                maxWidth: 420,
-                background: "#111827",
-                color: "#FFFFFF",
-              }}
-            >
-              {form.badge ? (
-                <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, border: "1px solid currentColor" }}>
-                  {form.badge}
-                </span>
-              ) : null}
-              <div style={{ fontWeight: 700, marginTop: 6 }}>{form.title || "Banner title"}</div>
-              {form.subtitle ? <div style={{ fontSize: 13, opacity: 0.9 }}>{form.subtitle}</div> : null}
-            </div>
-          ) : null}
           <div className="user-form__actions">
             <button type="button" className="btn btn--ghost" onClick={resetForm} disabled={saving}>
               Cancel
@@ -1030,10 +943,6 @@ export function BannerPage() {
               <div className="col-6"><strong>Start Date:</strong> {viewRow.startDate ? new Date(viewRow.startDate).toLocaleDateString() : "—"}</div>
               <div className="col-6"><strong>End Date:</strong> {viewRow.endDate ? new Date(viewRow.endDate).toLocaleDateString() : "—"}</div>
               <div className="col-12"><strong>Cities:</strong> {Array.isArray(viewRow.cities) && viewRow.cities.length > 0 ? viewRow.cities.join(", ") : "—"}</div>
-              <div className="col-12"><strong>Subtitle:</strong> {viewRow.subtitle || "—"}</div>
-              {viewRow.description ? <div className="col-12"><strong>Description:</strong> {viewRow.description}</div> : null}
-              <div className="col-6"><strong>Badge:</strong> {viewRow.badge || "—"}</div>
-              <div className="col-6"><strong>Display order:</strong> {viewRow.displayOrder ?? 0}</div>
               {viewRow.autoExpired ? (
                 <div className="col-12" style={{ color: "#b45309" }}>
                   <strong>Auto-expired</strong> {viewRow.expiredAt ? `on ${new Date(viewRow.expiredAt).toLocaleString()}` : ""}
